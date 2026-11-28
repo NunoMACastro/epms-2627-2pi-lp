@@ -14,6 +14,7 @@ Nesta área guardas os dados de um problema numa base de dados PostgreSQL, desen
 | 02 DDL e integridade | [guia](02-ddl-e-integridade.md) | [laboratório](laboratorios/02-ddl-e-integridade-laboratorio.md) | [ficha](exercicios/02-ddl-e-integridade-exercicios.md) | [Pokémon em SQL, versão 02](../exemplos/sql-fundamentos/pokemon/README.md) |
 | 03 DML e consultas com contexto | [guia](03-dml-e-consultas-com-contexto.md) | [laboratório](laboratorios/03-dml-e-consultas-com-contexto-laboratorio.md) | [ficha](exercicios/03-dml-e-consultas-com-contexto-exercicios.md) | [Pokémon em SQL, versão 03](../exemplos/sql-fundamentos/pokemon/README.md) |
 | 04 JOIN e agregação introdutórios | [guia](04-join-e-agregacao-introdutorios.md) | [laboratório](laboratorios/04-join-e-agregacao-introdutorios-laboratorio.md) | [ficha](exercicios/04-join-e-agregacao-introdutorios-exercicios.md) | [Pokémon em SQL, versão 04](../exemplos/sql-fundamentos/pokemon/README.md) |
+| 05 Integração com o Python | [guia](05-integracao-com-o-python.md) | [laboratório](laboratorios/05-integracao-com-o-python-laboratorio.md) | [ficha](exercicios/05-integracao-com-o-python-exercicios.md) | [Pokémon em SQL, versão 05](../exemplos/sql-fundamentos/pokemon/README.md) |
 
 Os guias, com a matéria de cada tema, estão nesta pasta. Os laboratórios estão em [laboratorios](laboratorios/README.md), e as fichas de exercícios, em [exercicios](exercicios/README.md).
 

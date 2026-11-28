@@ -12,5 +12,6 @@ Uma ficha não é um laboratório. O [laboratório](../laboratorios/README.md) g
 | 02 DDL e integridade | [ficha](02-ddl-e-integridade-exercicios.md) |
 | 03 DML e consultas com contexto | [ficha](03-dml-e-consultas-com-contexto-exercicios.md) |
 | 04 JOIN e agregação introdutórios | [ficha](04-join-e-agregacao-introdutorios-exercicios.md) |
+| 05 Integração com o Python | [ficha](05-integracao-com-o-python-exercicios.md) |
 
 ![Rodapé](../../imagens/rodape.png)

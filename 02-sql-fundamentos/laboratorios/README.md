@@ -12,5 +12,6 @@ Um laboratório não é uma ficha de exercícios. No laboratório, aprendes a fa
 | 02 DDL e integridade | [laboratório](02-ddl-e-integridade-laboratorio.md) |
 | 03 DML e consultas com contexto | [laboratório](03-dml-e-consultas-com-contexto-laboratorio.md) |
 | 04 JOIN e agregação introdutórios | [laboratório](04-join-e-agregacao-introdutorios-laboratorio.md) |
+| 05 Integração com o Python | [laboratório](05-integracao-com-o-python-laboratorio.md) |
 
 ![Rodapé](../../imagens/rodape.png)
