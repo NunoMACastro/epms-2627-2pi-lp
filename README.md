@@ -24,6 +24,6 @@ Em cada área, os guias estão na pasta da área, os laboratórios na pasta `lab
 ## Outras pastas
 
 - [Exemplos](exemplos/): código para ler e correr, como o dos [Pokémon](exemplos/python-avancado/pokemon/README.md), que cresce de tema para tema, e a base de dados dos [Pokémon em SQL](exemplos/sql-fundamentos/pokemon/README.md).
-- [Avaliações](avaliacoes/): enunciados já divulgados. O [diagnóstico de Python](avaliacoes/diagnostico-python.md) é uma revisão opcional do Python do 10.º ano.
+- [Avaliações](avaliacoes/): o que já foi divulgado das avaliações. O [diagnóstico de Python](avaliacoes/diagnostico-python.md) é uma revisão opcional do Python do 10.º ano. A [rubrica do festival de música](avaliacoes/festival-de-musica-rubrica.md) diz o que se observa na avaliação de SQL, no fim do SQL avançado.
 
 ![Rodapé](imagens/rodape.png)
