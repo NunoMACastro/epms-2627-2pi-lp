@@ -1,0 +1,27 @@
+# pyproject.toml: a ficha do pacote pokedex, o que o pip lê para o instalar.
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pokedex"
+version = "0.8.0"
+description = "O ginásio Pokémon das aulas de Python avançado, num pacote com um menu, uma janela e uma API."
+requires-python = ">=3.9"
+# A API precisa da FastAPI e do uvicorn, que o pip instala com o pacote.
+# A Starlette fica abaixo da 1: a 1 avisa que o cliente de testes com o httpx está obsoleto.
+dependencies = ["fastapi", "uvicorn", "starlette<1"]
+
+# Depois de instalar o pacote, o comando pokedex-menu corre a função main do
+# pokedex/menu.py.
+[project.scripts]
+pokedex-menu = "pokedex.menu:main"
+
+[tool.setuptools]
+packages = ["pokedex"]
+
+[tool.pytest.ini_options]
+# O cliente de testes da Starlette avisa de uma mudança da biblioteca anyio, que
+# não vem deste código. O aviso fica escondido, para o resultado dos testes se ler.
+filterwarnings = ["ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning"]

@@ -1,0 +1,19 @@
+# pyproject.toml: a ficha do pacote pokedex, o que o pip lê para o instalar.
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pokedex"
+version = "0.7.0"
+description = "O ginásio Pokémon das aulas de Python avançado, num pacote com um menu e uma janela."
+requires-python = ">=3.9"
+
+# Depois de instalar o pacote, o comando pokedex-menu corre a função main do
+# pokedex/menu.py.
+[project.scripts]
+pokedex-menu = "pokedex.menu:main"
+
+[tool.setuptools]
+packages = ["pokedex"]

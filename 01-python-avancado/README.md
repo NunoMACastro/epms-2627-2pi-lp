@@ -16,6 +16,6 @@ Nesta área organizas o Python que já conheces em objetos, tratas os erros, tes
 
 Os guias, com a matéria de cada tema, estão nesta pasta. Os laboratórios estão em [laboratorios](laboratorios/README.md), e as fichas de exercícios, em [exercicios](exercicios/README.md).
 
-Os temas estudam-se pela ordem da tabela, a começar pelo 03.
+Os temas estudam-se pela ordem da tabela, a começar pelo 03. Para ires mais longe, a pasta [mais-python](mais-python/README.md) tem mais quatro temas, que continuam o ginásio.
 
 ![Rodapé](../imagens/rodape.png)
