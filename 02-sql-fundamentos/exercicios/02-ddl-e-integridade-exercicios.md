@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: DDL e integridade
 
-Praticas a criação das tabelas de um problema, com as restrições que fazem cumprir as regras dele, e a previsão do que a base aceita. Os exercícios 1 a 5 são obrigatórios. Trabalhas no servidor do laboratório, numa base nova. O esquema fica no ficheiro `torneio.sql`, os dados do exemplo no `torneio-dados.sql`, e as previsões e as respostas por palavras em comentários no `torneio-respostas.sql`, os três na pasta do projeto. Para rever: o [guia do tema](../02-ddl-e-integridade.md) e o [laboratório](../laboratorios/02-ddl-e-integridade-laboratorio.md).
+Praticas a criação das tabelas de um problema, o `INSERT` das linhas e as regras que a base faz cumprir. Os exercícios 1 a 10 são obrigatórios. Trabalhas no servidor do laboratório, numa base nova. As tabelas ficam no `torneio.sql`, os dados no `torneio-dados.sql` e as respostas por palavras em comentários no `torneio-respostas.sql`, na pasta do projeto. Para rever: o [guia do tema](../02-ddl-e-integridade.md) e o [laboratório](../laboratorios/02-ddl-e-integridade-laboratorio.md).
 
 ## O cenário
 
@@ -19,78 +19,135 @@ As regras do torneio são estas:
 - Cada equipa tem um nome, com 30 caracteres no máximo, que não se repete.
 - Cada jogador tem o nome com que joga, com 20 caracteres no máximo, que é único no torneio, e o nome verdadeiro, com 50 no máximo. Cada jogador joga numa equipa que existe.
 - Cada partida tem uma data e duas equipas que existem, a da casa e a de fora, e uma equipa não joga contra si própria. Quando a partida acaba, guardam-se os pontos de cada equipa, que nunca são negativos. Uma partida marcada ainda não tem pontos.
-- Tudo o que estas regras dizem que uma linha tem é obrigatório, menos os pontos de uma partida marcada.
+- Todas as colunas são obrigatórias. Só os pontos de uma partida ficam sem valor, até ela acabar.
 - A base dá os números das linhas.
 
 Um exemplo de dados:
 
 - as equipas Raposas e Tubarões;
 - a jogadora Rita Matos, que joga como `ritaxx`, nos Tubarões;
-- a partida de 5 de dezembro, Raposas contra Tubarões, que acabou 13 a 9;
-- a partida de 12 de dezembro, Tubarões contra Raposas, ainda por jogar.
+- a partida de 5 de dezembro de 2026, Raposas contra Tubarões, que acabou 13 a 9;
+- a partida de 12 de dezembro de 2026, Tubarões contra Raposas, ainda por jogar.
 
-## Exercício 1: A base e as equipas
+## Criar a base e as tabelas
 
-Cria a base `torneio`, no mesmo servidor da `ginasio`, e escreve no `torneio.sql` a tabela das equipas, com as regras do cenário. O ficheiro tem de poder correr as vezes que quiseres.
+### Exercício 1: A base e a primeira tabela
 
-Casos de teste, numa base acabada de construir pelo `torneio.sql`, pela ordem:
+Cria a base `torneio`, no mesmo servidor da `ginasio`, e entra nela. No `torneio.sql`, escreve a tabela das equipas, só com duas colunas: o `id`, dado pela base, e o nome, obrigatório. No `torneio-dados.sql`, escreve o `INSERT` das duas equipas do exemplo. Corre os dois ficheiros.
 
-| `INSERT` | Resultado |
+O resultado esperado do `SELECT * FROM equipas;`:
+
+```text
+ id |   nome
+----+----------
+  1 | Raposas
+  2 | Tubarões
+(2 rows)
+```
+
+Rever: [Uma base de dados nova começa vazia](../02-ddl-e-integridade.md#uma-base-de-dados-nova-começa-vazia), [O INSERT acrescenta linhas](../02-ddl-e-integridade.md#o-insert-acrescenta-linhas) e [A base pode dar o número da chave primária](../02-ddl-e-integridade.md#a-base-pode-dar-o-número-da-chave-primária).
+
+### Exercício 2: Correr outra vez
+
+Muda o `torneio.sql` para poder correr as vezes que quiseres.
+
+Casos de teste:
+
+1. Corre o `torneio.sql` e o `torneio-dados.sql` duas vezes seguidas. Não aparece nenhum `ERROR`, e o `SELECT` do exercício 1 continua a dar as mesmas duas linhas, com os números 1 e 2.
+2. Apaga a tabela à mão, com `DROP TABLE equipas;`, e corre os dois outra vez. O resultado é o mesmo, também sem nenhum `ERROR`.
+
+Rever: [Um ficheiro que se volta a correr começa por apagar](../02-ddl-e-integridade.md#um-ficheiro-que-se-volta-a-correr-começa-por-apagar).
+
+## As regras que a base garante
+
+### Exercício 3: O nome que não se repete
+
+Falta uma regra do cenário na tabela das equipas. Junta-a ao `torneio.sql` e reconstrói a base com os dois ficheiros. Depois, escreve no `psql` um `INSERT` para cada linha desta tabela, pela ordem:
+
+| Equipa que tentas acrescentar | Resultado |
 | --- | --- |
-| `INSERT INTO equipas (nome) VALUES ('Raposas');` | Aceite, com o `id` 1 |
-| `INSERT INTO equipas (nome) VALUES ('Tubarões');` | Aceite, com o `id` 2 |
-| `INSERT INTO equipas (nome) VALUES ('Raposas');` | Recusado |
-| `INSERT INTO equipas (nome) VALUES (NULL);` | Recusado |
+| Raposas | Recusada |
+| Lobos | Aceite |
+| Uma equipa com o nome a NULL | Recusada |
 
-Rever: [Uma base de dados nova começa vazia](../02-ddl-e-integridade.md#uma-base-de-dados-nova-começa-vazia) e [Um ficheiro que se volta a correr começa por apagar](../02-ddl-e-integridade.md#um-ficheiro-que-se-volta-a-correr-começa-por-apagar). Para as regras da tabela: [A base pode dar o número da chave primária](../02-ddl-e-integridade.md#a-base-pode-dar-o-número-da-chave-primária) e [O UNIQUE recusa os repetidos](../02-ddl-e-integridade.md#o-unique-recusa-os-repetidos).
+Rever: [O UNIQUE recusa os repetidos](../02-ddl-e-integridade.md#o-unique-recusa-os-repetidos).
 
-## Exercício 2: Os jogadores
+### Exercício 4: Os jogadores
 
-Acrescenta ao `torneio.sql` a tabela dos jogadores.
+Acrescenta a tabela dos jogadores ao `torneio.sql`, e a Rita Matos ao `torneio-dados.sql`. Corre os dois ficheiros duas vezes seguidas, sem erros. Depois, escreve no `psql` um `INSERT` para cada linha desta tabela, pela ordem:
 
-Casos de teste, depois das duas equipas do exercício 1, pela ordem:
-
-| `INSERT` | Resultado |
-| --- | --- |
-| `INSERT INTO jogadores (nome_no_jogo, nome_verdadeiro, equipa_id) VALUES ('ritaxx', 'Rita Matos', 2);` | Aceite |
-| `INSERT INTO jogadores (nome_no_jogo, nome_verdadeiro, equipa_id) VALUES ('ritaxx', 'Rita Almeida', 1);` | Recusado |
-| `INSERT INTO jogadores (nome_no_jogo, nome_verdadeiro, equipa_id) VALUES ('kiko', 'Rita Matos', 1);` | Aceite |
-| `INSERT INTO jogadores (nome_no_jogo, nome_verdadeiro, equipa_id) VALUES ('zeca', 'José Costa', 5);` | Recusado |
+| Nome no jogo | Nome verdadeiro | Equipa | Resultado |
+| --- | --- | --- | --- |
+| `ritaxx` | Rita Almeida | Raposas | Recusado |
+| `kiko` | Rita Matos | Raposas | Aceite |
+| `zeca` | José Costa | a equipa com o número 5 | Recusado |
+| `raio` | Inês Faria | nenhuma | Recusado |
 
 Rever: [A chave estrangeira recusa o que não existe](../02-ddl-e-integridade.md#a-chave-estrangeira-recusa-o-que-não-existe) e [A ordem das tabelas segue as chaves estrangeiras](../02-ddl-e-integridade.md#a-ordem-das-tabelas-segue-as-chaves-estrangeiras).
 
 <details>
 <summary>Pista</summary>
 
-Corre o `torneio.sql` duas vezes seguidas. Da segunda vez, as equipas já têm uma tabela a apontar para elas.
+Se o erro só aparece da segunda vez que corres o `torneio.sql`, olha para a ordem dos `DROP`. As equipas já têm uma tabela a apontar para elas.
 
 </details>
 
-## Exercício 3: As partidas
+### Exercício 5: As mesas do colega
 
-Acrescenta ao `torneio.sql` a tabela das partidas.
+O torneio joga-se em mesas, espalhadas por várias salas. Em cada sala, os números das mesas começam no 1. A sala B12 e a sala C03 têm ambas uma mesa 1, mas nenhuma sala tem duas mesas com o mesmo número. Um colega escreveu esta tabela:
 
-Casos de teste, numa base com as duas equipas do exercício 1, pela ordem:
+```sql
+CREATE TABLE mesas (
+    id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    sala VARCHAR(10) NOT NULL UNIQUE,
+    numero INTEGER NOT NULL UNIQUE
+);
+```
 
-| `INSERT` | Resultado |
-| --- | --- |
-| `INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id, pontos_casa, pontos_fora) VALUES ('2026-12-05', 1, 2, 13, 9);` | Aceite |
-| `INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id, pontos_casa, pontos_fora) VALUES ('2026-12-12', 2, 1, NULL, NULL);` | Aceite |
-| `INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id, pontos_casa, pontos_fora) VALUES ('2026-12-19', 1, 1, NULL, NULL);` | Recusado |
-| `INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id, pontos_casa, pontos_fora) VALUES ('2026-12-19', 1, 2, -3, 10);` | Recusado |
+O `CREATE TABLE` corre sem erros, mas destas três mesas só entra a primeira:
+
+```sql
+INSERT INTO mesas (sala, numero) VALUES ('B12', 1);
+INSERT INTO mesas (sala, numero) VALUES ('B12', 2);
+INSERT INTO mesas (sala, numero) VALUES ('C03', 1);
+```
+
+Copia a tabela para o teu `torneio.sql`, com o `DROP` dela, e corrige-a. Os três `INSERT` passam a entrar, e um segundo `INSERT` da mesa 1 da B12 é recusado. Junta-lhe também a regra que falta: nenhuma mesa tem um número abaixo de 1, e a mesa 0 da C03 é recusada. Guarda os três `INSERT` no `torneio-dados.sql`. No `torneio-respostas.sql`, escreve o relatório do erro:
+
+```sql
+-- Caso: o que devia acontecer e o que aconteceu.
+-- Causa: porque é que acontece.
+-- Mudei: as linhas, antes e depois.
+```
+
+Rever: [O UNIQUE recusa os repetidos](../02-ddl-e-integridade.md#o-unique-recusa-os-repetidos) e [O CHECK recusa os valores fora da regra](../02-ddl-e-integridade.md#o-check-recusa-os-valores-fora-da-regra).
+
+### Exercício 6: As partidas
+
+Acrescenta a tabela das partidas ao `torneio.sql`, e as duas partidas do exemplo ao `torneio-dados.sql`. Corre os dois ficheiros: no `SELECT * FROM partidas;` aparecem as duas, e a de 12 de dezembro sem pontos. Depois, escreve no `psql` um `INSERT` para cada linha desta tabela:
+
+| Data | Casa | Fora | Pontos | Resultado |
+| --- | --- | --- | --- | --- |
+| 19 de dezembro | Raposas | Raposas | por jogar | Recusada |
+| 19 de dezembro | Raposas | Tubarões | -3 a 10 | Recusada |
+| 19 de dezembro | Raposas | Tubarões | 10 a -3 | Recusada |
+| 19 de dezembro | Raposas | Tubarões | 0 a 0 | Aceite |
+| 20 de dezembro | Raposas | a equipa com o número 5 | por jogar | Recusada |
+| 20 de dezembro | Raposas | nenhuma | por jogar | Recusada |
+| sem data | Raposas | Tubarões | por jogar | Recusada |
 
 Rever: [O CHECK recusa os valores fora da regra](../02-ddl-e-integridade.md#o-check-recusa-os-valores-fora-da-regra).
 
 <details>
 <summary>Pista</summary>
 
-Uma das regras não fala de uma coluna, mas de duas colunas da mesma linha. E a partida de 12 de dezembro, que ainda não tem pontos, tem de entrar.
+Uma das regras compara duas colunas da mesma linha, como a do início e do fim de um torneio, no guia.
 
 </details>
 
-## Exercício 4: Aceite ou recusado
+### Exercício 7: Aceite ou recusado
 
-Com o `torneio.sql` dos exercícios 1 a 3, constrói a base e põe lá os dados do exemplo do cenário, sem nenhum `INSERT` recusado pelo caminho. Assim, as Raposas ficam com o número 1, e os Tubarões com o 2. Guarda esses `INSERT` no `torneio-dados.sql`, para os voltares a pôr sempre que correres o `torneio.sql`. Depois, estes seis `INSERT` correm um a seguir ao outro:
+Prevê o que a base faz a cada um destes seis `INSERT`, que correm um a seguir ao outro, na base acabada de construir pelos teus dois ficheiros:
 
 ```sql
 INSERT INTO jogadores (nome_no_jogo, nome_verdadeiro, equipa_id) VALUES ('lobo1', 'Leo Brás', 3);
@@ -101,15 +158,34 @@ INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id, pontos_casa, pontos_
 INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id) VALUES ('2026-12-21', 3, 3);
 ```
 
-Para cada um, escreve no `torneio-respostas.sql`, antes de o correres, se a base o aceita e, se o recusa, que regra do cenário o recusa. Depois, corre-os e confirma. Se a base fizer outra coisa, volta às regras do cenário. Se a tua previsão está de acordo com elas, o erro está no `torneio.sql`; se não está, o erro está na previsão.
+Escreve as seis previsões no `torneio-respostas.sql`, antes de correres: aceite ou recusado e, se for recusado, que regra do cenário o recusa. Depois, corre-os e confirma. Quando a base não faz o que previste, relê a regra do cenário, para saberes se o erro está na previsão ou no `torneio.sql`.
 
 Rever: [Prever o que a base aceita](../02-ddl-e-integridade.md#prever-o-que-a-base-aceita).
 
-## Exercício 5: A duração das partidas
+## Mudar uma tabela que já tem dados
 
-A escola passa a guardar a duração de cada partida, em minutos, de 1 a 90. A duração só se sabe quando a partida acaba. Acrescenta a coluna `duracao` à tabela das partidas sem apagar as partidas que lá estão, e deixa o `torneio.sql` a dizer o mesmo que a base. Escreve no `torneio-respostas.sql` o comando que usaste.
+### Exercício 8: Os computadores de cada mesa
 
-Casos de teste, na base do exercício 4, pela ordem:
+A escola passa a guardar quantos computadores tem cada mesa, de 1 a 10. Quando ninguém diz quantos são, a mesa tem 2. Acrescenta a coluna `computadores` à tabela das mesas, sem apagar as mesas que lá estão, e escreve no `torneio-respostas.sql`, em comentário, o comando que usaste. Depois, junta a coluna ao `torneio.sql`.
+
+Casos de teste, na base com as três mesas do exercício 5, antes de voltares a correr os ficheiros:
+
+| Comando | Resultado |
+| --- | --- |
+| `SELECT * FROM mesas;` | As três mesas, com 2 computadores cada uma |
+| O `INSERT` da mesa 2 da C03, sem dizer os computadores | Aceite, com 2 |
+| O `INSERT` da mesa 3 da C03, com 10 computadores | Aceite, com 10 |
+| O `INSERT` da mesa 4 da C03, com 1 computador | Aceite, com 1 |
+| O `INSERT` da mesa 5 da C03, com 0 computadores | Recusado |
+| O `INSERT` da mesa 5 da C03, com 11 computadores | Recusado |
+
+Rever: [O ALTER TABLE muda uma tabela sem perder os dados](../02-ddl-e-integridade.md#o-alter-table-muda-uma-tabela-sem-perder-os-dados).
+
+### Exercício 9: A duração das partidas
+
+A escola passa a guardar a duração de cada partida, em minutos, de 1 a 90. A duração só se sabe quando a partida acaba. Acrescenta a coluna `duracao` às partidas, como fizeste às mesas: primeiro na base, com o comando em comentário no `torneio-respostas.sql`, e depois no `torneio.sql`.
+
+Casos de teste, na base como estava, antes de voltares a correr os ficheiros, pela ordem:
 
 | Comando | Resultado |
 | --- | --- |
@@ -124,7 +200,40 @@ Rever: [O ALTER TABLE muda uma tabela sem perder os dados](../02-ddl-e-integrida
 <details>
 <summary>Pista</summary>
 
-Pensa no valor que a coluna nova deve ter nas partidas que ainda não acabaram.
+Que valor deve ter a coluna nova numa partida que ainda não acabou?
+
+</details>
+
+### Exercício 10: Os prémios, do princípio ao fim
+
+O torneio tem prémios, e a tabela deles é toda tua. As regras são estas:
+
+- Cada prémio tem um nome, com 40 caracteres no máximo, e é para um lugar da classificação, do 1 ao 3.
+- Um lugar pode ter vários prémios, e o mesmo prémio pode dar-se em dois lugares. Mas no mesmo lugar, um prémio não aparece duas vezes.
+- Cada prémio tem uma quantidade, que é pelo menos 1. Quando ninguém a diz, é 1.
+
+Acrescenta a tabela `premios` ao `torneio.sql`, e estes três prémios ao `torneio-dados.sql`:
+
+- o troféu do torneio, para o 1.º lugar, sem dizeres a quantidade;
+- os auscultadores, para o 1.º lugar, com a quantidade 5;
+- os auscultadores, para o 2.º lugar, também com a quantidade 5.
+
+Corre os dois ficheiros: a tabela fica com três linhas, e o troféu com a quantidade 1. Depois, escreve no `torneio-respostas.sql` cinco `INSERT` que a base recuse, cada um com a regra em comentário:
+
+- um prémio repetido no mesmo lugar;
+- um lugar que não existe;
+- uma quantidade errada;
+- um prémio sem nome;
+- um prémio sem lugar.
+
+Corre-os, e confirma que a mensagem de cada um fala da regra que escreveste.
+
+Rever: [De cada regra à restrição](../02-ddl-e-integridade.md#de-cada-regra-à-restrição) e [O ALTER TABLE muda uma tabela sem perder os dados](../02-ddl-e-integridade.md#o-alter-table-muda-uma-tabela-sem-perder-os-dados).
+
+<details>
+<summary>Pista</summary>
+
+Todas as linhas de um `INSERT` preenchem as mesmas colunas. O troféu não diz a quantidade, e os auscultadores dizem.
 
 </details>
 
@@ -136,12 +245,13 @@ A escola não quer a mesma partida marcada duas vezes: as mesmas duas equipas, n
 
 ### Desafio 2: Raposas e raposas
 
-A base do exercício 4 já tem as Raposas. Corre `INSERT INTO equipas (nome) VALUES ('raposas');`: a base aceita-o ou recusa-o? Explica o resultado num comentário, e diz se isso pode ser um problema para o torneio.
+A base já tem as Raposas. Corre `INSERT INTO equipas (nome) VALUES ('raposas');`: a base aceita-o ou recusa-o? Explica o resultado num comentário, e diz se isso pode ser um problema para o torneio.
 
 ## Critérios de conclusão
 
-- O `torneio.sql` corre as vezes que quiseres, sem erros, e cria as três tabelas com as regras do cenário, incluindo a coluna `duracao`.
-- Os casos de teste dos exercícios 1, 2, 3 e 5 dão os resultados das tabelas.
-- O `torneio-respostas.sql` tem as seis previsões do exercício 4, escritas antes de correres, e o comando do exercício 5.
+- O `torneio.sql` e o `torneio-dados.sql` correm as vezes que quiseres, sem erros, e criam as cinco tabelas com as regras do cenário e as colunas dos exercícios 8 e 9.
+- Os casos de teste dão os resultados das tabelas.
+- No `\d` de cada tabela, os tamanhos dos textos são os do enunciado, e só os pontos e a duração de uma partida podem ficar sem valor.
+- O `torneio-respostas.sql` tem o relatório do exercício 5, as seis previsões do 7, os comandos do 8 e do 9, e os cinco `INSERT` recusados do 10.
 
 ![Rodapé](../../imagens/rodape.png)

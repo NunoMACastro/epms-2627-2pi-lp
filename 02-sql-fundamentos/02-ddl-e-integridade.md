@@ -31,29 +31,19 @@ CREATE DATABASE
 
 O `psql` responde com o nome do comando, que é a forma de dizer que correu bem. A base `ginasio` fica no mesmo servidor que a `pokemon`, mas vazia: as tabelas de uma base não se veem da outra.
 
-```mermaid
-flowchart TB
-    subgraph servidor["Servidor PostgreSQL, no Docker"]
-        pokemon[("pokemon: as cinco tabelas do tema 01")]
-        ginasio[("ginasio: vazia, à espera das tuas tabelas")]
-    end
-```
-
-O diagrama mostra um só servidor com duas bases de dados lado a lado. A `pokemon` tem as tabelas do tema 01, e a `ginasio` ainda não tem nenhuma.
-
 Para trabalhar na base nova, sais do `psql` com o `\q` e voltas a entrar, com o nome dela a seguir ao `-d`:
 
 ```bash
 docker compose exec db psql -U postgres -d ginasio
 ```
 
-O início da linha passa a ser `ginasio=#`, e o `\dt` responde `Did not find any relations.`, "não encontrei nenhuma tabela". O início da linha diz sempre em que base estás, e os comandos mexem nas tabelas dessa base. O `esquema.sql` deste tema, corrido na `pokemon`, apagava as tabelas dela e criava lá as do ficheiro.
+O início da linha passa a ser `ginasio=#`, e o `\dt` responde `Did not find any relations.`, "não encontrei nenhuma tabela". O início da linha diz sempre em que base estás, e os comandos mexem nas tabelas dessa base.
 
 ### O CREATE TABLE escreve uma tabela do modelo
 
 O modelo do tema 01 diz que tabelas há e que colunas tem cada uma, mas o PostgreSQL não lê desenhos. Cada tabela tem de ser escrita num comando de SQL.
 
-Os comandos do SQL que criam, mudam e apagam tabelas formam a **DDL**, das iniciais de data definition language, "linguagem de definição de dados". O primeiro é o `CREATE TABLE`, que cria uma tabela com o nome, as colunas e o tipo de dados de cada coluna. As tabelas de uma base escrevem-se num ficheiro, o `esquema.sql`, para se poderem corrigir e voltar a criar. A primeira versão tem só os tipos:
+Os comandos do SQL que criam, mudam e apagam tabelas formam a **DDL**, das iniciais de data definition language, "linguagem de definição de dados". O primeiro é o `CREATE TABLE`, que cria uma tabela com o nome, as colunas e o tipo de dados de cada coluna. As tabelas de uma base escrevem-se num ficheiro, o `esquema.sql`, para se poderem corrigir e voltar a criar. A primeira versão tem só uma tabela, a dos tipos de Pokémon:
 
 ```sql
 -- esquema.sql: as tabelas da base ginasio, com as regras que a base de dados garante.
@@ -104,14 +94,23 @@ DROP TABLE IF EXISTS treinadores;
 DROP TABLE IF EXISTS tipos;
 ```
 
-Com estas linhas, o ficheiro corre as vezes que quiseres. Numa base onde as tabelas ainda não existem, o `DROP` escreve um aviso, e não um erro:
+Com estas linhas, o ficheiro corre as vezes que quiseres, e acaba sempre da mesma maneira:
+
+| Comando do ficheiro, pela ordem | Numa base vazia | Com as tabelas já criadas |
+| --- | --- | --- |
+| `DROP TABLE IF EXISTS treinadores;` | salta-a, com um aviso | apaga-a, com as linhas que tiver |
+| `DROP TABLE IF EXISTS tipos;` | salta-a, com um aviso | apaga-a, com as linhas que tiver |
+| o `CREATE TABLE` dos tipos | cria-a | cria-a de novo, vazia |
+| o `CREATE TABLE` dos treinadores | cria-a | cria-a de novo, vazia |
+
+O aviso de quando a tabela não existe é um `NOTICE`, e não um erro:
 
 ```text
 psql:esquema.sql:5: NOTICE:  table "treinadores" does not exist, skipping
 DROP TABLE
 ```
 
-O `NOTICE` diz que a tabela não existia e que o `IF EXISTS` a saltou. Como o `DROP TABLE` apaga também os dados, só aparece no `esquema.sql`, que reconstrói a base de raiz. Nunca o escrevas à pressa numa base com dados que queres guardar.
+Como o `DROP TABLE` apaga também os dados, só aparece no `esquema.sql`, que reconstrói a base de raiz. Nunca o escrevas à pressa numa base com dados que queres guardar. E confirma sempre em que base estás: corrido na `pokemon`, este ficheiro apagava as tabelas dela.
 
 ### O INSERT acrescenta linhas
 
@@ -135,16 +134,7 @@ INSERT INTO tipos (id, nome) VALUES
     (3, 'Planta');
 ```
 
-O `psql` responde `INSERT 0 2`, e o `SELECT * FROM tipos;` mostra agora o Fogo, a Água e a Planta. Os `INSERT` ficam noutro ficheiro, o `dados.sql`, que se corre depois do `esquema.sql`:
-
-```mermaid
-flowchart LR
-    esquema["esquema.sql"] --> vazias["tabelas criadas, vazias"]
-    vazias --> dados["dados.sql"]
-    dados --> cheias["tabelas com os dados"]
-```
-
-O esquema apaga as tabelas e cria-as vazias, e o `dados.sql` põe-lhes os dados. Por isso, os dois correm sempre por esta ordem.
+O `psql` responde `INSERT 0 2`, e o `SELECT * FROM tipos;` mostra agora o Fogo, a Água e a Planta. Os `INSERT` ficam noutro ficheiro, o `dados.sql`. O `esquema.sql` apaga as tabelas e cria-as vazias, e o `dados.sql` põe-lhes os dados. Por isso, os dois correm sempre por esta ordem.
 
 ### A base pode dar o número da chave primária
 
@@ -202,7 +192,7 @@ Em muitos tutoriais na internet, a chave gerada escreve-se `id SERIAL PRIMARY KE
 Antes de leres a resposta: a base aceita um treinador sem cidade?
 
 ```sql
-INSERT INTO treinadores (id, nome) VALUES (5, 'Tracey');
+INSERT INTO treinadores (nome) VALUES ('Tracey');
 ```
 
 ```text
@@ -210,11 +200,11 @@ ERROR:  null value in column "cidade" of relation "treinadores" violates not-nul
 DETAIL:  Failing row contains (5, Tracey, null).
 ```
 
-Não aceita. A coluna que não vem no `INSERT` fica sem valor, e a `cidade` é `NOT NULL`. A mensagem diz que o valor nulo na coluna `cidade` viola a regra do `NOT NULL`, e o `DETAIL` mostra a linha recusada. A base recusa a linha inteira, e a tabela fica como estava.
+Não aceita. A coluna que não vem no `INSERT` fica sem valor, e a `cidade` é `NOT NULL`. A mensagem diz que o valor nulo na coluna `cidade` viola a regra do `NOT NULL`, e o `DETAIL` mostra a linha recusada. A tabela fica como estava. Um `INSERT` com várias linhas entra todo ou não entra nenhuma: uma só linha recusada deita fora as outras.
 
 Uma regra que a base verifica sempre que uma linha entra ou muda chama-se **restrição**. Em inglês diz-se constraint, a palavra que aparece nas mensagens de erro. Já usas duas: o `NOT NULL` e a chave primária, que recusa dois tipos com o mesmo `id`.
 
-Os dados que cumprem as regras do problema dizem-se íntegros, e a **integridade** dos dados é essa garantia. Com as restrições, ela não depende de cada programa se lembrar das regras: a base recusa o que as viola, venha a linha de onde vier.
+A **integridade** é a garantia de que os dados cumprem as regras do problema. Com as restrições, essa garantia não depende de cada programa se lembrar das regras: a base recusa o que as viola, venha a linha de onde vier.
 
 ### A chave estrangeira recusa o que não existe
 
@@ -262,7 +252,7 @@ DETAIL:  constraint especies_tipo_id_fkey on table especies depends on table tip
 HINT:  Use DROP ... CASCADE to drop the dependent objects too.
 ```
 
-A mensagem diz que a tabela `tipos` não se apaga porque outras coisas dependem dela, e o `DETAIL` diz qual: a chave estrangeira das espécies. A regra é esta: cria e enche primeiro as tabelas para onde as outras apontam, e apaga-as por último. No ginásio, as ligações são estas:
+A tabela `tipos` não se apaga, porque outras coisas dependem dela, e o `DETAIL` diz qual: a chave estrangeira das espécies. A regra é esta: cria e enche primeiro as tabelas para onde as outras apontam, e apaga-as por último. No ginásio, as ligações são estas:
 
 ```mermaid
 flowchart LR
@@ -305,9 +295,9 @@ ERROR:  duplicate key value violates unique constraint "tipos_nome_key"
 DETAIL:  Key (nome)=(Água) already exists.
 ```
 
-A mensagem diz que o valor repetido viola a restrição `tipos_nome_key`, e o `DETAIL` diz que já existe um nome `Água`. Nas mensagens, o PostgreSQL chama key, chave, a qualquer coluna que não aceita repetidos, e não só à chave primária. O nome das espécies leva a mesma regra.
+O valor repetido viola a restrição `tipos_nome_key`, e o `DETAIL` diz que já existe um nome `Água`. Nas mensagens, o PostgreSQL chama key, chave, a qualquer coluna que não aceita repetidos, e não só à chave primária. O nome das espécies leva a mesma regra.
 
-Às vezes, o que não se pode repetir é um par de valores. Dois Pokémon podem ter a alcunha Pika, se forem de treinadores diferentes, mas o mesmo treinador não dá a mesma alcunha a dois. A regra é sobre o par `treinador_id` e `alcunha`, e escreve-se numa linha própria, no fim da tabela, com as duas colunas entre parênteses:
+Às vezes, o que não se pode repetir é um par de valores. Dois Pokémon podem ter a alcunha Pika, se forem de treinadores diferentes, mas o mesmo treinador não dá a mesma alcunha a dois. A regra é sobre o par `treinador_id` e `alcunha`, e escreve-se numa linha só para ela, no fim do `CREATE TABLE`, com as duas colunas entre parênteses:
 
 ```sql
 CREATE TABLE pokemons (
@@ -321,7 +311,15 @@ CREATE TABLE pokemons (
 );
 ```
 
-Um segundo Pika do Ash é recusado, com o `DETAIL` `Key (treinador_id, alcunha)=(1, Pika) already exists.`. Um Pika da Misty entra, porque o par `(2, Pika)` ainda não existia.
+O Ash já tem um Pika, e a base compara o par inteiro. Três linhas novas, uma a uma:
+
+| Pokémon novo | O par | Já existe? | Resposta da base |
+| --- | --- | --- | --- |
+| outro Pika do Ash | `(1, 'Pika')` | sim | recusa-o |
+| um Pika da Misty | `(2, 'Pika')` | não: o treinador é outro | aceita-o |
+| um Faísca do Ash | `(1, 'Faísca')` | não: a alcunha é outra | aceita-o |
+
+A recusa traz o `DETAIL` `Key (treinador_id, alcunha)=(1, Pika) already exists.`.
 
 Antes de leres a resposta: o Ash já tem dois Pokémon sem alcunha, o Charmander e o Bulbasaur. A base aceita um terceiro, como este Squirtle?
 
@@ -360,7 +358,7 @@ ERROR:  new row for relation "pokemons" violates check constraint "pokemons_vida
 DETAIL:  Failing row contains (7, 2, 1, null, 200, 30).
 ```
 
-A mensagem diz que a linha nova da tabela `pokemons` viola a restrição `pokemons_vida_check`, e o `DETAIL` mostra a linha inteira, com o `id` que ia receber. A vida 0 e a vida 150 entram, porque o `>=` e o `<=` incluem os limites.
+A linha nova viola a restrição `pokemons_vida_check`, e o `DETAIL` mostra a linha inteira, com o `id` que ia receber. A vida 0 e a vida 150 entram, porque o `>=` e o `<=` incluem os limites.
 
 O `CHECK` é parecido com a propriedade da vida, mas não faz o mesmo:
 
@@ -372,15 +370,23 @@ O `CHECK` é parecido com a propriedade da vida, mas não faz o mesmo:
 
 A propriedade corrigia o valor sem avisar. O `CHECK` não corrige: recusa, como um `raise`. A base não sabe o que querias escrever, e por isso não guarda um valor que ninguém escreveu. Quando faz sentido corrigir um valor, isso fica para o programa que escreve na base.
 
-A condição pode usar as comparações do Python, `<`, `<=`, `>` e `>=`, e ainda o `=` para igual, só com um sinal, e o `<>` para diferente. Pode também usar mais do que uma coluna da mesma linha, ligadas pelo `AND` ou pelo `OR`, que é o `or` do Python. Uma regra que usa mais do que uma coluna escreve-se numa linha própria, no fim da tabela, como o `UNIQUE` de duas colunas.
+A condição pode usar as comparações do Python, `<`, `<=`, `>` e `>=`, e ainda o `=` para igual, só com um sinal, e o `<>` para diferente. Pode também juntar várias comparações com o `AND` ou com o `OR`, que é o `or` do Python.
 
-Um `CHECK` só recusa quando a condição é falsa. Com uma coluna a NULL, a condição não é verdadeira nem falsa: dá NULL, um resultado desconhecido, e a linha passa. Por exemplo, a regra `CHECK (alcunha <> '')`, que recusa a alcunha vazia, recusava o Psyduck da Misty e deixava entrar os Pokémon sem alcunha.
+Uma condição pode comparar duas colunas da mesma linha. Numa tabela de torneios com a data de início e a de fim, o `CHECK (inicio <= fim)` recusa um torneio que acaba antes de começar. Uma regra assim não é de uma só coluna, e escreve-se numa linha só para ela, no fim do `CREATE TABLE`, como o `UNIQUE` de duas colunas.
+
+Um `CHECK` só recusa quando a condição é falsa. Uma comparação com o NULL não é verdadeira nem falsa: dá NULL, um resultado desconhecido, e a linha passa. O esquema do ginásio não tem nenhuma regra para a alcunha. Se tivesse o `CHECK (alcunha <> '')`, que recusa a alcunha vazia, acontecia isto:
+
+| Pokémon | `alcunha` | `alcunha <> ''` | Resposta da base |
+| --- | --- | --- | --- |
+| o Pikachu do Ash | `'Pika'` | verdadeira | aceita-o |
+| o Psyduck da Misty | `''`, o texto vazio | falsa | recusa-o |
+| o Charmander do Ash | NULL | desconhecida | aceita-o |
 
 ## Parte 3: Mudar uma tabela que já tem dados
 
 ### O ALTER TABLE muda uma tabela sem perder os dados
 
-O ginásio passa a guardar as medalhas de cada treinador. Imagina que já puseste à mão, no `psql`, um treinador novo e um combate de hoje. Esses dados não estão no `dados.sql`: se juntares a coluna ao `esquema.sql` e voltares a correr os dois ficheiros, perdes-os.
+O ginásio passa a guardar as medalhas de cada treinador. Imagina que já puseste à mão, no `psql`, um treinador novo, o Tracey, de Pallet. Não está no `dados.sql`: se juntares a coluna ao `esquema.sql` e voltares a correr os dois ficheiros, perde-lo.
 
 O `ALTER TABLE` muda uma tabela que já existe, e as linhas ficam. Com o `ADD COLUMN`, acrescenta uma coluna:
 
@@ -394,7 +400,7 @@ ERROR:  column "medalhas" of relation "treinadores" contains null values
 
 O PostgreSQL recusa. Os treinadores que já lá estão ficavam sem valor na coluna nova, e o `NOT NULL` não deixa. Falta dizer que valor recebem.
 
-O valor que uma coluna recebe quando ninguém lhe dá nenhum é o **valor por omissão**, e escreve-se com o `DEFAULT`. É o mesmo `DEFAULT` do `BY DEFAULT` das colunas de identidade, onde o valor por omissão é o número seguinte:
+O valor que uma coluna recebe quando o `INSERT` não fala dela é o **valor por omissão**, e escreve-se com o `DEFAULT`. É o mesmo `DEFAULT` do `BY DEFAULT` das colunas de identidade, onde o valor por omissão é o número seguinte:
 
 ```sql
 ALTER TABLE treinadores ADD COLUMN medalhas INTEGER NOT NULL DEFAULT 0 CHECK (medalhas >= 0 AND medalhas <= 8);
@@ -402,16 +408,23 @@ ALTER TABLE treinadores ADD COLUMN medalhas INTEGER NOT NULL DEFAULT 0 CHECK (me
 
 ```text
 ginasio=# SELECT * FROM treinadores;
- id | nome  |  cidade  | medalhas
-----+-------+----------+----------
-  1 | Ash   | Pallet   |        0
-  2 | Misty | Cerulean |        0
-  3 | Brock | Pewter   |        0
-  4 | Gary  | Pallet   |        0
-(4 rows)
+ id |  nome  |  cidade  | medalhas
+----+--------+----------+----------
+  1 | Ash    | Pallet   |        0
+  2 | Misty  | Cerulean |        0
+  3 | Brock  | Pewter   |        0
+  4 | Gary   | Pallet   |        0
+  5 | Tracey | Pallet   |        0
+(5 rows)
 ```
 
-Na base construída pelos dois ficheiros, os quatro treinadores ficaram com o 0; um treinador posto à mão ficava também. Um treinador novo fica com o 0, se o `INSERT` não disser as medalhas. O `CHECK` diz que há oito medalhas para ganhar.
+Os cinco treinadores ficaram com o 0, e o Tracey continua lá. O `CHECK` diz que há oito medalhas para ganhar. Num `INSERT`, a partir de agora, o que escreves decide o que fica:
+
+| O `INSERT` do treinador novo | As medalhas dele |
+| --- | --- |
+| não fala da coluna `medalhas` | 0, o valor por omissão |
+| diz 3 | 3 |
+| diz NULL | é recusado: o `DEFAULT` não entra, porque escreveste um valor para a coluna, e o `NOT NULL` não aceita o NULL |
 
 Depois de um `ALTER TABLE`, o `esquema.sql` tem de dizer o mesmo que a base. Se não juntares a coluna ao `CREATE TABLE` dos treinadores, ela desaparece na próxima vez que correres o esquema. O `ALTER TABLE` muda a base que existe, e o `esquema.sql` diz como ela se constrói de raiz.
 
@@ -456,7 +469,7 @@ Cada frase do enunciado passa a uma restrição. Uma coluna que se conhece sempr
 
 ### A ordem
 
-As tabelas criam-se pela ordem das ligações: primeiro os tipos e os treinadores, para onde as outras apontam, e as espécies antes dos Pokémon. A ordem escolhida é `tipos`, `especies`, `treinadores`, `pokemons` e `combates`. Os `DROP` do início do ficheiro seguem a ordem contrária.
+A ordem das tabelas é a que vimos no diagrama das ligações: `tipos`, `especies`, `treinadores`, `pokemons` e `combates`, com os `DROP` ao contrário.
 
 ### O esquema.sql completo
 
@@ -521,7 +534,7 @@ CREATE TABLE combates (
 );
 ```
 
-Lê-se em dois blocos. Os cinco `DROP` limpam a base, a começar pelas tabelas que apontam para outras. Os cinco `CREATE TABLE` reconstroem-na pela ordem contrária. Cada restrição fica a seguir à sua coluna, ou numa linha própria no fim da tabela, quando junta duas colunas. O `dados.sql` põe nestas tabelas os dados do tema 01, sem os `id`, e cada linha fica com o mesmo número que tinha na base `pokemon`.
+Lê-se em dois blocos: os cinco `DROP` limpam a base, e os cinco `CREATE TABLE` reconstroem-na. Cada restrição fica a seguir à sua coluna, ou no fim do `CREATE TABLE`, quando junta duas colunas. O `dados.sql` põe nestas tabelas os dados do tema 01, sem os `id`, e cada linha fica com o mesmo número que tinha na base `pokemon`.
 
 ### Prever o que a base aceita
 
@@ -553,7 +566,7 @@ O `psql` confirma-o: três linhas `INSERT 0 1` e três `ERROR`, com os nomes das
 
 ### `syntax error at or near ")"` num `CREATE TABLE`
 
-Ficou uma vírgula depois da última coluna, antes do parêntese que fecha a tabela. A seguir a uma vírgula, o PostgreSQL espera outra coluna e encontra o `)`. O `^` por baixo da linha que começa por `LINE` aponta para esse parêntese. Tira a vírgula da última coluna.
+Ficou uma vírgula depois da última coluna, antes do parêntese que fecha a tabela. A seguir a uma vírgula, o PostgreSQL espera outra coluna e encontra o `)`. O `^` por baixo da linha que começa por `LINE` aponta para esse parêntese. O número do `LINE` conta a partir do início do comando, e não do ficheiro. Tira a vírgula da última coluna.
 
 ### `syntax error at or near "nome"` num `CREATE TABLE`
 

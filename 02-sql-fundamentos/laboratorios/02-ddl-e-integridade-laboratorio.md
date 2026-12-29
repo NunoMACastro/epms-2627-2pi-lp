@@ -36,15 +36,15 @@ pokemon-sql/
 
 ## Preparar o projeto
 
-1. Abre a pasta `pokemon-sql` no VS Code e abre um terminal, no menu Terminal, com a opção New Terminal. Arranca o servidor, se estiver parado:
+1. Abre a pasta `pokemon-sql` e um terminal no VS Code, e arranca o servidor, se estiver parado:
 
    ```bash
    docker compose up -d
    ```
 
-   O que deves ver, no fim: a linha do servidor, `pokemon-sql-db-1`, com `Running` ou `Started`. As duas querem dizer que o servidor está ligado.
+   O que deves ver, no fim: a linha do servidor, `pokemon-sql-db-1`, com `Running` ou `Started`.
 
-2. Troca o conteúdo do teu `compose.yaml` pelo do [`compose.yaml` da versão 02](../../exemplos/sql-fundamentos/pokemon/02-ddl-e-integridade/compose.yaml) dos exemplos: abre-o, copia tudo, cola no teu `compose.yaml` no lugar do que lá estava e guarda. A versão nova tem duas linhas a mais, com os seus comentários: o servidor passa a ver a pasta do projeto, e o `psql` procura os teus ficheiros nessa pasta.
+2. Troca o conteúdo do teu `compose.yaml` pelo do [`compose.yaml` da versão 02](../../exemplos/sql-fundamentos/pokemon/02-ddl-e-integridade/compose.yaml) dos exemplos. A versão nova tem duas linhas a mais, com os seus comentários: o servidor passa a ver a pasta do projeto, e o `psql` procura os teus ficheiros nessa pasta.
 
 3. Volta a arrancar o servidor, para ele ler o `compose.yaml` novo:
 
@@ -82,19 +82,17 @@ Crias a base `ginasio`, ao lado da `pokemon`, e entras nela. A base nova não te
 
    O que deves ver: o início da linha passa a ser `ginasio=#`. A partir daqui, trabalhas sempre nesta base.
 
-3. Antes de correres, prevê: o que mostra o `\dt` numa base acabada de criar? Escreve `\dt` e carrega em Enter. O que deves ver: `Did not find any relations.`, "não encontrei nenhuma tabela". As cinco tabelas do tema 01 são da base `pokemon`, e não se veem daqui.
+3. Antes de correres, prevê: o que mostra o `\dt` numa base acabada de criar? Escreve `\dt` e carrega em Enter. O que deves ver: `Did not find any relations.`, "não encontrei nenhuma tabela". As cinco tabelas do tema 01 são da base `pokemon`, e não se veem daqui. O início da linha diz sempre em que base estás: confirma-o antes de correres um ficheiro deste laboratório.
 
 ### Paragem 1
 
 O servidor tem a base `ginasio` ao lado da `pokemon`, e estás na `ginasio`, que está vazia.
 
-Pensa antes de continuares: como sabes, a olhar para o terminal, em que base estás? A resposta: pelo início da linha do `psql`, `ginasio=#` ou `pokemon=#`. Confirma-o sempre antes de correres um ficheiro deste laboratório.
-
 ## Fase 2: O CREATE TABLE escreve uma tabela do modelo
 
 Escreves a primeira tabela, a dos tipos, num ficheiro novo, o `esquema.sql`, e corres o ficheiro no `psql` com o `\i`. Rever: [O CREATE TABLE escreve uma tabela do modelo](../02-ddl-e-integridade.md#o-create-table-escreve-uma-tabela-do-modelo).
 
-1. No painel Explorer do VS Code, cria o ficheiro `esquema.sql`, na pasta do projeto, com esta primeira versão, e guarda-o:
+1. Cria o ficheiro `esquema.sql`, na pasta do projeto, com esta primeira versão. Guarda-o antes de cada `\i`, que corre o que está no disco:
 
    ```sql
    -- esquema.sql: as tabelas da base ginasio, com as regras que a base de dados garante.
@@ -127,19 +125,17 @@ Escreves a primeira tabela, a dos tipos, num ficheiro novo, o `esquema.sql`, e c
        "tipos_pkey" PRIMARY KEY, btree (id)
    ```
 
-   É a tabela que escreveste: as duas colunas, com os tipos de dados, o `not null` nas duas e a chave primária no `id`.
+   É a tabela que escreveste: as duas colunas, com os tipos de dados, e a chave primária no `id`. O `id` também tem `not null`, sem o teres escrito, porque o `PRIMARY KEY` já o inclui.
 
 ### Paragem 2
 
 A base `ginasio` tem uma tabela, a `tipos`, criada pelo teu `esquema.sql`.
 
-Pensa antes de continuares: porque é que o `id` aparece com `not null`, se não escreveste `NOT NULL` nele? A resposta: a chave primária nunca fica sem valor. O `PRIMARY KEY` já inclui o `NOT NULL`.
-
 ## Fase 3: Um ficheiro que se volta a correr começa por apagar
 
 Juntas os treinadores ao esquema, vês o que acontece quando o ficheiro corre outra vez e acrescentas os `DROP` que o deixam correr sempre. Rever: [Um ficheiro que se volta a correr começa por apagar](../02-ddl-e-integridade.md#um-ficheiro-que-se-volta-a-correr-começa-por-apagar).
 
-1. No fim do `esquema.sql`, acrescenta a tabela dos treinadores e guarda:
+1. No fim do `esquema.sql`, acrescenta a tabela dos treinadores:
 
    ```sql
 
@@ -169,7 +165,7 @@ Juntas os treinadores ao esquema, vês o que acontece quando o ficheiro corre ou
    DROP TABLE IF EXISTS tipos;
    ```
 
-4. Guarda e corre outra vez `\i esquema.sql`. O que deves ver:
+4. Corre outra vez `\i esquema.sql`. O que deves ver:
 
    ```text
    DROP TABLE
@@ -208,8 +204,6 @@ CREATE TABLE treinadores (
 
 Primeiro apaga, depois cria. Cada vez que corre, deixa as tabelas como o ficheiro as descreve.
 
-Pensa antes de continuares: numa base acabada de criar, sem tabelas, o `DROP TABLE IF EXISTS tipos;` dá erro? A resposta: não. O `IF EXISTS` salta a tabela que não existe e escreve só um aviso, `NOTICE: table "tipos" does not exist, skipping`.
-
 ## Fase 4: O INSERT acrescenta linhas
 
 Pões linhas nas tabelas com o `INSERT`, primeiro uma à mão e depois num ficheiro, o `dados.sql`, e vês a base recusar uma linha. Rever: [O INSERT acrescenta linhas](../02-ddl-e-integridade.md#o-insert-acrescenta-linhas) e [Uma restrição é uma regra que a base garante](../02-ddl-e-integridade.md#uma-restrição-é-uma-regra-que-a-base-garante).
@@ -223,7 +217,7 @@ Pões linhas nas tabelas com o `INSERT`, primeiro uma à mão e depois num fiche
 
    O que deves ver: `INSERT 0 1`, uma linha entrou, e por baixo a tabela com o Fogo, com o `id` 1.
 
-2. Cria o ficheiro `dados.sql`, na pasta do projeto, com os tipos e os treinadores do tema 01, e guarda-o:
+2. Cria o ficheiro `dados.sql`, na pasta do projeto, com os tipos e os treinadores do tema 01:
 
    ```sql
    -- dados.sql: os dados do ginásio, para as tabelas do esquema.sql.
@@ -266,7 +260,7 @@ Pões linhas nas tabelas com o `INSERT`, primeiro uma à mão e depois num fiche
    INSERT INTO treinadores (id, nome) VALUES (5, 'Tracey');
    ```
 
-5. Guarda e corre `\i recusas.sql`. O que deves ver:
+5. Corre `\i recusas.sql`. O que deves ver:
 
    ```text
    psql:recusas.sql:7: ERROR:  null value in column "cidade" of relation "treinadores" violates not-null constraint
@@ -275,30 +269,31 @@ Pões linhas nas tabelas com o `INSERT`, primeiro uma à mão e depois num fiche
 
    A base recusou o Tracey, porque a coluna `cidade` não aceita o NULL, e a tabela ficou com os mesmos quatro treinadores. Uma regra que a base verifica assim, como o `NOT NULL`, chama-se restrição.
 
+6. Corre o `\i dados.sql` outra vez, sem o esquema antes. O que deves ver:
+
+   ```text
+   psql:dados.sql:10: ERROR:  duplicate key value violates unique constraint "tipos_pkey"
+   DETAIL:  Key (id)=(1) already exists.
+   psql:dados.sql:17: ERROR:  duplicate key value violates unique constraint "treinadores_pkey"
+   DETAIL:  Key (id)=(1) already exists.
+   ```
+
+   As linhas de antes ainda lá estão, e a chave primária não deixa repetir um `id`. Por isso, corre-se sempre primeiro o esquema, que deixa as tabelas vazias.
+
 ### Paragem 4
 
 A base tem os tipos e os treinadores do `dados.sql`, e o `recusas.sql` tem a primeira linha recusada.
-
-Pensa antes de continuares: se correres o `\i dados.sql` outra vez, sem o esquema antes, o que acontece? A resposta: os dois `INSERT` são recusados, porque os `id` de 1 a 5 e de 1 a 4 já existem, e a chave primária não deixa repeti-los. Por isso, corre-se sempre o esquema primeiro, que deixa as tabelas vazias.
 
 ## Fase 5: A base pode dar o número da chave primária
 
 Passas os `id` para colunas de identidade, que a base numera sozinha, e tiras os números dos `INSERT`. Rever: [A base pode dar o número da chave primária](../02-ddl-e-integridade.md#a-base-pode-dar-o-número-da-chave-primária).
 
-1. No `esquema.sql`, troca os dois `CREATE TABLE`, o dos tipos e o dos treinadores, e os comentários deles, por estes. Só muda a linha do `id`:
+1. No `esquema.sql`, muda a linha do `id` nas duas tabelas. A dos tipos fica assim, e a dos treinadores leva a mesma linha:
 
    ```sql
-   -- Os tipos dos Pokémon, como o Fogo e a Água.
    CREATE TABLE tipos (
        id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
        nome VARCHAR(20) NOT NULL
-   );
-
-   -- Os treinadores, com a cidade de onde vêm.
-   CREATE TABLE treinadores (
-       id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-       nome VARCHAR(30) NOT NULL,
-       cidade VARCHAR(30) NOT NULL
    );
    ```
 
@@ -331,7 +326,7 @@ Passas os `id` para colunas de identidade, que a base numera sozinha, e tiras os
    INSERT INTO treinadores (nome) VALUES ('Tracey');
    ```
 
-4. Guarda os três ficheiros e corre-os, por esta ordem:
+4. Corre os três ficheiros, por esta ordem:
 
    ```text
    \i esquema.sql
@@ -339,15 +334,22 @@ Passas os `id` para colunas de identidade, que a base numera sozinha, e tiras os
    \i recusas.sql
    ```
 
-   O que deves ver: os `DROP TABLE` e os `CREATE TABLE`, o `INSERT 0 5` e o `INSERT 0 4`, e por fim o mesmo erro do Tracey, sem a cidade. A partir daqui, depois de cada mudança nos ficheiros, corres estes três comandos por esta ordem. No `psql`, a seta para cima repete os comandos anteriores.
+   O que deves ver: os `DROP TABLE` e os `CREATE TABLE`, o `INSERT 0 5` e o `INSERT 0 4`, e por fim o mesmo erro do Tracey, que não tem cidade. A partir daqui, depois de cada mudança nos ficheiros, corres estes três comandos por esta ordem. No `psql`, a seta para cima repete os comandos anteriores.
 
 5. Confirma os números com `SELECT * FROM tipos;`. O que deves ver: os mesmos cinco tipos, com os números de 1 a 5, pela ordem em que entraram. Corre também o `\d tipos`: na coluna `Default` do `id` aparece `generated by default as identity`.
+
+6. Antes de correres, prevê: há quatro treinadores, e o quinto que tentaste acrescentar foi recusado. Que número recebe o próximo? Acrescenta agora o Tracey com a cidade, e vê a tabela:
+
+   ```sql
+   INSERT INTO treinadores (nome, cidade) VALUES ('Tracey', 'Pallet');
+   SELECT * FROM treinadores;
+   ```
+
+   O que deves ver: o Tracey entra com o `id` 6. O 5 gastou-se com o `INSERT` recusado, e a base não volta a dar um número gasto. Corre outra vez o esquema e os dados, para voltares aos quatro treinadores.
 
 ### Paragem 5
 
 Os `id` são dados pela base, e nenhum `INSERT` do `dados.sql` diz os números.
-
-Pensa antes de continuares: o Tracey foi recusado, e a base já lhe tinha reservado o número 5. Se acrescentares agora um treinador válido, que número recebe? A resposta: o 6. Um número gasto por um `INSERT` recusado não volta a ser dado, e por isso os `id` podem saltar números.
 
 ## Fase 6: A chave estrangeira recusa o que não existe
 
@@ -399,26 +401,33 @@ Acrescentas a tabela das espécies, com a chave estrangeira para os tipos, e vê
    INSERT INTO especies (nome, tipo_id) VALUES ('Mewtwo', 9);
    ```
 
-5. Guarda os três ficheiros e corre-os, pela ordem de sempre. O que deves ver, no fim, depois do erro do Tracey:
+5. Corre os três ficheiros, pela ordem de sempre. O que deves ver, no fim, depois do erro do Tracey:
 
    ```text
    psql:recusas.sql:11: ERROR:  insert or update on table "especies" violates foreign key constraint "especies_tipo_id_fkey"
    DETAIL:  Key (tipo_id)=(9) is not present in table "tipos".
    ```
 
-   A base recusou o Mewtwo, porque o `tipo_id` 9 não está na tabela `tipos`. Antes disso, o esquema escreveu um `NOTICE` para as espécies, que ainda não existiam, e o `dados.sql` escreveu `INSERT 0 7` para elas.
+   A base recusou o Mewtwo, porque o `tipo_id` 9 não está na tabela `tipos`. Antes disso, o esquema escreveu um `NOTICE` para as espécies, que ainda não existiam. É um aviso, e não um erro. O `dados.sql` escreveu `INSERT 0 7` para elas.
+
+6. Corre outra vez o `\d tipos`. O que deves ver, no fim, é uma secção nova:
+
+   ```text
+   Referenced by:
+       TABLE "especies" CONSTRAINT "especies_tipo_id_fkey" FOREIGN KEY (tipo_id) REFERENCES tipos(id)
+   ```
+
+   Diz que a tabela das espécies aponta para os tipos, e com que restrição.
 
 ### Paragem 6
 
 A base tem três tabelas, e as espécies só aceitam tipos que existem. O `recusas.sql` tem duas linhas recusadas.
 
-Pensa antes de continuares: o `\d tipos` mostra agora uma secção nova, `Referenced by`. O que diz ela? A resposta: diz que a tabela `especies` aponta para os tipos, pela chave estrangeira `especies_tipo_id_fkey`. É por isso que os tipos não se podem apagar antes das espécies.
-
 ## Fase 7: A ordem das tabelas segue as chaves estrangeiras
 
 Vês o que acontece quando os `DROP` estão pela ordem errada e acabas o esquema com os Pokémon e os combates, pela ordem das ligações. Rever: [A ordem das tabelas segue as chaves estrangeiras](../02-ddl-e-integridade.md#a-ordem-das-tabelas-segue-as-chaves-estrangeiras).
 
-1. Provoca um erro de propósito: no `esquema.sql`, troca a ordem das duas últimas linhas `DROP`, para os tipos se apagarem antes das espécies. Guarda e corre só o `\i esquema.sql`. O que deves ver, entre outras linhas:
+1. Provoca um erro de propósito: no `esquema.sql`, troca a ordem das duas últimas linhas `DROP`, para os tipos se apagarem antes das espécies. Corre só o `\i esquema.sql`. O que deves ver, entre outras linhas:
 
    ```text
    psql:esquema.sql:6: ERROR:  cannot drop table tipos because other objects depend on it
@@ -426,7 +435,7 @@ Vês o que acontece quando os `DROP` estão pela ordem errada e acabas o esquema
    HINT:  Use DROP ... CASCADE to drop the dependent objects too.
    ```
 
-   O PostgreSQL não apagou os tipos, porque as espécies ainda apontavam para eles. A seguir, o `CREATE TABLE` dos tipos também falhou, com `already exists`, porque a tabela ficou lá. Não sigas a dica do `HINT`: o `CASCADE` tirava a chave estrangeira das espécies, sem avisar. Volta a pôr as duas linhas como estavam, com as espécies antes dos tipos, guarda e corre o esquema e os dados: tudo volta a correr sem erros.
+   O PostgreSQL não apagou os tipos, porque as espécies ainda apontavam para eles. A seguir, o `CREATE TABLE` dos tipos também falhou, com `already exists`, porque a tabela ficou lá. Não sigas a dica do `HINT`: o `CASCADE` tirava a chave estrangeira das espécies, sem avisar. Volta a pôr as duas linhas como estavam, com as espécies antes dos tipos, e corre o esquema e os dados: tudo volta a correr sem erros.
 
 2. Acrescenta, no fim do `esquema.sql`, as duas tabelas que faltam. Os Pokémon apontam para as espécies e para os treinadores, e os combates para os treinadores, por isso vêm depois deles:
 
@@ -489,7 +498,7 @@ Vês o que acontece quando os `DROP` estão pela ordem errada e acabas o esquema
        ('2026-11-10', 'Pewter', 1, 3, NULL);   -- 3
    ```
 
-5. Guarda e corre os três ficheiros, pela ordem de sempre. O que deves ver: cinco `DROP TABLE`, cinco `CREATE TABLE`, cinco linhas `INSERT`, a acabar em `INSERT 0 6` e `INSERT 0 3`, e os dois erros do `recusas.sql`. Dois dos `DROP` escrevem um `NOTICE`, porque os Pokémon e os combates ainda não existiam. Confirma com o `\dt`: as cinco tabelas do tema 01, agora na base `ginasio`.
+5. Corre os três ficheiros, pela ordem de sempre. O que deves ver: cinco `DROP TABLE`, cinco `CREATE TABLE`, cinco linhas `INSERT`, a acabar em `INSERT 0 6` e `INSERT 0 3`, e os dois erros do `recusas.sql`. Dois dos `DROP` escrevem um `NOTICE`, porque os Pokémon e os combates ainda não existiam. Confirma com o `\dt`: as cinco tabelas do tema 01, agora na base `ginasio`.
 
 ### Paragem 7
 
@@ -544,41 +553,30 @@ INSERT INTO combates (data, cidade, desafiante_id, lider_id, vencedor_id) VALUES
     ('2026-11-10', 'Pewter', 1, 3, NULL);   -- 3
 ```
 
-Os dados entram pela ordem em que as tabelas se criam, e cada linha só aponta para linhas que já entraram.
-
-Pensa antes de continuares: o `dados.sql` diz que o Pikachu do Ash é da espécie 4. Como sabes que a espécie 4 é o Pikachu, se o `id` não está escrito no `INSERT` das espécies? A resposta: a base numera as espécies pela ordem em que entram, a começar no 1, e o Pikachu é a quarta. O comentário `-- 4` ao lado ajuda a confirmar.
+Os dados entram pela ordem em que as tabelas se criam, e cada linha só aponta para linhas que já entraram. O Pikachu do Ash é da espécie 4, porque o `Pikachu` foi a quarta espécie a entrar.
 
 ## Fase 8: O UNIQUE recusa os repetidos
 
 Juntas o `UNIQUE` aos nomes dos tipos e das espécies, e ao par do treinador com a alcunha. Rever: [O UNIQUE recusa os repetidos](../02-ddl-e-integridade.md#o-unique-recusa-os-repetidos).
 
-1. No `esquema.sql`, troca o `CREATE TABLE` dos tipos e o das espécies por estes, com `UNIQUE` no fim da linha do nome. Não mexas no nome dos treinadores, que se pode repetir:
+1. No `esquema.sql`, acrescenta `UNIQUE` à linha do nome dos tipos e à do nome das espécies. Não mexas no nome dos treinadores, que se pode repetir. O fim da tabela `tipos` fica assim:
 
    ```sql
-   -- Os tipos dos Pokémon, como o Fogo e a Água.
-   CREATE TABLE tipos (
-       id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
        nome VARCHAR(20) NOT NULL UNIQUE
    );
+   ```
 
-   -- As espécies. Cada espécie tem um tipo que existe.
-   CREATE TABLE especies (
-       id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+   E o fim da tabela `especies`, assim:
+
+   ```sql
        nome VARCHAR(30) NOT NULL UNIQUE,
        tipo_id INTEGER NOT NULL REFERENCES tipos (id)
    );
    ```
 
-2. Nos Pokémon, a regra junta duas colunas e fica numa linha própria, no fim da tabela, com uma vírgula no fim da linha do `ataque`. Troca o `CREATE TABLE` dos Pokémon por este:
+2. Nos Pokémon, a regra junta duas colunas e fica numa linha só para ela, no fim do `CREATE TABLE`. A linha do `ataque` deixa de ser a última, e passa a levar uma vírgula. O fim da tabela `pokemons` fica assim:
 
    ```sql
-   -- Os Pokémon capturados. Cada um é de uma espécie e pertence a um treinador.
-   CREATE TABLE pokemons (
-       id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-       especie_id INTEGER NOT NULL REFERENCES especies (id),
-       treinador_id INTEGER NOT NULL REFERENCES treinadores (id),
-       -- A alcunha pode ficar sem valor: nem todos os Pokémon têm alcunha.
-       alcunha VARCHAR(30),
        vida INTEGER NOT NULL,
        ataque INTEGER NOT NULL,
        -- O mesmo treinador não dá a mesma alcunha a dois Pokémon.
@@ -599,7 +597,7 @@ Juntas o `UNIQUE` aos nomes dos tipos e das espécies, e ao par do treinador com
    INSERT INTO pokemons (especie_id, treinador_id, alcunha, vida, ataque) VALUES (2, 1, 'Pika', 100, 30);
    ```
 
-4. Guarda os ficheiros e corre os três. O que deves ver, no fim, depois dos dois erros que já conheces:
+4. Corre os três ficheiros. O que deves ver, no fim, depois dos dois erros que já conheces:
 
    ```text
    psql:recusas.sql:15: ERROR:  duplicate key value violates unique constraint "tipos_nome_key"
@@ -615,28 +613,19 @@ Juntas o `UNIQUE` aos nomes dos tipos e das espécies, e ao par do treinador com
    SELECT * FROM pokemons;
    ```
 
-   O que deves ver: `INSERT 0 1`, e o Squirtle na última linha da tabela, com o `treinador_id` 1 e a célula da alcunha em branco: é o NULL do `INSERT`. Para o `UNIQUE`, os NULL não se repetem, porque não são valores. Este `INSERT` não vai para o `recusas.sql`, porque a base o aceita.
+   O que deves ver: `INSERT 0 1`, e o Squirtle na última linha da tabela, com a célula da alcunha em branco: é o NULL do `INSERT`. Tem o `id` 8, porque o 7 se gastou com o segundo Pika, e pode ter outro, se tentaste mais `INSERT`. Para o `UNIQUE`, os NULL não se repetem, porque não são valores. Este `INSERT` não vai para o `recusas.sql`, porque a base o aceita.
 
 ### Paragem 8
 
 Os nomes dos tipos e das espécies não se repetem, e nenhum treinador repete uma alcunha. O `recusas.sql` tem quatro linhas recusadas.
 
-Pensa antes de continuares: o Squirtle do Ash ficou com o `id` 8, e não com o 7. Porquê? A resposta: o segundo Pika do Ash, no `recusas.sql`, foi recusado depois de a base lhe dar o 7. Esse número ficou gasto. Se correste outros `INSERT` recusados nos Pokémon, o número pode ser outro, e não é um erro.
-
 ## Fase 9: O CHECK recusa os valores fora da regra
 
 Pões na vida e no ataque os limites que o Python já usava, e vês a base recusar o que passa deles, em vez de o corrigir. Rever: [O CHECK recusa os valores fora da regra](../02-ddl-e-integridade.md#o-check-recusa-os-valores-fora-da-regra).
 
-1. No `esquema.sql`, troca o `CREATE TABLE` dos Pokémon por este. Mudam as linhas da vida e do ataque, e entra um comentário por cima delas:
+1. No `esquema.sql`, troca as linhas da vida e do ataque dos Pokémon por outras com o `CHECK`, e põe um comentário por cima. O fim da tabela fica assim:
 
    ```sql
-   -- Os Pokémon capturados. Cada um é de uma espécie e pertence a um treinador.
-   CREATE TABLE pokemons (
-       id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-       especie_id INTEGER NOT NULL REFERENCES especies (id),
-       treinador_id INTEGER NOT NULL REFERENCES treinadores (id),
-       -- A alcunha pode ficar sem valor: nem todos os Pokémon têm alcunha.
-       alcunha VARCHAR(30),
        -- Os limites do Python, mas aqui um valor fora deles é recusado, e não corrigido.
        vida INTEGER NOT NULL CHECK (vida >= 0 AND vida <= 150),
        ataque INTEGER NOT NULL CHECK (ataque >= 1 AND ataque <= 50),
@@ -658,7 +647,7 @@ Pões na vida e no ataque os limites que o Python já usava, e vês a base recus
    INSERT INTO pokemons (especie_id, treinador_id, alcunha, vida, ataque) VALUES (2, 4, NULL, 100, 0);
    ```
 
-3. Guarda e corre os três ficheiros. O que deves ver, no fim:
+3. Corre os três ficheiros. O que deves ver, no fim:
 
    ```text
    psql:recusas.sql:23: ERROR:  new row for relation "pokemons" violates check constraint "pokemons_vida_check"
@@ -667,7 +656,7 @@ Pões na vida e no ataque os limites que o Python já usava, e vês a base recus
    DETAIL:  Failing row contains (9, 2, 4, null, 100, 0).
    ```
 
-   No Python, a propriedade punha a vida 200 a 150 e o ataque 0 a 1. A base não corrige: recusa as duas linhas, e a tabela fica com os seis Pokémon do `dados.sql`.
+   No Python, a propriedade punha a vida 200 a 150 e o ataque 0 a 1. A base não corrige: recusa as duas linhas, e a tabela fica com os seis Pokémon do `dados.sql`. O Starmie da Misty está entre eles, com a vida 0, porque o `>=` inclui o limite.
 
 4. Confirma as regras da tabela com o `\d pokemons`. O que deves ver, depois das colunas, nas linhas de `Check constraints`:
 
@@ -681,21 +670,27 @@ Pões na vida e no ataque os limites que o Python já usava, e vês a base recus
 
 A vida e o ataque só aceitam os valores dos limites, e o `recusas.sql` tem seis linhas recusadas.
 
-Pensa antes de continuares: o Starmie da Misty tem a vida 0. Porque é que o `dados.sql` não deu erro com ele? A resposta: a condição é `vida >= 0`, e o `>=` inclui o 0. A vida 0 está dentro da regra: o Starmie está KO, mas existe.
-
 ## Fase 10: O ALTER TABLE muda uma tabela sem perder os dados
 
 Acrescentas as medalhas aos treinadores com o `ALTER TABLE`, sem apagar os dados, e depois passas a coluna para o esquema. Rever: [O ALTER TABLE muda uma tabela sem perder os dados](../02-ddl-e-integridade.md#o-alter-table-muda-uma-tabela-sem-perder-os-dados).
 
-1. Provoca um erro de propósito: no `psql`, acrescenta a coluna das medalhas aos treinadores sem lhe dares um valor por omissão:
+1. No `psql`, acrescenta à mão um treinador novo, que não está no `dados.sql`:
+
+   ```sql
+   INSERT INTO treinadores (nome, cidade) VALUES ('Tracey', 'Pallet');
+   ```
+
+   O que deves ver: `INSERT 0 1`.
+
+2. Provoca um erro de propósito: acrescenta a coluna das medalhas aos treinadores sem lhe dares um valor por omissão:
 
    ```sql
    ALTER TABLE treinadores ADD COLUMN medalhas INTEGER NOT NULL;
    ```
 
-   O que deves ver: `ERROR:  column "medalhas" of relation "treinadores" contains null values`. Os quatro treinadores ficavam sem valor na coluna nova, e o `NOT NULL` não deixa.
+   O que deves ver: `ERROR:  column "medalhas" of relation "treinadores" contains null values`. Os cinco treinadores ficavam sem valor na coluna nova, e o `NOT NULL` não deixa.
 
-2. Acrescenta a coluna com o valor por omissão e o limite das oito medalhas, e vê os treinadores:
+3. Acrescenta a coluna com o valor por omissão e o limite das oito medalhas, e vê os treinadores:
 
    ```sql
    ALTER TABLE treinadores ADD COLUMN medalhas INTEGER NOT NULL DEFAULT 0 CHECK (medalhas >= 0 AND medalhas <= 8);
@@ -706,31 +701,28 @@ Acrescentas as medalhas aos treinadores com o `ALTER TABLE`, sem apagar os dados
 
    ```text
    ALTER TABLE
-    id | nome  |  cidade  | medalhas
-   ----+-------+----------+----------
-     1 | Ash   | Pallet   |        0
-     2 | Misty | Cerulean |        0
-     3 | Brock | Pewter   |        0
-     4 | Gary  | Pallet   |        0
-   (4 rows)
+    id |  nome  |  cidade  | medalhas
+   ----+--------+----------+----------
+     1 | Ash    | Pallet   |        0
+     2 | Misty  | Cerulean |        0
+     3 | Brock  | Pewter   |        0
+     4 | Gary   | Pallet   |        0
+     6 | Tracey | Pallet   |        0
+   (5 rows)
    ```
 
-   A tabela mudou, e os quatro treinadores continuam lá. O `DEFAULT 0` é o valor por omissão: cada treinador que já lá estava ficou com 0 medalhas.
+   A tabela mudou, e os cinco treinadores continuam lá, também o Tracey, que só estava na base. O `DEFAULT 0` é o valor por omissão: cada treinador que já lá estava ficou com 0 medalhas.
 
-3. Se correres agora o `esquema.sql`, as medalhas desaparecem, porque o ficheiro ainda cria os treinadores sem elas. Passa a coluna para o ficheiro: troca o `CREATE TABLE` dos treinadores por este, com uma vírgula no fim da linha da `cidade` e a coluna nova por baixo:
+4. Se correres agora o `esquema.sql`, as medalhas desaparecem, porque o ficheiro ainda cria os treinadores sem elas. Passa a coluna para o ficheiro. Na tabela dos treinadores, a linha da `cidade` ganha uma vírgula, e as linhas novas vêm por baixo. O fim da tabela fica assim:
 
    ```sql
-   -- Os treinadores, com a cidade de onde vêm.
-   CREATE TABLE treinadores (
-       id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-       nome VARCHAR(30) NOT NULL,
        cidade VARCHAR(30) NOT NULL,
        -- Um treinador novo começa sem medalhas, e há oito medalhas para ganhar.
        medalhas INTEGER NOT NULL DEFAULT 0 CHECK (medalhas >= 0 AND medalhas <= 8)
    );
    ```
 
-4. No fim do `recusas.sql`, acrescenta um treinador com medalhas a mais:
+5. No fim do `recusas.sql`, acrescenta um treinador com medalhas a mais:
 
    ```sql
 
@@ -739,7 +731,7 @@ Acrescentas as medalhas aos treinadores com o `ALTER TABLE`, sem apagar os dados
    INSERT INTO treinadores (nome, cidade, medalhas) VALUES ('Tracey', 'Pallet', 9);
    ```
 
-5. Guarda e corre os três ficheiros. O que deves ver: o esquema e os dados sem erros, e os sete erros do `recusas.sql`, o último com a restrição `treinadores_medalhas_check`. O `SELECT * FROM treinadores;` mostra outra vez os quatro treinadores com 0 medalhas, agora criados pelos teus ficheiros.
+6. Corre os três ficheiros. O que deves ver: o esquema e os dados sem erros, e os sete erros do `recusas.sql`, o último com a restrição `treinadores_medalhas_check`. O `SELECT * FROM treinadores;` mostra quatro treinadores com 0 medalhas, criados pelos teus ficheiros. O Tracey perdeu-se: o `ALTER TABLE` guardou-o, mas o `esquema.sql` começa sempre por apagar. O `dados.sql` não diz as medalhas, e não dá erro: a coluna que falta no `INSERT` recebe o valor por omissão.
 
 ### Paragem 10
 
@@ -806,9 +798,7 @@ CREATE TABLE combates (
 );
 ```
 
-Os `DROP` apagam primeiro as tabelas que apontam para outras, e os `CREATE TABLE` criam pela ordem contrária. Cada regra do ginásio está numa restrição, a seguir à sua coluna ou numa linha própria, quando junta duas colunas.
-
-Pensa antes de continuares: o `dados.sql` não diz as medalhas dos treinadores. Porque é que não deu erro, se a coluna é `NOT NULL`? A resposta: a coluna tem o valor por omissão 0. Quando o `INSERT` não diz as medalhas, a base põe o 0, e o `NOT NULL` fica cumprido.
+Os `DROP` apagam primeiro as tabelas que apontam para outras, e os `CREATE TABLE` criam pela ordem contrária. Cada regra do ginásio está numa restrição, a seguir à sua coluna ou no fim do `CREATE TABLE`, quando junta duas colunas.
 
 ## Se alguma coisa falhar
 
@@ -831,7 +821,7 @@ A base `ginasio` já foi criada, numa aula anterior ou noutra tentativa. Não fa
 
 ### Um erro de sintaxe ao correr o `esquema.sql`
 
-A mensagem diz o nome do ficheiro e a linha onde acaba o comando que falhou, como em `psql:esquema.sql:21: ERROR:  syntax error at or near ")"`. Abre o ficheiro nessa linha e compara o comando com o do passo. Os erros de sintaxe mais comuns, uma vírgula a mais ou a menos, ou um ponto e vírgula em falta, estão em [Erros frequentes](../02-ddl-e-integridade.md#erros-frequentes), no guia. Depois de corrigires, corre o esquema e os dados outra vez.
+A mensagem diz o nome do ficheiro e a linha onde acaba o comando que falhou, como em `psql:esquema.sql:21: ERROR:  syntax error at or near ")"`. Abre o ficheiro nessa linha e compara o comando com o do passo. Se esse comando estiver certo, vê se falta o `;` no comando de cima. Os erros de sintaxe mais comuns, uma vírgula a mais ou a menos, ou um ponto e vírgula em falta, estão em [Erros frequentes](../02-ddl-e-integridade.md#erros-frequentes), no guia. Depois de corrigires, corre o esquema e os dados outra vez.
 
 ### `duplicate key value violates unique constraint` ao correr o `dados.sql`
 
