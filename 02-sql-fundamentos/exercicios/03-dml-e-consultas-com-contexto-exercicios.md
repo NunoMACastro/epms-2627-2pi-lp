@@ -2,11 +2,11 @@
 
 # Ficha de exercícios: DML e consultas com contexto
 
-Praticas as consultas com o `WHERE`, o `ORDER BY` e o `LIMIT`, e as mudanças dos dados, numa transação quando as queres poder desfazer. Os exercícios 1 a 6 são obrigatórios. Trabalhas no servidor do laboratório, na base `torneio` da ficha do tema 02. Nos exercícios 1 a 4, escreves uma consulta para cada pergunta. As consultas e os comandos ficam no `torneio-perguntas.sql`, na pasta do projeto, cada um com um comentário com a pergunta. Para rever: o [guia do tema](../03-dml-e-consultas-com-contexto.md) e o [laboratório](../laboratorios/03-dml-e-consultas-com-contexto-laboratorio.md).
+Praticas as consultas com o `WHERE`, o `ORDER BY` e o `LIMIT`, e as mudanças dos dados, com transações. Os exercícios 1 a 16 são obrigatórios. Trabalhas na base `torneio`, no servidor do laboratório, e guardas tudo no `torneio-perguntas.sql`, na pasta do projeto, cada consulta e cada comando com o seu número num comentário, como `-- 1.2`. Para rever: o [guia do tema](../03-dml-e-consultas-com-contexto.md) e o [laboratório](../laboratorios/03-dml-e-consultas-com-contexto-laboratorio.md).
 
 ## O cenário
 
-O torneio da ficha do tema 02 cresceu: agora tem quatro equipas, oito jogadores e sete partidas. As tabelas são as da ficha do tema 02, neste `torneio.sql`:
+O torneio da ficha do tema 02 cresceu: agora tem quatro equipas, oito jogadores e sete partidas. As tabelas são as três do cenário da ficha do tema 02, neste `torneio.sql`. As mesas e os prémios não fazem falta aqui:
 
 ```sql
 -- torneio.sql: as tabelas da base torneio, com as regras do torneio.
@@ -51,8 +51,8 @@ CREATE TABLE partidas (
 E os dados são estes, no `torneio-dados.sql`:
 
 ```sql
--- torneio-dados.sql: os dados do torneio, com quatro equipas, oito jogadores e sete
--- partidas. Corre-se depois do torneio.sql, com \i torneio-dados.sql.
+-- torneio-dados.sql: os dados do torneio. Corre-se depois do torneio.sql, com
+-- \i torneio-dados.sql.
 
 INSERT INTO equipas (nome) VALUES
     ('Raposas'),     -- 1
@@ -81,102 +81,243 @@ INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id, pontos_casa, pontos_
     ('2026-12-13', 4, 2, NULL, NULL, NULL);   -- 7, Águias contra Tubarões, por jogar
 ```
 
-Troca o conteúdo do teu `torneio.sql` e do teu `torneio-dados.sql` pelos destes dois blocos. Se ainda não tens a base `torneio`, cria-a com `CREATE DATABASE torneio;`. Entra nela e corre os dois ficheiros, por esta ordem. Os resultados esperados dos exercícios 1 a 4 são os da base acabada de construir; o exercício 5 muda-a.
+Troca o conteúdo do teu `torneio.sql` e do teu `torneio-dados.sql` pelos destes dois blocos. Se ainda não tens a base `torneio`, cria-a com `CREATE DATABASE torneio;`. Entra nela e corre os dois ficheiros, por esta ordem.
 
-## Exercício 1: Jogadores e partidas de uma equipa
+Nos exercícios 1 a 9, escreves uma consulta para cada pergunta, e os resultados esperados são os da base acabada de construir. Os exercícios 10 a 16 mudam a base e fazem-se por ordem: corre cada comando no `psql` e copia-o depois para o ficheiro. Antes de voltares a correr o ficheiro inteiro, reconstrói a base.
 
-1. Que jogadores jogam nos Lobos?
-2. Que partidas jogaram as Raposas, em casa ou fora, antes de 10 de dezembro?
+## Escolher as linhas
+
+### Exercício 1: Uma condição
 
 | Pergunta | Resultado esperado |
 | --- | --- |
-| 1 | 2 linhas: o `zeca` e o `lobo1` |
-| 2 | 2 linhas: as partidas 1 e 4 |
+| 1. Que jogadores jogam na equipa 3, os Lobos? | 2 linhas: o `zeca` e o `lobo1` |
+| 2. Que partidas duraram mais de 60 minutos? | 2 linhas: as partidas 3 e 5 |
+| 3. Quem joga com o nome `raio`? | 1 linha: a Inês Faria |
 
-Rever: [O WHERE escolhe as linhas](../03-dml-e-consultas-com-contexto.md#o-where-escolhe-as-linhas), [As comparações servem para números, textos e datas](../03-dml-e-consultas-com-contexto.md#as-comparações-servem-para-números-textos-e-datas) e [O AND, o OR e o NOT juntam condições](../03-dml-e-consultas-com-contexto.md#o-and-o-or-e-o-not-juntam-condições).
+Rever: [O WHERE escolhe as linhas](../03-dml-e-consultas-com-contexto.md#o-where-escolhe-as-linhas) e [As comparações servem para números, textos e datas](../03-dml-e-consultas-com-contexto.md#as-comparações-servem-para-números-textos-e-datas).
+
+### Exercício 2: Todos menos uns
+
+| Pergunta | Resultado esperado |
+| --- | --- |
+| 1. Que jogadores não são das Raposas? Usa o `<>`. | 6 linhas: todos menos o `kiko` e o `raio` |
+| 2. A mesma pergunta, com o `NOT`. | As mesmas 6 linhas |
+
+Rever: [As comparações servem para números, textos e datas](../03-dml-e-consultas-com-contexto.md#as-comparações-servem-para-números-textos-e-datas) e [O AND, o OR e o NOT juntam condições](../03-dml-e-consultas-com-contexto.md#o-and-o-or-e-o-not-juntam-condições).
+
+### Exercício 3: Duas condições
+
+| Pergunta | Resultado esperado |
+| --- | --- |
+| 1. Que partidas jogaram as Raposas em casa, antes de 10 de dezembro? | 1 linha: a partida 1 |
+| 2. Que partidas são dos Lobos, em casa ou fora? | 3 linhas: as partidas 3, 5 e 6 |
+| 3. Que jogadores não são das Raposas nem das Águias? | 4 linhas: o `ritaxx`, o `zeca`, o `lobo1` e o `rexy` |
+
+Rever: [O AND, o OR e o NOT juntam condições](../03-dml-e-consultas-com-contexto.md#o-and-o-or-e-o-not-juntam-condições).
 
 <details>
 <summary>Pista</summary>
 
-Na pergunta 2, pode aparecer uma partida depois de 10 de dezembro, como a 2 ou a 6. Se aparecer, a data não está a valer para as duas formas de as Raposas jogarem.
+Se a pergunta 3 não te dá quatro linhas, segue a tua condição com o `sombra`, que é das Águias. Basta uma das partes ser verdadeira, ou têm de ser as duas?
 
 </details>
 
-## Exercício 2: Intervalos, listas e padrões
-
-1. Que jogadores têm o nome no jogo a começar por r?
-2. Que partidas duraram de 45 a 70 minutos?
-3. Que jogadores jogam nas Raposas ou nas Águias? Escreve a condição sem o `OR`.
+### Exercício 4: Em casa ou fora, com mais uma condição
 
 | Pergunta | Resultado esperado |
 | --- | --- |
-| 1 | 3 linhas: o `ritaxx`, o `raio` e o `rexy` |
-| 2 | 3 linhas: as partidas 1, 4 e 5 |
-| 3 | 4 linhas: o `kiko`, o `raio`, o `sombra` e a `nina` |
+| 1. Que partidas jogaram as Raposas, em casa ou fora, antes de 10 de dezembro? | 2 linhas: as partidas 1 e 4 |
+| 2. Que partidas dos Tubarões, em casa ou fora, duraram mais de 60 minutos? | 1 linha: a partida 5 |
 
-Rever: [O BETWEEN escolhe um intervalo](../03-dml-e-consultas-com-contexto.md#o-between-escolhe-um-intervalo), [O IN escolhe de uma lista](../03-dml-e-consultas-com-contexto.md#o-in-escolhe-de-uma-lista) e [O LIKE procura um padrão num texto](../03-dml-e-consultas-com-contexto.md#o-like-procura-um-padrão-num-texto).
+Rever: [O AND, o OR e o NOT juntam condições](../03-dml-e-consultas-com-contexto.md#o-and-o-or-e-o-not-juntam-condições).
 
-## Exercício 3: As partidas por jogar
+<details>
+<summary>Pista</summary>
 
-1. Que partidas ainda estão por jogar?
-2. Que partidas já se jogaram?
+Na pergunta 1, pode aparecer uma partida depois de 10 de dezembro, como a 2 ou a 6. Se aparecer, a data não está a valer para as duas formas de as Raposas jogarem.
+
+</details>
+
+### Exercício 5: As partidas por jogar
 
 | Pergunta | Resultado esperado |
 | --- | --- |
-| 1 | 3 linhas: as partidas 2, 6 e 7 |
-| 2 | 4 linhas: as partidas 1, 3, 4 e 5 |
+| 1. Que partidas ainda estão por jogar? | 3 linhas: as partidas 2, 6 e 7 |
+| 2. Que partidas já se jogaram? | 4 linhas: as partidas 1, 3, 4 e 5 |
+| 3. Que partidas não duraram 90 minutos, contando com as que ainda não se jogaram? | 6 linhas: todas menos a partida 3 |
 
 Rever: [O IS NULL encontra o que não tem valor](../03-dml-e-consultas-com-contexto.md#o-is-null-encontra-o-que-não-tem-valor).
 
 <details>
 <summary>Pista</summary>
 
-O cenário diz o que uma partida por jogar ainda não tem.
+O cenário diz o que uma partida por jogar ainda não tem. Na pergunta 3, se só tens três linhas, faltam as partidas sem duração.
 
 </details>
 
-## Exercício 4: Listas ordenadas
+## Intervalos, listas e padrões
 
-1. Quais são os jogadores, por ordem alfabética do nome no jogo?
-2. Quais são as três partidas mais curtas, da mais curta para a mais longa?
+### Exercício 6: Intervalos e listas
 
 | Pergunta | Resultado esperado |
 | --- | --- |
-| 1 | 8 linhas, a começar no `kiko` e a acabar no `zeca` |
-| 2 | 3 linhas: as partidas 4, 1 e 5, com 45, 60 e 70 minutos |
+| 1. Que partidas duraram de 45 a 70 minutos? | 3 linhas: as partidas 1, 4 e 5 |
+| 2. Que partidas são de 6 a 12 de dezembro? | 3 linhas: as partidas 2, 4 e 5 |
+| 3. Que jogadores jogam nas Raposas ou nas Águias? Escreve a condição sem o `OR`. | 4 linhas: o `kiko`, o `raio`, o `sombra` e a `nina` |
+
+Rever: [O BETWEEN escolhe um intervalo](../03-dml-e-consultas-com-contexto.md#o-between-escolhe-um-intervalo) e [O IN escolhe de uma lista](../03-dml-e-consultas-com-contexto.md#o-in-escolhe-de-uma-lista).
+
+### Exercício 7: Padrões
+
+| Pergunta | Resultado esperado |
+| --- | --- |
+| 1. Que jogadores têm o nome no jogo a começar por `r`? | 3 linhas: o `ritaxx`, o `raio` e o `rexy` |
+| 2. Que jogadores têm o nome verdadeiro a acabar em `s`? | 5 linhas: a Rita Matos, o Francisco Lopes, o Leo Brás, o Tiago Neves e a Carolina Dias |
+
+Rever: [O LIKE procura um padrão num texto](../03-dml-e-consultas-com-contexto.md#o-like-procura-um-padrão-num-texto).
+
+## Ordenar e cortar o resultado
+
+### Exercício 8: Listas ordenadas
+
+| Pergunta | Resultado esperado |
+| --- | --- |
+| 1. Quais são os jogadores, por ordem alfabética do nome no jogo? | 8 linhas, a começar no `kiko` e a acabar no `zeca` |
+| 2. Quais são as partidas, da data mais recente para a mais antiga e, na mesma data, pelo número da partida? | 7 linhas, por esta ordem: as partidas 6, 7, 2, 4, 5, 1 e 3 |
+| 3. Quais são as três partidas mais curtas, da mais curta para a mais longa? | 3 linhas: as partidas 4, 1 e 5, com 45, 60 e 70 minutos |
 
 Rever: [O ORDER BY ordena o resultado](../03-dml-e-consultas-com-contexto.md#o-order-by-ordena-o-resultado) e [O LIMIT corta o resultado](../03-dml-e-consultas-com-contexto.md#o-limit-corta-o-resultado).
 
-## Exercício 5: O resultado de uma partida
+### Exercício 9: Escolher as palavras certas
 
-A partida de 12 de dezembro, Tubarões contra Raposas, acabou 8 a 11, com a vitória das Raposas, e durou 75 minutos. Guarda o resultado na base. Escreve no `torneio-perguntas.sql` a consulta que mostra a linha antes da mudança e o comando que a muda.
+Cada pergunta junta duas ou três coisas dos exercícios anteriores, e és tu que decides quais.
+
+| Pergunta | Resultado esperado |
+| --- | --- |
+| 1. Que partidas de 5 e 6 de dezembro duraram mais de 60 minutos, da mais curta para a mais longa? | 2 linhas, por esta ordem: a partida 5, com 70 minutos, e a 3, com 90 |
+| 2. Que jogadores das Raposas ou das Águias têm um `a` no nome no jogo, por ordem alfabética? | 3 linhas, por esta ordem: a `nina`, o `raio` e o `sombra` |
+| 3. Qual é a primeira partida, pela data, que os Tubarões jogam em casa? | 1 linha: a partida 5 |
+| 4. Que partidas já se jogaram sem as Raposas? | 2 linhas: as partidas 3 e 5 |
+
+Rever: [O AND, o OR e o NOT juntam condições](../03-dml-e-consultas-com-contexto.md#o-and-o-or-e-o-not-juntam-condições), [Intervalos, listas e padrões](../03-dml-e-consultas-com-contexto.md#parte-2-intervalos-listas-e-padrões), [O ORDER BY ordena o resultado](../03-dml-e-consultas-com-contexto.md#o-order-by-ordena-o-resultado) e [O LIMIT corta o resultado](../03-dml-e-consultas-com-contexto.md#o-limit-corta-o-resultado).
+
+<details>
+<summary>Pista</summary>
+
+Na pergunta 2, o `kiko` não tem nenhum `a`. Se ele aparecer, a condição do nome não está a valer para as duas equipas.
+
+</details>
+
+## Mudar e apagar dados
+
+### Exercício 10: A tua equipa
+
+Inscreve no torneio uma equipa à tua escolha, com dois jogadores inventados por ti. É a base que dá o número à equipa: descobre-o com uma consulta e inscreve os dois jogadores num só `INSERT`.
 
 | Comando | Resultado esperado |
 | --- | --- |
-| A tua consulta, antes da mudança | 1 linha: Tubarões contra Raposas, de 12 de dezembro, sem pontos |
-| O teu comando | `UPDATE 1` |
-| A tua consulta de antes, outra vez | A mesma partida, com os pontos e a duração |
-| `SELECT * FROM partidas WHERE equipa_fora_id = 1 AND pontos_fora > pontos_casa;` | 2 linhas, as partidas que as Raposas venceram fora de casa: a 4 e a desta mudança |
-| A consulta da pergunta 1 do exercício 3 | 2 linhas: as partidas 6 e 7 |
+| O `INSERT` da equipa | `INSERT 0 1` |
+| O `INSERT` dos jogadores | `INSERT 0 2` |
+| `SELECT * FROM equipas;` | 5 linhas, a última com a tua equipa |
+| `SELECT * FROM jogadores;` | 10 linhas, as duas últimas com os teus jogadores |
+
+Rever: [O INSERT acrescenta linhas](../02-ddl-e-integridade.md#o-insert-acrescenta-linhas) e [A base pode dar o número da chave primária](../02-ddl-e-integridade.md#a-base-pode-dar-o-número-da-chave-primária).
+
+### Exercício 11: Um nome mal escrito
+
+O nome verdadeiro do `rexy` foi mal escrito: é Rúben Sousa, e não Rúben Silva. Corrige-o.
+
+| Comando | Resultado esperado |
+| --- | --- |
+| Um `SELECT` com o teu `WHERE`, antes da mudança | 1 linha: o `rexy` |
+| O teu `UPDATE` | `UPDATE 1` |
+| `SELECT * FROM jogadores WHERE nome_verdadeiro = 'Rúben Sousa';` | 1 linha: o `rexy` |
 
 Rever: [O UPDATE muda as linhas que o WHERE escolhe](../03-dml-e-consultas-com-contexto.md#o-update-muda-as-linhas-que-o-where-escolhe) e [Antes de mudar, o mesmo WHERE num SELECT](../03-dml-e-consultas-com-contexto.md#antes-de-mudar-o-mesmo-where-num-select).
 
-## Exercício 6: Cancelar sem cancelar
+### Exercício 12: O resultado de uma partida
 
-A organização decidiu cancelar as partidas por jogar dos Lobos, mas quer ver o calendário sem elas antes de o confirmar. Viu-o e voltou atrás: as partidas ficam todas. Escreve no `torneio-perguntas.sql` os comandos que usaste, pela ordem.
+A partida de 12 de dezembro, Tubarões contra Raposas, acabou 8 a 11, com a vitória das Raposas, e durou 75 minutos. Guarda o resultado na base.
+
+| Comando | Resultado esperado |
+| --- | --- |
+| Um `SELECT` com o teu `WHERE`, antes da mudança | 1 linha: Tubarões contra Raposas, de 12 de dezembro, sem pontos |
+| O teu `UPDATE` | `UPDATE 1` |
+| O mesmo `SELECT`, outra vez | A mesma partida, com os pontos e a duração |
+| `SELECT * FROM partidas WHERE equipa_fora_id = 1 AND pontos_fora > pontos_casa;` | 2 linhas, as partidas que as Raposas venceram fora de casa: a 4 e a desta mudança |
+| A consulta da pergunta 1 do exercício 5 | 2 linhas: as partidas 6 e 7 |
+
+Rever: [O UPDATE muda as linhas que o WHERE escolhe](../03-dml-e-consultas-com-contexto.md#o-update-muda-as-linhas-que-o-where-escolhe) e [Antes de mudar, o mesmo WHERE num SELECT](../03-dml-e-consultas-com-contexto.md#antes-de-mudar-o-mesmo-where-num-select).
+
+### Exercício 13: A equipa que desiste
+
+a) O segundo jogador que inscreveste no exercício 10 desistiu do torneio. Apaga-o.
+
+b) A seguir, desistiu a equipa inteira. Apaga-a da base, com o jogador que lhe resta.
+
+| Comando | Resultado esperado |
+| --- | --- |
+| O teu `DELETE` da alínea a) | `DELETE 1` |
+| `SELECT * FROM equipas;`, no fim da alínea b) | 4 linhas, sem a tua equipa |
+| `SELECT * FROM jogadores;`, no fim da alínea b) | 8 linhas, sem os teus jogadores |
+
+Rever: [O DELETE apaga linhas](../03-dml-e-consultas-com-contexto.md#o-delete-apaga-linhas).
+
+<details>
+<summary>Pista</summary>
+
+Se a base recusar, lê o `DETAIL`: ele diz que tabela ainda aponta para a tua equipa.
+
+</details>
+
+## Experimentar sem estragar
+
+### Exercício 14: Um torneio sem jogadores
+
+Dentro de uma transação, apaga todos os jogadores, vê a tabela vazia e desfaz tudo.
+
+| Comando | Resultado esperado |
+| --- | --- |
+| O teu `DELETE` | `DELETE 8` |
+| `SELECT * FROM jogadores;`, antes de desfazeres | `(0 rows)` |
+| `SELECT * FROM jogadores;`, no fim | 8 linhas |
+
+Rever: [Uma transação deixa desfazer as mudanças](../03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças).
+
+### Exercício 15: Cancelar sem cancelar
+
+A organização pensou em cancelar a partida que os Lobos ainda têm por jogar, e quis ver a lista das partidas sem ela antes de decidir. Viu-a e mudou de ideias: ficam as sete partidas. Escolhe a partida pelas condições, e não pelo número.
 
 | Comando | Resultado esperado |
 | --- | --- |
 | O teu `DELETE` | `DELETE 1` |
-| O calendário sem elas | 6 partidas |
-| `SELECT * FROM partidas;`, no fim | As sete partidas |
+| A lista das partidas, sem ela | 6 linhas |
+| `SELECT * FROM partidas;`, no fim | 7 linhas |
 
 Rever: [O DELETE apaga linhas](../03-dml-e-consultas-com-contexto.md#o-delete-apaga-linhas) e [Uma transação deixa desfazer as mudanças](../03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças).
 
 <details>
 <summary>Pista</summary>
 
-Se o número do `DELETE` não for o que esperavas, ainda estás a tempo: o início da linha diz-te onde estás.
+Antes do `DELETE`, olha para o início da linha. Se não tiver o `*`, o `DELETE` fica feito logo.
+
+</details>
+
+### Exercício 16: Sai um, entra outra
+
+O `kiko` muda das Raposas para as Águias, e a `faisca`, Sara Melo, entra para o lugar dele nas Raposas. Ou ficam guardadas as duas mudanças, ou nenhuma. No fim, sai do `psql` e volta a entrar.
+
+| Comando | Resultado esperado |
+| --- | --- |
+| `SELECT nome_no_jogo, equipa_id FROM jogadores WHERE nome_no_jogo IN ('kiko', 'faisca');`, depois de voltares a entrar | 2 linhas: o `kiko` na equipa 4 e a `faisca` na equipa 1 |
+
+Rever: [Uma transação deixa desfazer as mudanças](../03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças) e [Um erro a meio desfaz a transação inteira](../03-dml-e-consultas-com-contexto.md#um-erro-a-meio-desfaz-a-transação-inteira).
+
+<details>
+<summary>Pista</summary>
+
+Se as mudanças desapareceram quando saíste, a transação ficou por fechar.
 
 </details>
 
@@ -184,7 +325,7 @@ Se o número do `DELETE` não for o que esperavas, ainda estás a tempo: o iníc
 
 ### Desafio 1: As partidas mais longas
 
-Na base como ficou no fim do exercício 6, quais são as duas partidas que duraram mais tempo? Escreve a consulta e confirma que a resposta não traz partidas por jogar. Explica num comentário o que acontece sem esse cuidado.
+Na base como ficou no fim do exercício 16, quais são as duas partidas que duraram mais tempo? Escreve a consulta e confirma que a resposta não traz partidas por jogar. Explica num comentário o que acontece sem esse cuidado.
 
 ### Desafio 2: Do SQL Server para o PostgreSQL
 
@@ -202,8 +343,8 @@ Que jogadores têm um nome no jogo com quatro caracteres, nem mais nem menos? A 
 
 ## Critérios de conclusão
 
-- O `torneio-perguntas.sql` tem as consultas dos exercícios 1 a 4 e os comandos dos exercícios 5 e 6, cada um com um comentário com a pergunta.
-- As consultas dos exercícios 1 a 4 dão os resultados das tabelas, numa base acabada de construir pelo `torneio.sql` e pelo `torneio-dados.sql`.
-- A partida 2 tem o resultado do exercício 5, e a base tem as sete partidas no fim do exercício 6.
+- O `torneio-perguntas.sql` tem as consultas dos exercícios 1 a 9 e os comandos dos exercícios 10 a 16, cada um com o seu número.
+- As consultas dos exercícios 1 a 9 dão os resultados das tabelas, numa base acabada de construir pelo `torneio.sql` e pelo `torneio-dados.sql`.
+- No fim do exercício 16, a base tem as quatro equipas do cenário, nove jogadores e sete partidas, e a partida 2 tem o resultado do exercício 12.
 
 ![Rodapé](../../imagens/rodape.png)

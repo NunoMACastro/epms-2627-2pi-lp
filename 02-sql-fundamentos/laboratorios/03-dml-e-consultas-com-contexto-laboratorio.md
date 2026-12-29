@@ -40,7 +40,7 @@ pokemon-sql/
 
 ## Preparar o projeto
 
-1. Abre a pasta `pokemon-sql` no VS Code e abre um terminal, no menu Terminal, com a opção New Terminal. Arranca o servidor, se estiver parado:
+1. Abre a pasta `pokemon-sql` e um terminal no VS Code, e arranca o servidor, se estiver parado:
 
    ```bash
    docker compose up -d
@@ -48,7 +48,7 @@ pokemon-sql/
 
    O que deves ver, no fim: a linha do servidor, `pokemon-sql-db-1`, com `Running` ou `Started`.
 
-2. As perguntas deste laboratório precisam de mais Pokémon KO e de mais um combate. No fim do teu `dados.sql`, acrescenta estas linhas e guarda:
+2. As perguntas deste laboratório precisam de mais Pokémon KO e de mais um combate. No fim do teu `dados.sql`, acrescenta estas linhas:
 
    ```sql
 
@@ -86,7 +86,7 @@ pokemon-sql/
 
    O que deves ver: os cinco `DROP TABLE` e os cinco `CREATE TABLE` do esquema, e oito linhas `INSERT`, a acabar em `INSERT 0 2`, `INSERT 0 2` e `INSERT 0 1`, que são as linhas novas. Se aparecer um `ERROR` no `dados.sql`, vê [Se alguma coisa falhar](#se-alguma-coisa-falhar).
 
-5. No painel Explorer do VS Code, cria o ficheiro `perguntas.sql`, na pasta do projeto, com estas linhas de comentário, e guarda-o. As consultas entram por baixo, uma em cada fase:
+5. Cria o ficheiro `perguntas.sql`, na pasta do projeto. As consultas entram por baixo, fase a fase. Guarda-o antes de cada `\i`, que corre o que está no disco, e corre-o no fim de cada fase, para apanhares logo um engano. Começa com estas linhas de comentário:
 
    ```sql
    -- perguntas.sql: perguntas sobre o ginásio, cada uma com a consulta que a responde.
@@ -115,17 +115,17 @@ Fazes a primeira pergunta com o `WHERE`, que deixa na resposta só as linhas que
    (3 rows)
    ```
 
-   Das oito linhas da tabela, ficaram as três em que o `treinador_id` é 1. Os comentários do teu `dados.sql` dizem que Pokémon é cada número: o 3, por exemplo, é o Pikachu do Ash.
+   Das oito linhas da tabela, ficaram as três em que o `treinador_id` é 1. As outras cinco continuam na tabela, porque o `WHERE` só escolhe o que entra na resposta. Os comentários do teu `dados.sql` dizem que Pokémon é cada número: o 3, por exemplo, é o Pikachu do Ash.
 
 2. Antes de correres, prevê o tamanho da resposta desta consulta, em linhas e em colunas:
 
    ```sql
-   SELECT alcunha, vida FROM pokemons WHERE treinador_id = 1;
+   SELECT vida, ataque FROM pokemons WHERE treinador_id = 3;
    ```
 
-   O que deves ver: três linhas e duas colunas, a `alcunha` e a `vida`. O `WHERE` escolheu as mesmas três linhas, e o `SELECT` ficou só com as duas colunas que pediste.
+   O que deves ver: duas linhas e duas colunas, a `vida` e o `ataque`. O `WHERE` escolheu os dois Pokémon do Brock, e o `SELECT` ficou só com as colunas que pediste.
 
-3. No fim do `perguntas.sql`, acrescenta a primeira pergunta e guarda:
+3. Acrescenta a primeira pergunta ao fim do `perguntas.sql`:
 
    ```sql
 
@@ -140,8 +140,6 @@ Fazes a primeira pergunta com o `WHERE`, que deixa na resposta só as linhas que
 
 O `perguntas.sql` tem a primeira pergunta, e o `\i` corre-a.
 
-Pensa antes de continuares: o `WHERE` tirou cinco Pokémon da tabela? A resposta: não. O `WHERE` só escolhe o que entra na resposta. O `SELECT * FROM pokemons;` continua a mostrar os oito.
-
 ## Fase 2: As comparações servem para números, textos e datas
 
 Usas as comparações com um texto e com uma data, que se escrevem entre plicas. Rever: [As comparações servem para números, textos e datas](../03-dml-e-consultas-com-contexto.md#as-comparações-servem-para-números-textos-e-datas).
@@ -154,7 +152,7 @@ Usas as comparações com um texto e com uma data, que se escrevem entre plicas.
 
    O que deves ver: duas linhas, o Ash e o Gary.
 
-2. Provoca um engano de propósito: escreve a cidade com o p pequeno.
+2. Escreve agora a cidade com o p pequeno:
 
    ```sql
    SELECT * FROM treinadores WHERE cidade = 'pallet';
@@ -170,7 +168,7 @@ Usas as comparações com um texto e com uma data, que se escrevem entre plicas.
 
    O que deves ver: duas linhas, os combates 3 e 4. O combate 3 é do próprio dia 10, que o `>=` inclui.
 
-4. No fim do `perguntas.sql`, acrescenta as duas perguntas e guarda:
+4. Acrescenta as duas perguntas ao `perguntas.sql`:
 
    ```sql
 
@@ -187,13 +185,20 @@ Usas as comparações com um texto e com uma data, que se escrevem entre plicas.
 
 O `perguntas.sql` tem três perguntas, uma com um número, uma com um texto e uma com uma data.
 
-Pensa antes de continuares: com o `>` em vez do `>=`, quantos combates dava a terceira pergunta? A resposta: um só, o combate 4. O `>` deixa de fora o próprio dia 10.
-
 ## Fase 3: O AND, o OR e o NOT juntam condições
 
-O `AND` pede as duas condições verdadeiras, e ao `OR` basta uma. Juntas os dois numa condição e vês porque é que os parênteses fazem falta. Rever: [O AND, o OR e o NOT juntam condições](../03-dml-e-consultas-com-contexto.md#o-and-o-or-e-o-not-juntam-condições).
+O `NOT` troca uma condição pela contrária, o `AND` pede as duas verdadeiras, e ao `OR` basta uma. Juntas o `AND` e o `OR` na mesma consulta e vês porque é que os parênteses fazem falta. Rever: [O AND, o OR e o NOT juntam condições](../03-dml-e-consultas-com-contexto.md#o-and-o-or-e-o-not-juntam-condições).
 
-1. Queres os Pokémon KO da Misty ou do Brock, os treinadores 2 e 3. Antes de correres, prevê quantas linhas dá esta consulta:
+1. Pede os treinadores que não são de Pallet, primeiro com o `<>` e depois com o `NOT`:
+
+   ```sql
+   SELECT * FROM treinadores WHERE cidade <> 'Pallet';
+   SELECT * FROM treinadores WHERE NOT cidade = 'Pallet';
+   ```
+
+   O que deves ver: a mesma resposta duas vezes, a Misty e o Brock.
+
+2. Queres os Pokémon KO da Misty ou do Brock, os treinadores 2 e 3. Antes de correres, prevê quantas linhas dá esta consulta:
 
    ```sql
    SELECT * FROM pokemons WHERE vida = 0 AND treinador_id = 2 OR treinador_id = 3;
@@ -201,7 +206,7 @@ O `AND` pede as duas condições verdadeiras, e ao `OR` basta uma. Juntas os doi
 
    O que deves ver: quatro linhas, os Pokémon 4, 6, 7 e 8. O Pokémon 6 é o Onix do Brock, que tem a vida 140 e não está KO. O `AND` foi feito primeiro, e a condição ficou "(vida 0 e treinador 2) ou treinador 3": todos os Pokémon do Brock entraram.
 
-2. Põe o `OR` entre parênteses, para ser feito primeiro:
+3. Põe o `OR` entre parênteses, para ser feito primeiro:
 
    ```sql
    SELECT * FROM pokemons WHERE vida = 0 AND (treinador_id = 2 OR treinador_id = 3);
@@ -209,7 +214,7 @@ O `AND` pede as duas condições verdadeiras, e ao `OR` basta uma. Juntas os doi
 
    O que deves ver: três linhas, os Pokémon 4, 7 e 8, todos com a vida 0. O Onix já não aparece.
 
-3. No fim do `perguntas.sql`, acrescenta a pergunta, com os parênteses, e guarda:
+4. Acrescenta a pergunta ao `perguntas.sql`, com os parênteses:
 
    ```sql
 
@@ -223,15 +228,13 @@ O `AND` pede as duas condições verdadeiras, e ao `OR` basta uma. Juntas os doi
 
 O `perguntas.sql` tem quatro perguntas. A última junta três condições, com os parênteses no sítio certo.
 
-Pensa antes de continuares: o que dá o `SELECT * FROM treinadores WHERE NOT cidade = 'Pallet';`? A resposta: a Misty e o Brock. O `NOT` troca o verdadeiro pelo falso, e dá o mesmo que o `cidade <> 'Pallet'`.
-
 ## Fase 4: O IS NULL encontra o que não tem valor
 
 Procuras as linhas sem valor numa coluna, primeiro com o `= NULL`, que não funciona, e depois com o `IS NULL`. Rever: [O IS NULL encontra o que não tem valor](../03-dml-e-consultas-com-contexto.md#o-is-null-encontra-o-que-não-tem-valor).
 
 1. Pede ao `psql` que escreva o NULL, como no tema 01, com `\pset null '(nulo)'`. O que deves ver: `Null display is "(nulo)".`.
 
-2. Provoca um engano de propósito: procura os combates sem vencedor com o `=`.
+2. Procura os combates sem vencedor com o `=`:
 
    ```sql
    SELECT * FROM combates WHERE vencedor_id = NULL;
@@ -254,9 +257,9 @@ Procuras as linhas sem valor numa coluna, primeiro com o `= NULL`, que não func
    (1 row)
    ```
 
-4. Pede os Pokémon sem alcunha, com `SELECT * FROM pokemons WHERE alcunha IS NULL;`. O que deves ver: seis linhas, com `(nulo)` na alcunha. O Pikachu, com a alcunha Pika, e o Psyduck, com a alcunha vazia, não aparecem.
+4. Pede os Pokémon sem alcunha, com `SELECT * FROM pokemons WHERE alcunha IS NULL;`. O que deves ver: seis linhas, com `(nulo)` na alcunha. O Pikachu, com a alcunha Pika, não aparece. O Psyduck também não: a alcunha dele é um texto vazio, `''`, que é um valor.
 
-5. No fim do `perguntas.sql`, acrescenta as duas perguntas e guarda. O `\pset` fica de fora, porque o ficheiro só tem SQL:
+5. Acrescenta as duas perguntas ao `perguntas.sql`. O `\pset` fica de fora, porque o ficheiro só tem SQL:
 
    ```sql
 
@@ -274,8 +277,6 @@ Procuras as linhas sem valor numa coluna, primeiro com o `= NULL`, que não func
 
 O `perguntas.sql` tem seis perguntas. Corre o `\i perguntas.sql`: as duas últimas respostas são as dos passos 3 e 4, com uma linha e com seis.
 
-Pensa antes de continuares: porque é que o Psyduck não aparece nos Pokémon sem alcunha? A resposta: a alcunha dele é um texto vazio, `''`, que é um valor. O `IS NULL` só escolhe as linhas onde não há valor nenhum.
-
 ## Fase 5: O BETWEEN escolhe um intervalo
 
 Escolhes os Pokémon com o ataque num intervalo, com o `BETWEEN`, que inclui os dois limites. Rever: [O BETWEEN escolhe um intervalo](../03-dml-e-consultas-com-contexto.md#o-between-escolhe-um-intervalo).
@@ -288,9 +289,9 @@ Escolhes os Pokémon com o ataque num intervalo, com o `BETWEEN`, que inclui os 
 
    O que deves ver: quatro linhas, os Pokémon 1, 4, 6 e 7. O Charmander, com 40, e o Onix e o Geodude, com 30, estão na resposta: o `BETWEEN` inclui os limites.
 
-2. Provoca um engano de propósito: troca os limites, com `BETWEEN 40 AND 30`. O que deves ver: `(0 rows)`. O limite de baixo tem de vir primeiro.
+2. Troca os limites, com `BETWEEN 40 AND 30`. O que deves ver: `(0 rows)`. O limite de baixo tem de vir primeiro.
 
-3. No fim do `perguntas.sql`, acrescenta a pergunta e guarda:
+3. Acrescenta a pergunta ao `perguntas.sql`:
 
    ```sql
 
@@ -302,8 +303,6 @@ Escolhes os Pokémon com o ataque num intervalo, com o `BETWEEN`, que inclui os 
 ### Paragem 5
 
 O `perguntas.sql` tem sete perguntas.
-
-Pensa antes de continuares: como escreves a mesma condição sem o `BETWEEN`? A resposta: `ataque >= 30 AND ataque <= 40`. O `BETWEEN` é a forma curta destas duas comparações.
 
 ## Fase 6: O IN escolhe de uma lista
 
@@ -317,7 +316,9 @@ Escolhes as espécies de dois tipos com o `IN`, em vez de dois `OR`. Rever: [O I
 
    O que deves ver: seis linhas, o Squirtle, o Starmie, o Psyduck, o Onix, o Geodude e o Staryu. Cada uma tem o `tipo_id` 2 ou 5.
 
-2. No fim do `perguntas.sql`, acrescenta a pergunta e guarda:
+2. Pede agora todas as outras, com `WHERE tipo_id NOT IN (2, 5)`. O que deves ver: as três que sobram, o Charmander, o Bulbasaur e o Pikachu.
+
+3. Acrescenta a pergunta ao `perguntas.sql`:
 
    ```sql
 
@@ -330,19 +331,17 @@ Escolhes as espécies de dois tipos com o `IN`, em vez de dois `OR`. Rever: [O I
 
 O `perguntas.sql` tem oito perguntas.
 
-Pensa antes de continuares: que espécies dá o `WHERE tipo_id NOT IN (2, 5)`? A resposta: as três que sobram, o Charmander, o Bulbasaur e o Pikachu.
-
 ## Fase 7: O LIKE procura um padrão num texto
 
-Procuras as espécies pelo nome com o `LIKE`, em que o `%` vale por qualquer sequência de letras. Rever: [O LIKE procura um padrão num texto](../03-dml-e-consultas-com-contexto.md#o-like-procura-um-padrão-num-texto).
+Procuras as espécies pelo nome com o `LIKE`, em que o `%` vale por qualquer sequência de caracteres. Rever: [O LIKE procura um padrão num texto](../03-dml-e-consultas-com-contexto.md#o-like-procura-um-padrão-num-texto).
 
-1. Provoca um engano de propósito: procura as espécies que começam por S com o `*`, como nos nomes de ficheiros, em `*.sql`.
+1. Procura as espécies que começam por S com o `*`, como nos nomes de ficheiros, em `*.sql`:
 
    ```sql
    SELECT * FROM especies WHERE nome LIKE 'S*';
    ```
 
-   O que deves ver: `(0 rows)`. No `LIKE`, o `*` é uma letra como as outras, e nenhum nome é "S*".
+   O que deves ver: `(0 rows)`. No `LIKE`, o `*` é um caractere como os outros, e nenhum nome é "S*".
 
 2. Troca o `*` pelo `%`, com `LIKE 'S%'`. O que deves ver: três linhas, o Squirtle, o Starmie e o Staryu.
 
@@ -354,7 +353,7 @@ Procuras as espécies pelo nome com o `LIKE`, em que o `%` vale por qualquer seq
 
    O que deves ver: seis linhas, o Squirtle, o Bulbasaur, o Pikachu, o Psyduck, o Geodude e o Staryu. O `%` dos dois lados aceita letras antes e depois do u, e também nenhuma.
 
-4. No fim do `perguntas.sql`, acrescenta a pergunta e guarda:
+4. Acrescenta a pergunta ao `perguntas.sql`:
 
    ```sql
 
@@ -366,8 +365,6 @@ Procuras as espécies pelo nome com o `LIKE`, em que o `%` vale por qualquer seq
 ### Paragem 7
 
 O `perguntas.sql` tem nove perguntas. Corre o `\i perguntas.sql`: a última resposta é a do passo 3, com seis espécies.
-
-Pensa antes de continuares: quantas espécies dá o `LIKE '%U%'`, com o U grande? A resposta: nenhuma. As maiúsculas contam, e nenhum nome tem um U grande.
 
 ## Fase 8: O ORDER BY ordena o resultado
 
@@ -389,7 +386,7 @@ Ordenas os Pokémon pelo ataque e resolves os empates com uma segunda coluna. Re
 
    O que deves ver: a mesma ordem, mas com o Bulbasaur, o `id` 2, antes do Staryu, o `id` 8. O `DESC` vale só para o ataque, e o `id` fica a subir.
 
-3. No fim do `perguntas.sql`, acrescenta a pergunta e guarda:
+3. Acrescenta a pergunta ao `perguntas.sql`:
 
    ```sql
 
@@ -402,8 +399,6 @@ Ordenas os Pokémon pelo ataque e resolves os empates com uma segunda coluna. Re
 
 O `perguntas.sql` tem dez perguntas, e a última dá sempre a mesma ordem.
 
-Pensa antes de continuares: que ordem dá o `ORDER BY ataque`, sem o `DESC`? A resposta: do menor para o maior, a começar no Psyduck, com 20, e a acabar no Pikachu, com 45.
-
 ## Fase 9: O LIMIT corta o resultado
 
 Ficas só com os primeiros da lista, com o `LIMIT`, e experimentas a forma do SQL Server, que o PostgreSQL não conhece. Rever: [O LIMIT corta o resultado](../03-dml-e-consultas-com-contexto.md#o-limit-corta-o-resultado) e [O Transact-SQL escreve o LIMIT de outra maneira](../03-dml-e-consultas-com-contexto.md#o-transact-sql-escreve-o-limit-de-outra-maneira).
@@ -414,7 +409,7 @@ Ficas só com os primeiros da lista, com o `LIMIT`, e experimentas a forma do SQ
    SELECT * FROM pokemons ORDER BY vida DESC LIMIT 3;
    ```
 
-   O que deves ver: três linhas, o Onix do Brock, com 140, o Bulbasaur do Ash, com 110, e o Psyduck da Misty, com 100. O servidor ordenou os oito pela vida e cortou depois do terceiro.
+   O que deves ver: três linhas, o Onix do Brock, com 140, o Bulbasaur do Ash, com 110, e o Psyduck da Misty, com 100. O servidor ordenou os oito pela vida e cortou depois do terceiro. Sem o `ORDER BY`, o `LIMIT 3` dava três Pokémon quaisquer.
 
 2. Experimenta a mesma pergunta como se escreve no SQL Server, com o `TOP`:
 
@@ -424,7 +419,7 @@ Ficas só com os primeiros da lista, com o `LIMIT`, e experimentas a forma do SQ
 
    O que deves ver: `ERROR:  syntax error at or near "3"`. O `TOP` é do Transact-SQL, o dialeto do SQL Server, e o PostgreSQL não o conhece.
 
-3. No fim do `perguntas.sql`, acrescenta a última pergunta e guarda:
+3. Acrescenta a última pergunta ao `perguntas.sql`:
 
    ```sql
 
@@ -437,63 +432,7 @@ Ficas só com os primeiros da lista, com o `LIMIT`, e experimentas a forma do SQ
 
 ### Paragem 9
 
-O `perguntas.sql` está completo, como deve estar agora:
-
-```sql
--- perguntas.sql: perguntas sobre o ginásio, cada uma com a consulta que a responde.
--- Corre-se no psql, ligado à base ginasio, com \i perguntas.sql, numa base acabada
--- de construir pelo esquema.sql e pelo dados.sql. Cada comentário diz o resultado esperado.
-
--- Que Pokémon tem o Ash, o treinador 1?
--- Esperado: 3 linhas, os Pokémon 1, 2 e 3.
-SELECT * FROM pokemons WHERE treinador_id = 1;
-
--- Que treinadores são de Pallet?
--- Esperado: 2 linhas, o Ash e o Gary.
-SELECT * FROM treinadores WHERE cidade = 'Pallet';
-
--- Que combates houve de 10 de novembro em diante?
--- Esperado: 2 linhas, os combates 3 e 4.
-SELECT * FROM combates WHERE data >= '2026-11-10';
-
--- Que Pokémon da Misty ou do Brock estão KO?
--- Esperado: 3 linhas, os Pokémon 4, 7 e 8. Sem os parênteses, aparecia também o Onix
--- do Brock, que tem vida.
-SELECT * FROM pokemons WHERE vida = 0 AND (treinador_id = 2 OR treinador_id = 3);
-
--- Que combates ainda não acabaram?
--- Esperado: 1 linha, o combate 3, sem vencedor.
-SELECT * FROM combates WHERE vencedor_id IS NULL;
-
--- Que Pokémon não têm alcunha?
--- Esperado: 6 linhas. O Pikachu, com a alcunha Pika, e o Psyduck, com a alcunha vazia,
--- não aparecem.
-SELECT * FROM pokemons WHERE alcunha IS NULL;
-
--- Que Pokémon têm o ataque de 30 a 40?
--- Esperado: 4 linhas, os Pokémon 1, 4, 6 e 7. O BETWEEN inclui o 30 e o 40.
-SELECT * FROM pokemons WHERE ataque BETWEEN 30 AND 40;
-
--- Que espécies são de Água ou de Pedra, os tipos 2 e 5?
--- Esperado: 6 linhas, as espécies 2, 5, 6, 7, 8 e 9.
-SELECT * FROM especies WHERE tipo_id IN (2, 5);
-
--- Que espécies têm um u no nome?
--- Esperado: 6 linhas, o Squirtle, o Bulbasaur, o Pikachu, o Psyduck, o Geodude e o Staryu.
-SELECT * FROM especies WHERE nome LIKE '%u%';
-
--- Os Pokémon, do ataque mais alto para o mais baixo. Nos empates, o id desempata.
--- Esperado: 8 linhas, do Pikachu do Ash, com 45, ao Psyduck da Misty, com 20.
-SELECT * FROM pokemons ORDER BY ataque DESC, id;
-
--- Quais são os três Pokémon com mais vida?
--- Esperado: 3 linhas, os Pokémon 6, 2 e 5, com 140, 110 e 100.
-SELECT * FROM pokemons ORDER BY vida DESC LIMIT 3;
-```
-
-Cada pergunta tem a consulta que a responde e o resultado esperado. Os comentários valem para a base que o `esquema.sql` e o `dados.sql` constroem.
-
-Pensa antes de continuares: o que dava o `LIMIT 3` sem o `ORDER BY`? A resposta: três Pokémon quaisquer, os primeiros do caminho que o servidor escolheu. Sem a ordem, "os três primeiros" não quer dizer nada.
+O `perguntas.sql` está completo, com onze perguntas, cada uma com a consulta e o resultado esperado. Confere-o com o [`perguntas.sql` da versão 03 do exemplo](../../exemplos/sql-fundamentos/pokemon/03-dml-e-consultas-com-contexto/perguntas.sql). Os comentários valem para a base que o `esquema.sql` e o `dados.sql` constroem.
 
 ## Fase 10: O UPDATE muda as linhas que o WHERE escolhe
 
@@ -541,8 +480,6 @@ Dás uma medalha ao Ash com o `UPDATE`, depois de veres, com um `SELECT`, a linh
 
 O Ash tem 1 medalha, e a base recusou a mudança que passava das oito.
 
-Pensa antes de continuares: o que fazia o `UPDATE treinadores SET medalhas = medalhas + 1;`, sem o `WHERE`? A resposta: dava uma medalha a cada um dos quatro treinadores, com `UPDATE 4`. Por isso se corre primeiro o `SELECT` com o `WHERE`.
-
 ## Fase 11: O DELETE apaga linhas
 
 Apagas um combate cancelado com o `DELETE` e vês a chave estrangeira recusar o `DELETE` de um treinador. Rever: [O DELETE apaga linhas](../03-dml-e-consultas-com-contexto.md#o-delete-apaga-linhas).
@@ -574,17 +511,15 @@ Apagas um combate cancelado com o `DELETE` e vês a chave estrangeira recusar o 
 
 4. Corre o `\i perguntas.sql`. O que deves ver: duas respostas já não batem com os comentários. A dos combates de 10 de novembro em diante dá só o combate 4, e a dos combates por acabar dá `(0 rows)`. A dos treinadores de Pallet continua a bater, mas com o Gary primeiro e o Ash com 1 medalha. As perguntas valem para a base que o `dados.sql` constrói, e esta já mudou.
 
-5. Reconstrói a base, com `\i esquema.sql` e `\i dados.sql`, e corre outra vez o `\i perguntas.sql`. O que deves ver: as onze respostas voltam a bater com os comentários. O combate 3 voltou, e o Ash voltou a ter 0 medalhas.
+5. Afinal, o combate 3 não foi cancelado, só adiado, e tem de voltar. Reconstrói a base, com `\i esquema.sql` e `\i dados.sql`, e corre outra vez o `\i perguntas.sql`. O que deves ver: as onze respostas voltam a bater com os comentários. O combate 3 voltou, mas a medalha do Ash, que estava certa, perdeu-se. Reconstruir a base desfaz tudo, e não só o que querias desfazer.
 
 ### Paragem 11
 
 A base está outra vez como o `dados.sql` a constrói, e o `perguntas.sql` dá os resultados dos comentários.
 
-Pensa antes de continuares: o passo 5 desfez o `DELETE`, mas também a medalha do Ash, que estava certa. Havia maneira de desfazer só o `DELETE`? A resposta: depois de feito, não. Para se poder desfazer, uma mudança faz-se dentro de uma transação, aberta antes dela com o `BEGIN`.
-
 ## Fase 12: Uma transação deixa desfazer as mudanças
 
-Fazes de propósito um `UPDATE` sem `WHERE` dentro de uma transação e desfazes com o `ROLLBACK`. Depois, confirmas uma mudança certa com o `COMMIT`. Rever: [Uma transação deixa desfazer as mudanças](../03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças).
+Fazes de propósito um `UPDATE` sem `WHERE` dentro de uma transação e desfá-lo com o `ROLLBACK`. Depois, confirmas uma mudança certa com o `COMMIT`. Rever: [Uma transação deixa desfazer as mudanças](../03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças).
 
 1. Abre uma transação:
 
@@ -602,7 +537,7 @@ Fazes de propósito um `UPDATE` sem `WHERE` dentro de uma transação e desfazes
 
    O que deves ver: `UPDATE 8`. Os oito Pokémon mudaram.
 
-3. Confirma o estrago, com `SELECT id, vida FROM pokemons ORDER BY id;`. O que deves ver: os oito com a vida 100, também os três KO e o Onix, que tinha 140.
+3. Vê o estrago, com `SELECT id, vida FROM pokemons ORDER BY id;`. O que deves ver: os oito com a vida 100, também os três KO e o Onix, que tinha 140.
 
 4. Desfaz tudo:
 
@@ -612,26 +547,27 @@ Fazes de propósito um `UPDATE` sem `WHERE` dentro de uma transação e desfazes
 
    O que deves ver: `ROLLBACK`, e o início da linha volta a `ginasio=#`. Corre outra vez o `SELECT id, vida FROM pokemons ORDER BY id;`: cada Pokémon tem a vida de antes, do 90 do Charmander ao 0 do Staryu.
 
-5. A reconstrução da fase 11 tirou ao Ash a medalha do combate 2, que estava certa. Devolve-lha, numa transação inteira, confirmada no fim:
+5. A reconstrução da fase 11 tirou ao Ash a medalha do combate 2, que estava certa. Devolve-lha, dentro de outra transação, e confere a linha dele:
 
    ```sql
    BEGIN;
    UPDATE treinadores SET medalhas = medalhas + 1 WHERE id = 1;
    SELECT * FROM treinadores WHERE id = 1;
-   COMMIT;
    ```
 
-   O que deves ver: `BEGIN`, `UPDATE 1`, a linha do Ash com 1 medalha e, por fim, `COMMIT`. O início da linha volta a `ginasio=#`, e a medalha fica guardada.
+   O que deves ver: `BEGIN`, `UPDATE 1` e a linha do Ash com 1 medalha.
+
+6. É essa a mudança que querias. Guarda-a com `COMMIT;`. O que deves ver: `COMMIT`, e o início da linha volta a `ginasio=#`.
+
+7. Tenta desfazer a medalha, com `ROLLBACK;`. O que deves ver: o aviso `WARNING:  there is no transaction in progress`, "não há nenhuma transação a decorrer". Corre o `SELECT * FROM treinadores WHERE id = 1;`: o Ash continua com 1 medalha. O `ROLLBACK` só desfaz uma transação aberta, e o `COMMIT` já a tinha fechado.
 
 ### Paragem 12
 
 O `UPDATE` sem `WHERE` foi desfeito, e a medalha do Ash ficou guardada.
 
-Pensa antes de continuares: se escreveres agora `ROLLBACK`, a medalha do Ash desaparece? A resposta: não. O `COMMIT` já fechou a transação, e o `ROLLBACK` só desfaz uma transação aberta. O `psql` responde com o aviso `WARNING:  there is no transaction in progress`, "não há nenhuma transação a decorrer".
-
 ## Fase 13: Um erro a meio desfaz a transação inteira
 
-Fazes uma transação com dois `UPDATE`, em que o segundo falha, e vês que o primeiro também é desfeito. Rever: [Um erro a meio desfaz a transação inteira](../03-dml-e-consultas-com-contexto.md#um-erro-a-meio-desfaz-a-transação-inteira).
+Fazes uma transação com dois `UPDATE`, em que o segundo falha, e vês que o primeiro também é desfeito. Depois, repetes as duas mudanças sem o erro. Rever: [Um erro a meio desfaz a transação inteira](../03-dml-e-consultas-com-contexto.md#um-erro-a-meio-desfaz-a-transação-inteira).
 
 1. O Ash e o Gary venceram, cada um, o líder de outro ginásio, e ganham uma medalha cada. São duas mudanças, que têm de ficar as duas. Abre uma transação e dá a medalha ao Ash:
 
@@ -670,20 +606,32 @@ Fazes uma transação com dois `UPDATE`, em que o segundo falha, e vês que o pr
    (4 rows)
    ```
 
-   O Ash tem 1 medalha, a da fase 12, que já estava confirmada. A medalha do primeiro `UPDATE`, que tinha corrido bem, também foi desfeita: senão, o Ash tinha 2.
+   O Ash tem 1 medalha, a da fase 12, que já estava confirmada. A medalha do primeiro `UPDATE`, que tinha corrido bem, também foi desfeita: senão, o Ash tinha 2. Se tivesses escrito `COMMIT;`, o `psql` respondia `ROLLBACK`, porque uma transação que falhou não se confirma.
+
+5. Faz agora as duas mudanças certas, numa transação nova, e confere-as:
+
+   ```sql
+   BEGIN;
+   UPDATE treinadores SET medalhas = medalhas + 1 WHERE id = 1;
+   UPDATE treinadores SET medalhas = medalhas + 1 WHERE id = 4;
+   SELECT * FROM treinadores ORDER BY id;
+   ```
+
+   O que deves ver: dois `UPDATE 1`, o Ash com 2 medalhas e o Gary com 1.
+
+6. Guarda as duas com `COMMIT;`. O que deves ver: `COMMIT`, e o início da linha volta a `ginasio=#`.
 
 ### Paragem 13
 
-Uma transação com um erro a meio não deixa nada feito: ou ficam todas as mudanças, ou não fica nenhuma.
-
-Pensa antes de continuares: no passo 4, o que acontecia com o `COMMIT;` em vez do `ROLLBACK;`? A resposta: o `psql` respondia `ROLLBACK`. Uma transação que falhou não se confirma, e o resultado era o mesmo.
+O Ash e o Gary têm as medalhas novas. Numa transação, ou ficam todas as mudanças, ou não fica nenhuma.
 
 ## Se alguma coisa falhar
 
 1. O Docker Desktop está aberto e o servidor está a correr? Corre `docker compose ps`, no terminal normal, na pasta do projeto: o `db` tem de aparecer com `Up`. Se estiver parado, arranca-o com `docker compose up -d`.
 2. Estás na base certa? No `psql`, o início da linha tem de começar por `ginasio`. Se for `pokemon`, sai com o `\q` e entra com `-d ginasio`.
 3. O início da linha tem um `*` ou um `!`? Estás dentro de uma transação. Fecha-a com `ROLLBACK;` antes de continuares, a não ser que o passo te mande fazer o `COMMIT`. Se o início da linha tiver também um `-`, como `ginasio-*#`, escreve primeiro `;` e carrega em Enter.
-4. Guardaste o ficheiro? O `\i` corre o ficheiro como está guardado no disco. No VS Code, um ficheiro por guardar tem um círculo no separador, em vez do `X`.
+4. Guardaste o ficheiro? O `\i` corre o ficheiro como está guardado no disco.
+5. Já não te lembras de como se abre a pasta e o terminal? Está em [Preparar o projeto](01-modelo-relacional-e-postgresql-laboratorio.md#preparar-o-projeto), no laboratório do tema 01.
 
 ### `duplicate key value violates unique constraint` ao correr o `dados.sql`
 
@@ -695,11 +643,11 @@ As linhas que acrescentaste em [Preparar o projeto](#preparar-o-projeto) têm um
 
 ### `perguntas.sql: No such file or directory`
 
-O `psql` não encontrou o ficheiro na pasta do projeto. Escreve `\! ls` no `psql` e procura-o na lista. Se o nome for outro, como `pergunta.sql` ou `perguntas.sql.txt`, corrige-o no painel Explorer.
+O `psql` não encontrou o ficheiro na pasta do projeto. Escreve `\! ls` no `psql` e procura-o na lista. Se o nome for outro, como `pergunta.sql` ou `perguntas.sql.txt`, corrige-o.
 
 ### O `psql` fica à espera, com `ginasio-#` ou `ginasio-*#`
 
-A consulta não tem o ponto e vírgula no fim, e o `psql` está à espera do resto. Escreve `;` e carrega em Enter. O `ginasio-*#` quer dizer o mesmo, dentro de uma transação. Não escrevas logo o `ROLLBACK;`: juntava-se ao comando por acabar e dava um erro de sintaxe.
+A consulta não tem o ponto e vírgula no fim, e o `psql` está à espera do resto. Escreve `;` e carrega em Enter. O `ginasio-*#` quer dizer o mesmo, dentro de uma transação. Não escrevas logo o `ROLLBACK;`: juntava-se ao comando por acabar, e a transação não fechava.
 
 ### O terminal mostra `(END)` ou `:` na última linha
 

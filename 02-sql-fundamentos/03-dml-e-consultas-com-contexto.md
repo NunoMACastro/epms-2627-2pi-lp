@@ -69,9 +69,17 @@ SELECT * FROM pokemons WHERE treinador_id = 1;
 (3 rows)
 ```
 
-O servidor experimenta a condição em cada linha da tabela. Uma linha entra na resposta quando a condição é verdadeira para ela, e fica de fora quando é falsa. É o mesmo tipo de condição do `CHECK` do tema 02, com outro efeito: o `CHECK` recusa a linha, e o `WHERE` só a deixa fora da resposta. A tabela não muda.
+O servidor experimenta a condição em cada linha da tabela, como um `for` com um `if` lá dentro. Uma linha entra na resposta quando a condição é verdadeira para ela, e fica de fora quando é falsa. Em três das oito linhas:
 
-O `WHERE` junta-se às colunas que já sabias escolher. O `SELECT` escolhe as colunas, e o `WHERE` escolhe as linhas:
+| Linha | `treinador_id` | `treinador_id = 1` | Na resposta |
+| --- | --- | --- | --- |
+| Pokémon 3 | 1 | verdadeiro | entra |
+| Pokémon 4 | 2 | falso | fica de fora |
+| Pokémon 6 | 3 | falso | fica de fora |
+
+É o mesmo tipo de condição do `CHECK` do tema 02, com outro efeito: o `CHECK` recusa a linha, e o `WHERE` só a deixa fora da resposta. A tabela não muda.
+
+O `WHERE` junta-se às colunas que já sabias escolher:
 
 ```sql
 SELECT alcunha, vida FROM pokemons WHERE treinador_id = 1;
@@ -84,7 +92,7 @@ flowchart LR
     select --> resposta["Resposta: 3 linhas, 2 colunas"]
 ```
 
-O diagrama mostra a consulta a passar pela tabela em dois cortes: o `WHERE` tira as linhas dos outros treinadores, e o `SELECT` tira as colunas que não pediste. A resposta tem três linhas, com a alcunha e a vida de cada Pokémon do Ash.
+São dois cortes: o `WHERE` tira as linhas dos outros treinadores, e o `SELECT` tira as colunas que não pediste.
 
 ### As comparações servem para números, textos e datas
 
@@ -128,21 +136,21 @@ São dois, a Misty e o Brock. O `<>` quer dizer "diferente de", e deixa de fora 
 
 ### O AND, o OR e o NOT juntam condições
 
-Os Pokémon KO da Misty são os que têm a vida 0 e são do treinador 2. São duas condições, e as duas têm de ser verdadeiras. O `AND` junta-as, como no `CHECK` do tema 02:
+Os Pokémon do Ash com o ataque de 35 para cima cumprem duas condições, e as duas têm de ser verdadeiras. O `AND` junta-as, como no `CHECK` do tema 02:
 
 ```sql
-SELECT * FROM pokemons WHERE treinador_id = 2 AND vida = 0;
+SELECT * FROM pokemons WHERE treinador_id = 1 AND ataque >= 35;
 ```
 
 ```text
  id | especie_id | treinador_id | alcunha | vida | ataque
 ----+------------+--------------+---------+------+--------
-  4 |          5 |            2 |         |    0 |     35
-  8 |          9 |            2 |         |    0 |     25
+  1 |          1 |            1 |         |   90 |     40
+  3 |          4 |            1 | Pika    |   80 |     45
 (2 rows)
 ```
 
-São o Starmie e o Staryu. O Psyduck da Misty fica de fora, porque tem vida, e o Geodude do Brock também, porque é de outro treinador.
+São o Charmander e o Pikachu. O Bulbasaur do Ash fica de fora, porque tem o ataque 25, e o Starmie, com 35, também, porque é da Misty.
 
 O `OR` junta duas condições de forma que basta uma ser verdadeira. Os treinadores de Pallet ou de Pewter são o Ash, o Brock e o Gary:
 
@@ -152,7 +160,7 @@ SELECT * FROM treinadores WHERE cidade = 'Pallet' OR cidade = 'Pewter';
 
 O `NOT`, antes de uma condição, troca o verdadeiro pelo falso. O `WHERE NOT cidade = 'Pallet'` dá o mesmo que o `WHERE cidade <> 'Pallet'`: a Misty e o Brock.
 
-Com as três palavras na mesma condição, a ordem conta. Queres os Pokémon KO da Misty ou do Brock, e escreves:
+Com o `AND` e o `OR` na mesma condição, a ordem conta. Queres os Pokémon KO da Misty ou do Brock, e escreves:
 
 ```sql
 SELECT * FROM pokemons WHERE vida = 0 AND treinador_id = 2 OR treinador_id = 3;
@@ -192,7 +200,7 @@ Queres os combates que ainda não acabaram. São os que não têm vencedor, e es
 
 Como viste no tema 01, o NULL não é um valor, é a falta dele. Comparar uma coluna com o NULL não dá verdadeiro nem falso: dá NULL, um resultado desconhecido, como no `CHECK` do tema 02. No `CHECK`, um resultado desconhecido deixava a linha entrar. O `WHERE` faz o contrário: só deixa na resposta as linhas em que a condição é verdadeira. Por isso, o `= NULL` nunca escolhe linha nenhuma.
 
-Para perguntar se uma coluna não tem valor, há uma forma própria, o `IS NULL`. Com o `\pset null '(nulo)'` do tema 01, o NULL aparece escrito. Nos outros exemplos deste guia, aparece em branco, como num `psql` acabado de abrir, ou depois do `\pset null ''`:
+Para perguntar se uma coluna não tem valor, há uma forma própria, o `IS NULL`. Com o `\pset null '(nulo)'` do tema 01, o NULL aparece escrito:
 
 ```sql
 SELECT * FROM combates WHERE vencedor_id IS NULL;
@@ -205,9 +213,20 @@ SELECT * FROM combates WHERE vencedor_id IS NULL;
 (1 row)
 ```
 
+Nos outros exemplos deste guia, o NULL aparece em branco, como num `psql` acabado de abrir, ou depois do `\pset null ''`.
+
 O contrário é o `IS NOT NULL`, que dá os três combates que já têm vencedor. Na alcunha, o `IS NULL` dá os seis Pokémon sem alcunha, e o `alcunha = ''` dá o Psyduck, com a alcunha vazia. Um texto sem letras é um valor, e o NULL não é.
 
-O mesmo acontece com o `<>`. Os combates que o Ash não venceu parecem ser os do `WHERE vencedor_id <> 1`, mas essa condição dá só os combates 1 e 4. O combate 3, que ainda não tem vencedor, fica de fora, porque o `<>` com o NULL também dá um resultado desconhecido. Se o combate por acabar tem de entrar, a condição diz-o: `WHERE vencedor_id <> 1 OR vencedor_id IS NULL`.
+Comparar com o `<>` tem o mesmo problema do `=`. Queres os combates sem uma vitória do Ash, também aquele em que ele não entrou, e escreves `WHERE vencedor_id <> 1`. O combate 3, que ainda não tem vencedor, fica de fora. A tabela segue o `= NULL`, o `IS NULL` e o `<> 1`, combate a combate:
+
+| Combate | `vencedor_id` | `vencedor_id = NULL` | `vencedor_id IS NULL` | `vencedor_id <> 1` |
+| --- | --- | --- | --- | --- |
+| 1 | 2 | desconhecido | falso | verdadeiro |
+| 2 | 1 | desconhecido | falso | falso |
+| 3 | NULL | desconhecido | verdadeiro | desconhecido |
+| 4 | 3 | desconhecido | falso | verdadeiro |
+
+Só o verdadeiro entra na resposta. Se o combate por acabar também tem de entrar, a condição diz-o: `WHERE vencedor_id <> 1 OR vencedor_id IS NULL`.
 
 ## Parte 2: Intervalos, listas e padrões
 
@@ -233,9 +252,11 @@ O `BETWEEN` inclui os dois limites: o Pikachu, com 80, e o Bulbasaur, com 110, e
 
 O `BETWEEN` serve também para datas. Os combates de 1 a 10 de novembro são os do `WHERE data BETWEEN '2026-11-01' AND '2026-11-10'`: os combates 1, 2 e 3. Com o `NOT` à frente, o `NOT BETWEEN` dá o que está fora do intervalo.
 
+O `AND` de um `BETWEEN` separa os dois limites, e não junta condições. Para juntar outra condição, escreve-se outro `AND` a seguir, como em `vida BETWEEN 80 AND 110 AND treinador_id = 1`.
+
 ### O IN escolhe de uma lista
 
-Os treinadores de Pallet ou de Pewter pediam um `OR`. Com três ou quatro cidades, a condição ficava longa: `cidade = 'Pallet' OR cidade = 'Pewter' OR cidade = ...`. O `IN`, "em", diz a lista dos valores aceites, entre parênteses e separados por vírgulas:
+Os treinadores de Pallet ou de Pewter pediam um `OR`. Com três ou quatro cidades, a condição ficava longa: `cidade = 'Pallet' OR cidade = 'Pewter' OR cidade = ...`. O `IN` diz a lista dos valores aceites, entre parênteses e separados por vírgulas:
 
 ```sql
 SELECT * FROM treinadores WHERE cidade IN ('Pallet', 'Pewter');
@@ -278,7 +299,7 @@ As maiúsculas contam, como no `=`. O `LIKE 's%'`, com o s pequeno, responde `(0
 <details>
 <summary>Para ires mais longe: o ILIKE</summary>
 
-O PostgreSQL tem também o `ILIKE`, que compara sem olhar para as maiúsculas: o `nome ILIKE 's%'` dá as mesmas três espécies que o `LIKE 'S%'`. O `ILIKE` não faz parte da norma do SQL, e noutros SGBD não existe ou tem outro nome.
+O PostgreSQL tem também o `ILIKE`, que compara sem olhar para as maiúsculas: o `nome ILIKE 's%'` dá as mesmas três espécies que o `LIKE 'S%'`. O `ILIKE` é do PostgreSQL, e noutros SGBD não existe ou tem outro nome.
 
 </details>
 
@@ -316,7 +337,7 @@ Há empates. O Onix e o Geodude têm os dois o ataque 30, e o Staryu e o Bulbasa
 SELECT * FROM pokemons ORDER BY ataque DESC, id;
 ```
 
-A primeira coluna manda, e a segunda só conta entre as linhas com o mesmo ataque. Nesta consulta, o Bulbasaur, com o `id` 2, passa para a frente do Staryu, com o 8. O `DESC` vale só para a coluna que tem à frente, e o `id` fica a subir.
+A primeira coluna manda, e a segunda só conta entre as linhas com o mesmo ataque. Nesta consulta, o Bulbasaur, com o `id` 2, passa para a frente do Staryu, com o 8. O `DESC` vale só para a coluna escrita antes dele, e o `id` fica a subir.
 
 O `ORDER BY` vem depois do `WHERE`, porque ordena as linhas que o `WHERE` deixou ficar. Os Pokémon que não estão KO, do que tem mais vida para o que tem menos, são estes:
 
@@ -335,7 +356,7 @@ Num `ORDER BY`, o PostgreSQL põe os NULL depois dos valores, como se fossem mai
 
 ### O LIMIT corta o resultado
 
-Queres os três Pokémon com mais vida. O `ORDER BY vida DESC` põe-nos no princípio, mas a resposta traz os oito. O `LIMIT`, "limite", diz quantas linhas a resposta pode ter, e escreve-se no fim da consulta:
+Queres os três Pokémon com mais vida. O `ORDER BY vida DESC` põe-nos no princípio, mas a resposta traz os oito. O `LIMIT` diz quantas linhas a resposta pode ter, e escreve-se no fim da consulta:
 
 ```sql
 SELECT * FROM pokemons ORDER BY vida DESC LIMIT 3;
@@ -363,15 +384,14 @@ O `OFFSET`, a seguir ao `LIMIT`, salta linhas antes de começar a contar. O `ORD
 
 ### O Transact-SQL escreve o LIMIT de outra maneira
 
-O SQL tem uma norma, que os SGBD seguem nas consultas mais simples, como a maior parte das deste guia. Mas cada SGBD acrescenta palavras e regras suas. A forma de SQL de um SGBD chama-se **dialeto**. O PostgreSQL tem o seu, e o SQL Server, o SGBD da Microsoft, tem o Transact-SQL, ou T-SQL.
+O SQL tem uma norma, um conjunto de regras comuns que os SGBD seguem nas consultas mais simples, como a maior parte das deste guia. Mas cada SGBD acrescenta palavras e regras suas. A forma de SQL de um SGBD chama-se **dialeto**. O do SQL Server, o SGBD da Microsoft, é o Transact-SQL, ou T-SQL. Os três Pokémon com mais vida escrevem-se assim nos dois:
 
-Os três Pokémon com mais vida escrevem-se assim no SQL Server:
+| SGBD | Consulta | Onde se diz o número |
+| --- | --- | --- |
+| PostgreSQL | `SELECT * FROM pokemons ORDER BY vida DESC LIMIT 3;` | no fim, com o `LIMIT` |
+| SQL Server | `SELECT TOP 3 * FROM pokemons ORDER BY vida DESC;` | a seguir ao `SELECT`, com o `TOP` |
 
-```sql
-SELECT TOP 3 * FROM pokemons ORDER BY vida DESC;
-```
-
-No PostgreSQL, a mesma consulta dá um erro:
+No PostgreSQL, a consulta do SQL Server dá um erro:
 
 ```text
 ERROR:  syntax error at or near "3"
@@ -379,22 +399,13 @@ LINE 1: SELECT TOP 3 * FROM pokemons ORDER BY vida DESC;
                    ^
 ```
 
-O PostgreSQL não conhece o `TOP`. Leu-o como o nome de uma coluna, e o `3` a seguir já não fez sentido. A ideia é a mesma nos dois, mas escreve-se em sítios diferentes:
-
-| O que se quer | PostgreSQL | SQL Server (T-SQL) |
-| --- | --- | --- |
-| Os três com mais vida | `SELECT * FROM pokemons ORDER BY vida DESC LIMIT 3;` | `SELECT TOP 3 * FROM pokemons ORDER BY vida DESC;` |
-| Onde se diz o número | no fim, com o `LIMIT` | logo a seguir ao `SELECT`, com o `TOP` |
-
-Cada um tem opções que o outro não tem, e uma consulta escrita para um SGBD pode não correr noutro. Quando encontras SQL na internet, confirma para que SGBD foi escrito.
-
-O nome engana. O "Transact" lembra a palavra transação, mas o Transact-SQL não é a matéria da [Parte 5](#parte-5-experimentar-sem-estragar). É o dialeto inteiro do SQL Server, com as consultas, as alterações e muito mais.
+O PostgreSQL não conhece o `TOP`. Leu-o como o nome de uma coluna, e o `3` a seguir já não fez sentido. Cada dialeto tem opções que o outro não tem. Quando encontras SQL na internet, confirma para que SGBD foi escrito.
 
 ## Parte 4: Mudar e apagar dados
 
 ### O UPDATE muda as linhas que o WHERE escolhe
 
-O Ash venceu a Misty no combate 2, em Cerulean, e ganhou a sua primeira medalha. A coluna `medalhas` do Ash tem de passar de 0 a 1. Apagar o treinador e voltar a pô-lo com um `INSERT` não serve. Os Pokémon e os combates apontam para o `id` 1, e a linha do Ash tem de ficar, com o mesmo `id`. Só as medalhas mudam.
+Quem vence o líder de um ginásio ganha uma medalha. O Ash venceu a Misty no combate 2, em Cerulean, e a coluna `medalhas` dele tem de passar de 0 a 1. Apagar o treinador e voltar a pô-lo com um `INSERT` não serve. Os Pokémon e os combates apontam para o `id` 1, e a linha do Ash tem de ficar, com o mesmo `id`. Só as medalhas mudam.
 
 Os exemplos desta parte correm um a seguir ao outro, na base acabada de construir pelo `esquema.sql` e pelo `dados.sql`. O `UPDATE` muda os valores de linhas que já estão na tabela. Diz a tabela, a coluna e o valor novo, a seguir ao `SET`, e as linhas a mudar, no `WHERE`:
 
@@ -406,7 +417,7 @@ UPDATE treinadores SET medalhas = medalhas + 1 WHERE id = 1;
 UPDATE 1
 ```
 
-O número da resposta diz quantas linhas o `WHERE` escolheu, como o `INSERT 0 1` dizia quantas entraram. O valor novo pode usar o valor que lá estava: o `medalhas + 1` é o `medalhas += 1` do Python. Para mudar duas colunas no mesmo `UPDATE`, separas-as com vírgulas, como em `SET vida = 100, ataque = 30`.
+O número da resposta diz quantas linhas o `WHERE` escolheu, como o `INSERT 0 1` dizia quantas entraram. O valor novo pode usar o valor que lá estava: o `medalhas + 1` é o `medalhas += 1` do Python. Para mudar duas colunas no mesmo `UPDATE`, separa-las com vírgulas, como em `SET vida = 100, ataque = 30`.
 
 As restrições do tema 02 continuam a valer, porque verificam cada linha que entra ou muda. Um `UPDATE` que dê nove medalhas ao Ash é recusado:
 
@@ -423,7 +434,7 @@ O `SELECT`, o `INSERT`, o `UPDATE` e o `DELETE`, que vem a seguir, são os coman
 
 ### Antes de mudar, o mesmo WHERE num SELECT
 
-O `WHERE` de um `UPDATE` é a parte que mais conta. Sem ele, o `UPDATE` muda todas as linhas da tabela. Não corras este na tua base: na Parte 5, vais vê-lo dentro de uma transação, que o desfaz.
+O `WHERE` de um `UPDATE` é a parte que mais conta. Sem ele, o `UPDATE` muda todas as linhas da tabela. Não corras este na tua base, porque a mudança fica feita:
 
 ```sql
 UPDATE pokemons SET vida = 100;
@@ -469,7 +480,7 @@ flowchart LR
     mudar --> comparar["O número do UPDATE bate com o do SELECT"]
 ```
 
-O diagrama mostra o hábito: primeiro o `SELECT`, que não muda nada, até as linhas serem as certas, e só depois o `UPDATE`, com o mesmo `WHERE`.
+O `SELECT` não muda nada, e por isso repete-se até as linhas serem as certas. Só depois vem o `UPDATE`.
 
 Um `UPDATE 0` não é um erro. Quer dizer que nenhuma linha cumpria o `WHERE`, como no `UPDATE treinadores SET medalhas = medalhas + 1 WHERE nome = 'Tracey';`, porque não há nenhum Tracey no `dados.sql`.
 
@@ -533,9 +544,17 @@ ginasio=# SELECT id, vida FROM pokemons ORDER BY id;
 (8 rows)
 ```
 
-Lê-se de cima para baixo. O `BEGIN` abriu a transação, e o início da linha passou de `ginasio=#` a `ginasio=*#`: o asterisco diz que estás dentro de uma. O `UPDATE` sem `WHERE` mudou os oito Pokémon, e um `SELECT` nessa altura mostrava-os todos com 100. O `ROLLBACK` fechou a transação e desfez o `UPDATE`, e a vida de cada Pokémon voltou a ser a que era.
+O `BEGIN` abriu a transação, e o início da linha passou de `ginasio=#` a `ginasio=*#`: o asterisco diz que estás dentro de uma. Enquanto ela está aberta, o que tu vês pode ser diferente do que está guardado na base. Com o Onix, o Pokémon 6:
 
-Quando as mudanças estão certas, o `COMMIT` confirma-as, e só a partir daí ficam guardadas:
+| Depois do comando | A vida que vês | A vida guardada |
+| --- | --- | --- |
+| `BEGIN` | 140 | 140 |
+| `UPDATE`, sem `WHERE` | 100 | 140 |
+| `ROLLBACK` | 140 | 140 |
+
+O `UPDATE` sem `WHERE` mudou os oito Pokémon, mas só dentro da transação. O `ROLLBACK` fechou-a e desfez a mudança, e a vida de cada Pokémon voltou a ser a que era.
+
+Quando as mudanças estão certas, o `COMMIT` confirma-as, e o que vês passa a ser o que está guardado:
 
 ```sql
 BEGIN;
@@ -554,9 +573,11 @@ flowchart LR
     conferir --> commit["COMMIT: tudo fica guardado"]
 ```
 
-O diagrama mostra os dois fins de uma transação. Entre o `BEGIN` e o fim, confere-se com o `SELECT`, e escolhe-se: o `ROLLBACK` deita tudo fora, e o `COMMIT` guarda tudo.
+Uma transação tem dois fins. Depois de conferires com o `SELECT`, escolhes: o `ROLLBACK` deita tudo fora, e o `COMMIT` guarda tudo.
 
 Sem o `BEGIN`, cada comando é uma transação sozinha, que a base confirma logo a seguir. Por isso, os comandos da Parte 4 ficaram feitos sem nenhum `COMMIT`.
+
+O nome Transact-SQL, da [Parte 3](#o-transact-sql-escreve-o-limit-de-outra-maneira), lembra estas transações, mas é outra coisa: é o dialeto inteiro do SQL Server.
 
 ### Um erro a meio desfaz a transação inteira
 
@@ -593,7 +614,7 @@ stateDiagram-v2
     falhou --> fora : ROLLBACK
 ```
 
-O diagrama mostra os três inícios da linha do `psql` e o que te leva de um a outro. O `BEGIN` abre a transação, e o `COMMIT` ou o `ROLLBACK` fecham-na. Depois de um erro, só o `ROLLBACK` te tira dali.
+São os três inícios da linha do `psql`, e o que te leva de um a outro. Depois de um erro, a transação só se fecha desfeita.
 
 É isto que se quer de uma troca: ou ficam as duas mudanças, ou não fica nenhuma. Para a fazer, abre-se uma transação nova, com o `BEGIN`, os dois `UPDATE` e o treinador 1 no segundo. Acaba com o `COMMIT`, e a troca fica feita.
 
@@ -605,7 +626,7 @@ Neste exemplo, uma mudança passa pelos passos todos: a pergunta, o `SELECT` que
 
 O centro Pokémon de Cerulean cura os Pokémon KO da Misty: põe-lhes a vida a 100. Os Pokémon KO dos outros treinadores ficam como estão. A base é a do `esquema.sql` e do `dados.sql`, acabada de construir.
 
-### Quem é a Misty, e que Pokémon dela estão KO
+### Os Pokémon KO da Misty
 
 A tabela `pokemons` não tem o nome dos treinadores, tem o `treinador_id`. A primeira pergunta é o número da Misty:
 
@@ -665,7 +686,7 @@ ginasio=*# UPDATE pokemons SET vida = 100 WHERE treinador_id = 2 AND vida = 0;
 UPDATE 2
 ```
 
-O `UPDATE 2` bate com o `SELECT`. Antes do `COMMIT`, ainda dentro da transação, confere-se o resultado de dois lados. Os Pokémon KO que ficaram devem ser só os dos outros treinadores:
+O `UPDATE 2` bate com o `SELECT`. Antes do `COMMIT`, ainda dentro da transação, confere-se o resultado com duas consultas. Os Pokémon KO que ficaram devem ser só os dos outros treinadores:
 
 ```sql
 SELECT * FROM pokemons WHERE vida = 0 ORDER BY id;
@@ -724,7 +745,7 @@ O texto ficou sem plicas, como em `WHERE nome = Misty`. Sem plicas, o PostgreSQL
 
 A data está escrita com o dia primeiro, como em Portugal. O PostgreSQL leu o `17` como o mês, e não há mês 17. A mensagem traz também uma linha `HINT`, sobre o `datestyle`, que podes ignorar. Escreve a data com o ano primeiro, depois o mês e o dia: `'2026-11-17'`.
 
-Com o dia até 12, a mesma troca não dá erro nenhum, e é pior. O `'10-11-2026'` é lido como 11 de outubro, e a consulta responde `(0 rows)` sem avisar.
+Com o dia até 12, a mesma troca não dá erro nenhum, e é pior. O `'10-11-2026'` é lido como 11 de outubro. Com o `=`, a consulta responde `(0 rows)`, e com o `>=` traz combates a mais, sempre sem avisar.
 
 ### O `LIKE` responde `(0 rows)`, e esperavas linhas
 
