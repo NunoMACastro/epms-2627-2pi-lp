@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Testes de comportamento com pytest num cartão de transportes
 
-Praticas, num programa pequeno e fora dos Pokémon, as exceções próprias e os testes com o pytest. Os exercícios 1 a 5 são obrigatórios: o primeiro cria o cartão, e cada um dos seguintes acrescenta-lhe uma regra. Trabalhas numa pasta nova, `cartao-de-transportes`, fora da pasta do repositório dos alunos, com dois ficheiros, `cartao.py` e `test_cartao.py`. Se fizeres a ficha num computador sem o pytest, como o de casa, instala-o primeiro, como no passo 4 de [Preparar o projeto](../laboratorios/05-testes-com-pytest-laboratorio.md#preparar-o-projeto), no laboratório. Para rever: o [guia do tema](../05-testes-com-pytest.md) e o [laboratório](../laboratorios/05-testes-com-pytest-laboratorio.md).
+Praticas, num programa pequeno e fora dos Pokémon, as exceções próprias e os testes com o pytest. Os exercícios 1 a 5 são obrigatórios: o primeiro cria o cartão, e cada um dos seguintes acrescenta-lhe uma regra. Trabalhas numa pasta nova, `cartao-de-transportes`, fora da pasta do repositório dos alunos, com dois ficheiros, `cartao.py` e `test_cartao.py`. Se o computador não tiver o pytest, instala-o como no passo 4 de [Preparar o projeto](../laboratorios/05-testes-com-pytest-laboratorio.md#preparar-o-projeto). Para rever: o [guia do tema](../05-testes-com-pytest.md) e o [laboratório](../laboratorios/05-testes-com-pytest-laboratorio.md).
 
 ## O cenário
 
@@ -43,9 +43,9 @@ Onde tem de ficar a verificação: antes ou depois da linha que muda as viagens?
 
 ## Exercício 3: Uma segunda exceção
 
-Validar num cartão sem viagens é recusado com a exceção `SemViagens`, e o cartão continua com 0. Acrescenta dois testes:
+Validar num cartão sem viagens é recusado com a exceção `SemViagens`, com uma mensagem tua, e o cartão continua com 0. Acrescenta dois testes:
 
-- num cartão com 1 viagem, validar ainda passa, e o cartão fica com 0;
+- num cartão com 1 viagem, validar ainda é aceite, e o cartão fica com 0;
 - num cartão novo, validar é recusado, e o cartão continua com 0.
 
 Rever: [Os casos de fronteira: o KO e os limites da vida](../05-testes-com-pytest.md#os-casos-de-fronteira-o-ko-e-os-limites-da-vida).
@@ -109,7 +109,7 @@ Rever: [Uma exceção com dados](../04-excecoes-depuracao-e-logging.md#uma-exce�
 
 ### Desafio 2: Ver os testes a apanhar um erro
 
-No `carregar`, põe a soma das viagens antes das duas verificações, e confirma que os teus testes apanham o erro: pelo menos um falha. Escreve num comentário, no fim do `test_cartao.py`, que testes falharam e porquê. Depois, repõe a ordem certa, e os testes voltam a passar.
+No `carregar`, põe a soma das viagens antes das duas verificações, e confirma que os teus testes apanham o erro: pelo menos um falha. Num ficheiro `respostas.md`, diz que testes falharam e porquê. Depois, repõe a ordem certa, e os testes voltam a passar.
 
 ## Critérios de conclusão
 

@@ -27,16 +27,16 @@ ginasio-com-testes/
 
 ## O que precisas
 
-- O Python, a partir do 3.9: o `python3 --version` tem de mostrar `Python 3.9.6` ou uma versão mais recente. No Windows, se o `python3` não funcionar, escreve `py` no lugar dele em todos os comandos.
+- O Python, a partir do 3.9: o `python3 --version` tem de mostrar `Python 3.9` ou uma versão maior. No Windows, se o `python3` não funcionar, escreve `py` no lugar dele em todos os comandos.
 - O VS Code, para os ficheiros e para o terminal.
 - O pytest, que confirmas, e instalas se faltar, em [Preparar o projeto](#preparar-o-projeto).
 - Os quatro ficheiros do ginásio da [pasta 04 dos exemplos](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/), que também copias na preparação.
 
 ## Preparar o projeto
 
-1. Cria uma pasta nova, `ginasio-com-testes`, onde guardas os trabalhos da disciplina. Não a cries dentro da pasta do repositório dos alunos, se a tiveres no computador: os exemplos de lá têm ficheiros de testes com os mesmos nomes dos teus. Abre-a no VS Code, com a opção `Open Folder...` do menu File. Abre um terminal no menu Terminal, com a opção New Terminal, e escreve `pwd`. O que deves ver: o caminho da tua pasta, a acabar em `ginasio-com-testes`.
+1. Cria uma pasta nova, `ginasio-com-testes`, que não é a dos exemplos do guia. Fica fora da pasta do repositório dos alunos: os exemplos de lá têm ficheiros de testes com os mesmos nomes dos teus. Abre-a no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `ginasio-com-testes`.
 
-2. Copia para a pasta o [`pokemon.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/pokemon.py), o [`erros.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/erros.py), o [`anunciadores.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/anunciadores.py) e o [`ginasio.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/ginasio.py) dos exemplos. Para cada um: abre-o, copia tudo, cria no painel Explorer um ficheiro com o mesmo nome, cola e guarda. Usa os dos exemplos, e não os teus do tema 04, porque são eles que dão as saídas deste laboratório.
+2. Copia para a pasta o [`pokemon.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/pokemon.py), o [`erros.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/erros.py), o [`anunciadores.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/anunciadores.py) e o [`ginasio.py`](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/ginasio.py) dos exemplos. Usa os dos exemplos, e não os teus do tema 04, porque são eles que dão as saídas deste laboratório.
 
 3. Corre a demonstração do ginásio, para confirmares o ponto de partida:
 
@@ -124,8 +124,6 @@ Escreves o primeiro teste do ginásio e corre-lo com o pytest, que encontra sozi
 
 O `test_pokemon.py` tem um teste, e `python3 -m pytest` diz `1 passed`.
 
-Pensa antes de continuares: porque é que é o pytest a chamar o teste, e não uma linha no fim do ficheiro? A resposta: com uma chamada por teste, o primeiro `assert` falso parava o programa, e os testes seguintes já não corriam. O pytest chama cada teste à parte, continua quando um falha e, no fim, diz quais falharam e porquê.
-
 ## Fase 2: Um teste que falha
 
 Pões dois testes a falhar de propósito, um de cada vez, e decides pelas regras do jogo se o erro está no teste ou no código. Rever: [Um teste que falha](../05-testes-com-pytest.md#um-teste-que-falha).
@@ -175,7 +173,7 @@ Pões dois testes a falhar de propósito, um de cada vez, e decides pelas regras
 
    Falhou o teste do colega. Na linha `E`, o 50 é o que o código deu, e o 25 é o que o teste esperava. A secção `Captured stdout call` mostra o "É super eficaz!" do `calcular_dano`: o pytest guarda o que os testes escrevem e só o mostra quando um falha. Se aparecer um `NameError`, vê [`name 'PokemonPlanta' is not defined`](#nameerror-name-pokemonplanta-is-not-defined).
 
-3. Decide quem está errado, o teste ou o código. A resposta: o teste. A planta tem vantagem contra a água, e a vantagem dobra o ataque de 25, por isso as regras pedem 50, o que o código deu. Corrige o teste: a última linha passa a `assert dano == 50`. Corre outra vez `python3 -m pytest`. O que deves ver:
+3. Decide quem está errado, o teste ou o código. Está errado o teste. A mensagem do pytest só diz que o teste e o código não concordam: quem decide são as regras do jogo. A planta tem vantagem contra a água, e a vantagem dobra o ataque de 25, por isso as regras pedem 50, o que o código deu. Corrige o teste: a última linha passa a `assert dano == 50`. Corre outra vez `python3 -m pytest`. O que deves ver:
 
    ```text
    collected 2 items
@@ -185,28 +183,13 @@ Pões dois testes a falhar de propósito, um de cada vez, e decides pelas regras
    ============================== 2 passed in 0.01s ===============================
    ```
 
-4. Agora, o teste certo e o código errado. No `pokemon.py`, no `calcular_dano` da `PokemonPlanta`, tira o acento a "Água", para a linha ficar `if alvo.tipo == "Agua":`, e guarda. Corre `python3 -m pytest`. O que deves ver:
+4. Agora, o teste certo e o código errado. No `pokemon.py`, no `calcular_dano` da `PokemonPlanta`, tira o acento a "Água", para a linha ficar `if alvo.tipo == "Agua":`, e guarda. Corre `python3 -m pytest`. O que deves ver, no teste que falha:
 
    ```text
-   collected 2 items
-
-   test_pokemon.py .F                                                       [100%]
-
-   =================================== FAILURES ===================================
-   _____________________ test_planta_contra_agua_tira_o_dobro _____________________
-
-       def test_planta_contra_agua_tira_o_dobro():
-           """A planta tem vantagem contra a água: o dano é o dobro do ataque."""
-           bulbasaur = PokemonPlanta("Bulbasaur", 110, 25, 20)
-           squirtle = PokemonAgua("Squirtle", 100, 30)
-           dano = bulbasaur.calcular_dano(squirtle)
    >       assert dano == 50
    E       assert 25 == 50
 
    test_pokemon.py:18: AssertionError
-   =========================== short test summary info ============================
-   FAILED test_pokemon.py::test_planta_contra_agua_tira_o_dobro - assert 25 == 50
-   ========================= 1 failed, 1 passed in 0.02s ==========================
    ```
 
    A mensagem tem a mesma forma, e desta vez o erro está no código: o teste espera os 50 que as regras pedem. O tipo do Squirtle é `"Água"`, com acento, e a comparação com `"Agua"` dá `False`. Por isso, o "É super eficaz!" não foi escrito, e a secção `Captured stdout call` desapareceu. Volta a pôr o acento no `pokemon.py`, guarda e corre outra vez: `2 passed`.
@@ -214,8 +197,6 @@ Pões dois testes a falhar de propósito, um de cada vez, e decides pelas regras
 ### Paragem 2
 
 O `test_pokemon.py` tem dois testes, e os dois passam. O `pokemon.py` está como na pasta 04.
-
-Pensa antes de continuares: nos dois erros desta fase, o pytest mostrou a mesma forma de mensagem. O que te disse que, da primeira vez, o erro estava no teste e, da segunda, no código? A resposta: as regras do jogo. O pytest só diz que o teste e o código não concordam, e quem está certo é quem concorda com as regras.
 
 ## Fase 3: Preparar, fazer, confirmar
 
@@ -297,7 +278,7 @@ Marcas as três partes nos testes que já tens, preparar, fazer e confirmar, e e
    test_pokemon.py::test_fogo_contra_agua_tira_so_o_ataque PASSED           [100%]
    ```
 
-   Falha só um, e mais abaixo a linha `E` diz `assert 120 == 80`. O nome do teste diz logo que regra se partiu: o fogo contra a planta já não tira o dobro. O do fogo contra a água passa, porque contra a água o `if` da multiplicação não corre. Volta a pôr o `* 2` no `pokemon.py` e corre `python3 -m pytest`: `4 passed`.
+   Falha só um, e mais abaixo a linha `E` diz `assert 120 == 80`. O nome do teste diz logo que regra se partiu: o fogo contra a planta já não tira o dobro. Num só teste com os quatro cálculos, o nome não o dizia, e os `assert` a seguir ao que falhasse já não corriam. O do fogo contra a água passa, porque contra a água o `if` da multiplicação não corre. Volta a pôr o `* 2` no `pokemon.py` e corre `python3 -m pytest`: `4 passed`.
 
 ### Paragem 3
 
@@ -350,8 +331,6 @@ def test_fogo_contra_agua_tira_so_o_ataque():
 ```
 
 O primeiro teste marca as três partes com comentários, e os outros separam-nas com linhas em branco. Todos criam os seus Pokémon, fazem um só cálculo do dano e acabam num `assert`.
-
-Pensa antes de continuares: um colega juntou os quatro testes num só, com os quatro cálculos e os quatro `assert` seguidos. Porque é que é pior? A resposta: se o segundo `assert` falhar, o teste para aí, e não sabes se o terceiro e o quarto passavam. E o nome do teste já não diz qual das vantagens se partiu.
 
 ## Fase 4: Um teste tem de distinguir o certo do errado
 
@@ -446,7 +425,7 @@ Pões de propósito um erro no `pokemon.py` e vês quais dos quatro testes dão 
    ============================== 8 passed in 0.02s ===============================
    ```
 
-   Os Pokémon respeitam as regras também nas fronteiras: o ataque, o KO e a recuperação.
+   Os Pokémon respeitam as regras também nas fronteiras. O teste da recuperação procura outra coisa: confirma que a soma passa pelo set. Por isso, usa uma planta com 140 de vida, para a soma dar 160 e o set ter de a corrigir. Com 90, a soma dava 110, e um `recuperar` que não passasse pelo set também passava no teste.
 
 5. Provoca um erro de propósito no set do ataque: no `pokemon.py`, a linha `elif valor > ATAQUE_MAXIMO:` passa a `elif valor > VIDA_MAXIMA:`, o limite da vida, e a linha de baixo continua a pôr 50. Corre `python3 -m pytest`. O que deves ver, na secção `FAILURES`:
 
@@ -462,13 +441,13 @@ Pões de propósito um erro no `pokemon.py` e vês quais dos quatro testes dão 
    E        +  where 51 = <pokemon.PokemonFogo object at 0x10ad6a650>.ataque
    ```
 
-   Um ataque de 51 não passa de 150, e o set deixou-o ficar 51. Um teste com 200 não dava pelo erro, porque 200 passa de 150 e o set punha 50 na mesma. Só o primeiro valor acima do limite separa o limite certo do errado. Volta a pôr `ATAQUE_MAXIMO` e corre outra vez: `8 passed`.
+   Um ataque de 51 não passa de 150, e o set deixou-o ficar 51.
+
+6. Com o erro ainda no set, troca o 51 desse teste por 200 e corre outra vez. O que deves ver: `8 passed`, com o código errado. Um ataque de 200 passa de 150, e o set põe 50 na mesma. Só o primeiro valor acima do limite separa o limite certo do errado. Volta a pôr o 51 no teste e o `ATAQUE_MAXIMO` no `pokemon.py`, e corre os testes: `8 passed`.
 
 ### Paragem 4
 
 O `test_pokemon.py` tem oito testes, todos a passar, e o `pokemon.py` está como na pasta 04.
-
-Pensa antes de continuares: porque é que o teste da recuperação usa uma planta com 140 de vida, e não com 90? A resposta: com 90, a recuperação dava 110, longe do limite, e o set da vida não tinha nada para corrigir. Um `recuperar` que somasse a vida sem passar pelo set também dava 110, e o teste não distinguia as duas versões. Com 140, a soma dá 160, e só o código certo deixa a vida em 150.
 
 ## Fase 5: Testar uma recusa: pytest.raises
 
@@ -587,8 +566,6 @@ Crias o `test_ginasio.py`, com os testes das duas recusas do ginásio. O `pytest
 
 O `test_ginasio.py` tem os testes das duas recusas, e `python3 -m pytest` diz `10 passed`.
 
-Pensa antes de continuares: o primeiro teste tem o `pytest.raises` e um `assert` depois dele. O que é que o `assert` apanha que o `pytest.raises` não apanha? A resposta: um `capturar` que juntasse o Pokémon à equipa antes de lançar a exceção. O `pytest.raises` ficava satisfeito, porque a exceção era lançada, mas a equipa ficava com sete, e o `assert` falhava.
-
 ## Fase 6: Uma fixture prepara o que vários testes repetem
 
 Passas a preparação do ginásio para a fixture `cerulean`, que o pytest chama de novo para cada teste que a pede, e escreves um teste novo que a usa. Rever: [Uma fixture prepara o que vários testes repetem](../05-testes-com-pytest.md#uma-fixture-prepara-o-que-vários-testes-repetem).
@@ -599,7 +576,7 @@ Passas a preparação do ginásio para a fixture `cerulean`, que o pytest chama 
    # O @pytest.fixture faz desta função uma fixture, que os testes pedem pelo nome.
    @pytest.fixture
    def cerulean():
-       """Devolve um ginásio novo em Cerulean, com a Misty como líder e só a Starmie."""
+       """Devolve um ginásio novo em Cerulean, com a Misty como líder e só o Starmie."""
        misty = Lider.com_equipa("Misty", [PokemonAgua("Starmie", 90, 35)])
        return Ginasio("Cerulean", misty)
    ```
@@ -692,7 +669,9 @@ Passas a preparação do ginásio para a fixture `cerulean`, que o pytest chama 
    ============================== 3 passed in 0.01s ===============================
    ```
 
-   Duas vezes: há um `SETUP` antes de cada teste que tem o parâmetro `cerulean`. O `F` aqui não é o de falhou. O teste da equipa cheia não pede a fixture e não recebe ginásio. No pytest 8, o ponto do fim de cada teste vem colado ao nome. Um `NameError` quer dizer que falta uma classe nas linhas do `import`: vê [como se corrige](#nameerror-name-pokemonplanta-is-not-defined).
+   Duas vezes: há um `SETUP` antes de cada teste que tem o parâmetro `cerulean`. O `F` aqui não é o de falhou: é de função, porque a fixture se prepara de novo para cada função de teste. O `TEARDOWN` é o fim dessa preparação. O teste da equipa cheia não pede a fixture e não recebe ginásio. No pytest 8, o ponto do fim de cada teste vem colado ao nome. Um `NameError` quer dizer que falta uma classe nas linhas do `import`: vê [como se corrige](#nameerror-name-pokemonplanta-is-not-defined).
+
+6. Experimenta mudar a ordem dos testes. No `test_ginasio.py`, passa o `test_o_desafiante_que_vence_fica_no_historico` para cima do `test_combate_sem_pokemon_com_vida_e_recusado`, e corre `python3 -m pytest test_ginasio.py`. O que deves ver: `3 passed`. O combate ganho corre agora primeiro, e o `assert cerulean.combates == []` do outro teste continua a passar, porque cada um recebe um ginásio novo. Volta a pôr os testes pela ordem em que estavam. Rever: [Cada teste começa do zero](../05-testes-com-pytest.md#cada-teste-começa-do-zero).
 
 ### Paragem 6
 
@@ -710,7 +689,7 @@ from pokemon import Pokemon, PokemonAgua, PokemonPlanta
 # O @pytest.fixture faz desta função uma fixture, que os testes pedem pelo nome.
 @pytest.fixture
 def cerulean():
-    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só a Starmie."""
+    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só o Starmie."""
     misty = Lider.com_equipa("Misty", [PokemonAgua("Starmie", 90, 35)])
     return Ginasio("Cerulean", misty)
 
@@ -752,8 +731,6 @@ def test_o_desafiante_que_vence_fica_no_historico(cerulean):
 
 A fixture fica entre as importações e os testes. Os dois testes do ginásio recebem-na pelo parâmetro `cerulean`, e nenhum repete as linhas que criam a Misty e o ginásio.
 
-Pensa antes de continuares: se o teste do combate ganho estivesse antes do teste do combate recusado, este último continuava a passar, com o `assert cerulean.combates == []`? A resposta: sim. Cada um recebe um ginásio acabado de criar pela fixture, e o combate de um não aparece no ginásio do outro. Rever: [Cada teste começa do zero](../05-testes-com-pytest.md#cada-teste-começa-do-zero).
-
 ## Fase 7: Um teste antes da correção
 
 Recebes o relato de um erro e escreves o teste que o reproduz antes de corrigires o código. Depois da correção, o teste fica no ficheiro, como teste de regressão. Rever: [Um teste antes da correção](../05-testes-com-pytest.md#um-teste-antes-da-correção).
@@ -774,7 +751,7 @@ Recebes o relato de um erro e escreves o teste que o reproduz antes de corrigire
     - Ash com Bulbasaur: venceu Ash
    ```
 
-   É o sintoma, e chega o relato: "Quando a Misty ganha, o histórico diz que venceu a Starmie, e não a Misty."
+   É o sintoma, e chega o relato: "Quando a Misty ganha, o histórico diz que venceu o Starmie, e não a Misty."
 
 3. Antes de corrigires, escreve o teste que reproduz o relato. No `test_ginasio.py`, substitui a linha `from pokemon` por esta, que traz também o `PokemonFogo`:
 
@@ -782,7 +759,7 @@ Recebes o relato de um erro e escreves o teste que o reproduz antes de corrigire
    from pokemon import Pokemon, PokemonAgua, PokemonFogo, PokemonPlanta
    ```
 
-   No fim do ficheiro, acrescenta o teste. A Starmie tem vantagem contra o fogo, e o Charmander perde:
+   No fim do ficheiro, acrescenta o teste. O Starmie tem vantagem contra o fogo, e o Charmander perde:
 
    ```python
    def test_o_lider_que_vence_fica_no_historico(cerulean):
@@ -851,13 +828,11 @@ Recebes o relato de um erro e escreves o teste que o reproduz antes de corrigire
    ============================== 12 passed in 0.02s ==============================
    ```
 
-   O teste do relato passa, e os outros onze continuam a passar: a correção não partiu nada.
+   O teste do relato passa, e os outros onze continuam a passar: a correção não partiu nada. Viste-o falhar antes e passar depois, e é isso que prova que a correção resolveu o relato.
 
 ### Paragem 7
 
 O `ginasio.py` está como na pasta 04, os doze testes passam, e o `test_o_lider_que_vence_fica_no_historico` fica no ficheiro.
-
-Pensa antes de continuares: porque é que o teste se escreveu antes da correção, e não depois? A resposta: vê-lo falhar antes da correção confirma que ele reproduz o relato, e vê-lo passar depois prova que a correção o resolveu. Um teste escrito só depois da correção passa logo, e não sabes se teria apanhado o erro.
 
 ## Fase 8: Mudanças que partem o código
 
@@ -974,7 +949,7 @@ Fazes três mudanças erradas no ginásio, uma de cada vez, e vês que teste apa
    ========================= 1 failed, 12 passed in 0.03s =========================
    ```
 
-   O teste novo apanha a mudança. A linha `where 20 = ...` diz de onde veio o 20: é a `vida` do Bulbasaur.
+   O teste novo apanha a mudança que doze testes deixaram passar: o que conta é a fronteira certa, e não o número de testes. A linha `where 20 = ...` diz de onde veio o 20: é a `vida` do Bulbasaur.
 
 5. Volta a pôr as três linhas no `recuperar`, logo a seguir à docstring, e corre `python3 -m pytest`. O que deves ver:
 
@@ -991,11 +966,9 @@ Fazes três mudanças erradas no ginásio, uma de cada vez, e vês que teste apa
 
 O `pokemon.py` e o `ginasio.py` estão como na pasta 04, e os treze testes passam. Os testes guardam agora também o KO na recuperação.
 
-Pensa antes de terminares: a terceira mudança passou por doze testes sem que nenhum falhasse. O que é que isso diz sobre contar testes? A resposta: o número de testes não diz se eles guardam o que interessa. Doze testes não apanharam a mudança, e um teste a mais, na fronteira certa, apanhou-a.
-
 ## Se alguma coisa falhar
 
-1. Estás na pasta certa? Escreve `pwd` no terminal, ou `cd` na linha de comandos clássica do Windows, e confirma que o caminho acaba em `ginasio-com-testes`. Se não acabar, abre essa pasta com `Open Folder...` e abre lá um terminal novo.
+1. Estás na pasta certa? Escreve `pwd` no terminal, ou `cd` na linha de comandos clássica do Windows, e confirma que o caminho acaba em `ginasio-com-testes`. Se não acabar, abre essa pasta no VS Code e abre lá um terminal novo.
 2. Guardaste o ficheiro antes de correres? O pytest lê os ficheiros como estão no disco.
 3. Os dois ficheiros de testes estão na mesma pasta que o `pokemon.py` e o `ginasio.py`?
 4. Mudaste o `pokemon.py` ou o `ginasio.py` numa experiência e não o puseste como estava? Copia-o outra vez da [pasta 04 dos exemplos](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/).
@@ -1035,7 +1008,7 @@ Pediste um ficheiro de testes pelo nome, e ele não está na pasta onde o termin
 
 ### `import file mismatch`
 
-O terminal está numa pasta que tem lá dentro outros ficheiros de testes com os nomes dos teus, como os dos exemplos do repositório dos alunos. O pytest apanhou os dois. A pasta do projeto fica fora da pasta do repositório: abre a `ginasio-com-testes` com `Open Folder...` e corre o pytest num terminal aberto nela.
+O terminal está numa pasta que tem lá dentro outros ficheiros de testes com os nomes dos teus, como os dos exemplos do repositório dos alunos. O pytest apanhou os dois. A pasta do projeto fica fora da pasta do repositório: abre a `ginasio-com-testes` no VS Code e corre o pytest num terminal aberto nela.
 
 ### `ModuleNotFoundError: No module named 'pokemon'`
 
@@ -1071,11 +1044,11 @@ Num terminal estreito, a linha `FAILED` do resumo acaba em reticências, como `-
 
 ## Desafios
 
-Copia a pasta `ginasio-com-testes` inteira para uma pasta nova, `ginasio-desafios`, ao lado dela, e abre essa no VS Code. A `ginasio-com-testes` fica como no fim da fase 8, e é dela que entregas os testes.
+Copia a pasta `ginasio-com-testes` inteira para uma pasta nova, `ginasio-desafios`, ao lado dela, e abre essa no VS Code. Se a cópia trouxer uma pasta `__pycache__`, apaga-a, porque guarda os caminhos da pasta antiga. A `ginasio-com-testes` fica como no fim da fase 8, e é dela que entregas os testes.
 
 1. Um anunciador de teste. O `anunciar_combates` do `Ginasio` entrega cada combate do histórico a um anunciador, chamando o método `anunciar(combate)` dele. Os anunciadores do `anunciadores.py` escrevem no ecrã, e um teste não lê o ecrã. Escreve, no `test_ginasio.py`, um teste para o `anunciar_combates`. O ginásio faz dois combates, com dois desafiantes diferentes, e o teste confirma que o anunciador recebeu os dois, pela ordem em que aconteceram. O teste não pode usar o `Narrador` nem o `Placard`.
 
-   Pista: lembra-te do duck typing do tema 03. O ginásio não quer saber de que classe é o anunciador, só que tenha o método `anunciar`. O que é que um anunciador feito só para o teste podia fazer com cada combate que recebe, em vez de o escrever? E lembra-te de que a Starmie da fixture fica com a vida que o primeiro combate lhe deixou.
+   Pista: lembra-te do duck typing do tema 03. O ginásio não quer saber de que classe é o anunciador, só que tenha o método `anunciar`. O que é que um anunciador feito só para o teste podia fazer com cada combate que recebe, em vez de o escrever? E lembra-te de que o Starmie da fixture fica com a vida que o primeiro combate lhe deixou.
 
 2. Mudar o código com a rede dos testes. Os três `calcular_dano` da `PokemonFogo`, da `PokemonAgua` e da `PokemonPlanta` repetem as mesmas linhas: comparam o tipo do alvo, escrevem "É super eficaz!" e dobram o dano. Só muda o tipo com que comparam. Reescreve as quatro classes do `pokemon.py` para essas linhas ficarem num só sítio, sem mudares o comportamento. A regra é não mudares nenhum teste: corre `python3 -m pytest` antes de começares e depois de cada mudança. No fim, todos os testes passam, sem nenhum ter mudado, e a demonstração do ginásio mostra exatamente o que mostrava.
 

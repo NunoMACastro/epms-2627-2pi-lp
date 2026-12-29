@@ -4,7 +4,7 @@
 
 Neste guia, escreves testes: pequenas funções que correm o código do ginásio Pokémon e confirmam sozinhas que ele cumpre as regras do jogo. O pytest corre todos os testes com um só comando e, quando um falha, mostra-te os valores. Aprendes também a escolher os casos que apanham os erros, a testar as recusas do ginásio e a escrever o teste de um erro antes de o corrigires.
 
-Usa, do guia 04, as exceções do ginásio, a recusa que vem antes da mudança e a rotina dos cinco passos, e, do guia 03, o `==` das dataclasses. Rever: [As exceções do ginásio](04-excecoes-depuracao-e-logging.md#as-exceções-do-ginásio), [A recusa vem antes da mudança](04-excecoes-depuracao-e-logging.md#a-recusa-vem-antes-da-mudança), [A rotina dos cinco passos](04-excecoes-depuracao-e-logging.md#a-rotina-dos-cinco-passos) e [Uma dataclass escreve o construtor por ti](03-objetos-e-composicao.md#uma-dataclass-escreve-o-construtor-por-ti). Para praticar: [laboratório](laboratorios/05-testes-com-pytest-laboratorio.md), [ficha de exercícios](exercicios/05-testes-com-pytest-exercicios.md) e [ficha do cartão de transportes](exercicios/05-testes-com-pytest-exercicios-cartao.md).
+Este guia usa as exceções do ginásio, a recusa que vem antes da mudança e a rotina dos cinco passos, do guia 04. Usa também o `==` das dataclasses, do guia 03. Rever: [As exceções do ginásio](04-excecoes-depuracao-e-logging.md#as-exceções-do-ginásio), [A recusa vem antes da mudança](04-excecoes-depuracao-e-logging.md#a-recusa-vem-antes-da-mudança), [A rotina dos cinco passos](04-excecoes-depuracao-e-logging.md#a-rotina-dos-cinco-passos) e [Uma dataclass escreve o construtor por ti](03-objetos-e-composicao.md#uma-dataclass-escreve-o-construtor-por-ti). Para praticar: [laboratório](laboratorios/05-testes-com-pytest-laboratorio.md), [ficha do cartão de transportes](exercicios/05-testes-com-pytest-exercicios-cartao.md), que é a mais simples, e [ficha de exercícios](exercicios/05-testes-com-pytest-exercicios.md).
 
 ## Neste guia
 
@@ -22,7 +22,7 @@ O último passo da rotina do guia 04 é voltar a testar tudo: correr outra vez t
 
 A comparação entre o que o programa dá e o que devia dar pode ser feita pelo próprio programa, com a instrução **`assert`**, do inglês "afirmar". Escreve-se `assert` seguido de uma condição, como as do `if`. Se a condição é verdadeira, o `assert` não faz nada, e o programa continua. Se é falsa, o `assert` lança uma exceção, o `AssertionError`, e o programa para.
 
-Os programas deste guia importam os quatro ficheiros do ginásio da pasta [05-testes-com-pytest](../exemplos/python-avancado/pokemon/05-testes-com-pytest/) dos exemplos. São iguais aos da pasta 04, porque este tema não muda o ginásio: testa-o. Cria uma pasta nova, `testes-do-ginasio`, fora da pasta do repositório dos alunos, e copia para lá só esses quatro: o `pokemon.py`, o `erros.py`, o `anunciadores.py` e o `ginasio.py`. Os dois ficheiros de testes da pasta 05 ficam de fora. Abre a pasta no VS Code, com o menu File, Open Folder (em português, Ficheiro, Abrir Pasta), e o terminal do VS Code abre nela.
+Os programas deste guia importam os quatro ficheiros do ginásio da pasta [05-testes-com-pytest](../exemplos/python-avancado/pokemon/05-testes-com-pytest/) dos exemplos. São iguais aos da pasta 04, porque este tema não muda o ginásio: testa-o. Cria uma pasta nova, `testes-do-ginasio`, fora da pasta do repositório dos alunos, e copia para lá só esses quatro: o `pokemon.py`, o `erros.py`, o `anunciadores.py` e o `ginasio.py`. Os dois ficheiros de testes da pasta 05 ficam de fora. Abre essa pasta no VS Code, para o terminal abrir nela.
 
 Neste programa, um Charmander, com 40 de ataque, calcula o dano contra um Bulbasaur. O fogo tem vantagem contra a planta, e por isso o dano é o dobro.
 
@@ -53,14 +53,14 @@ AssertionError
 
 A primeira linha vem do `calcular_dano`, que escreve "É super eficaz!" quando há vantagem. O dano é 80, e o primeiro `assert` deixa o programa seguir. O segundo afirma que o dano é 40, o que é falso, e o `AssertionError` para o programa antes do último `print`.
 
-O traceback diz a linha do `assert` que falhou, mas não diz quanto valia o `dano`. Para o saberes, tinhas de acrescentar um `print`.
+No teu ecrã, o `File` traz o caminho completo do ficheiro. O traceback diz a linha do `assert` que falhou, mas não diz quanto valia o `dano`. Para o saberes, tinhas de acrescentar um `print`.
 
 <details>
 <summary>Para ires mais longe: uma mensagem no assert</summary>
 
 O `assert` aceita uma mensagem, a seguir à condição e a uma vírgula: `assert dano == 40, "o dano devia ser 40"`. Quando a condição é falsa, a última linha do traceback passa a ser `AssertionError: o dano devia ser 40`. Com o pytest, que mostra os valores sozinho, a mensagem raramente faz falta.
 
-Com a mensagem, há um engano frequente: pôr a condição e a mensagem entre parênteses, `assert (dano == 40, "o dano devia ser 40")`. Os parênteses com uma vírgula fazem um tuplo, um conjunto de valores, como o que um `return` com dois valores devolve. Um tuplo com valores conta como verdadeiro, e por isso este `assert` passa sempre, mesmo com o dano a 80. O Python avisa com `SyntaxWarning: assertion is always true, perhaps remove parentheses?`, "a afirmação é sempre verdadeira, talvez devas tirar os parênteses". O pytest mostra o mesmo aviso numa secção `warnings summary`. Escreve o `assert` sem parênteses.
+Com a mensagem, há um engano frequente: pôr a condição e a mensagem entre parênteses, `assert (dano == 40, "o dano devia ser 40")`. Os parênteses com uma vírgula fazem um tuplo, um conjunto de valores, como o que um `return` com dois valores devolve. Um tuplo com valores conta como verdadeiro, e por isso este `assert` passa sempre, mesmo com o dano a 80. O Python avisa com `SyntaxWarning: assertion is always true, perhaps remove parentheses?`, "a afirmação é sempre verdadeira, talvez devas tirar os parênteses". O pytest mostra um aviso com o mesmo texto, numa secção `warnings summary`. Escreve o `assert` sem parênteses.
 
 </details>
 
@@ -348,7 +348,7 @@ Para escolheres os dados de um teste, pergunta: se o código tivesse este erro, 
 
 Os erros escondem-se onde as regras mudam. A vida de um Pokémon vai de 0 a 150. O set da propriedade `vida`, do [guia 03](03-objetos-e-composicao.md#propriedades-o-get-e-o-set-com-cara-de-atributo), corrige um valor acima de 150 para 150, e um abaixo de 0 para 0. Uma vida de 90 está longe dos limites. Uma vida de 150 é o último valor que fica como foi pedido, e 151 é o primeiro que é corrigido.
 
-Um **caso de fronteira** é o valor em que a regra muda, ou o que vem logo a seguir. Para a vida máxima, as fronteiras são 150 e 151; para a mínima, 0 e -1. Um **caso normal** é um valor no meio da regra, como 90.
+Um **caso de fronteira** é um dos dois valores de cada lado da mudança. É o último em que ainda vale uma coisa, ou o primeiro em que já vale outra. Para a vida máxima, as fronteiras são 150 e 151; para a mínima, 0 e -1. Um **caso normal** é um valor no meio da regra, como 90.
 
 Os casos de fronteira apanham os erros que só se veem no próprio limite. Imagina que, no set da vida do `pokemon.py`, a comparação ficou com um número errado no lugar do `VIDA_MAXIMA`:
 
@@ -609,14 +609,14 @@ FAILED test_partilhado.py::test_combate_sem_pokemon_com_vida_e_recusado - Ass...
 
 O segundo falhou. Os dois testes usam o mesmo objeto `cerulean`, criado uma só vez, no início do ficheiro, e o histórico já tem o combate do primeiro. A secção `Captured log call` mostra o aviso que o ginásio escreveu no registo durante o teste, e o pytest só o mostra porque o teste falhou.
 
-```mermaid
-flowchart LR
-    t1["1.º teste: o desafiante vence"] -- "usa" --> g["cerulean, criado uma vez no início do ficheiro"]
-    t2["2.º teste: a equipa vazia"] -- "usa" --> g
-    g --> c["combates: um Combate, deixado pelo 1.º teste"]
-```
+Os dois testes seguidos, com um ginásio só e com um ginásio para cada um:
 
-Os dois testes apontam para o mesmo objeto `cerulean`. Quando o segundo corre, a lista `combates` já tem o combate que o primeiro deixou.
+| Momento | `combates`, com o mesmo `cerulean` | `combates`, com um `cerulean` por teste |
+| --- | --- | --- |
+| Antes do 1.º teste | `[]` | `[]` |
+| Depois do 1.º teste | um `Combate` | um `Combate` |
+| Antes do 2.º teste | um `Combate`, deixado pelo 1.º | `[]`, porque o ginásio é outro |
+| O `assert` do 2.º, `combates == []` | falha | passa |
 
 O `AssertionError:` do início da linha `E` é o nome da exceção que o `assert` lançou. O pytest nem sempre o mostra, e a linha diz o mesmo com ele ou sem ele. O valor da esquerda vem encurtado, com reticências no meio, `[Combate(desa...ncedor='Ash')]`, para caber na linha. A linha `Left contains one more item` mostra-o inteiro: a lista da esquerda tem um elemento a mais, um `Combate`. Duas listas são iguais quando têm os mesmos elementos pela mesma ordem, e o `==` do `Combate` compara os três campos. O `Use -v to get more diff` sugere correr com `-v` para ver a diferença mais completa, mas aqui a linha de cima já diz o que interessa.
 
@@ -632,7 +632,7 @@ Um teste cujo resultado depende dos testes que correram antes passa sozinho e fa
 
 ### Uma fixture prepara o que vários testes repetem
 
-Começar do zero tem um custo. Se quatro testes precisam de uma Misty e de um ginásio novos, são oito linhas iguais, e uma mudança na Starmie tem de se fazer em quatro sítios.
+Começar do zero tem um custo. Se quatro testes precisam de uma Misty e de um ginásio novos, são oito linhas iguais, e uma mudança no Starmie tem de se fazer em quatro sítios.
 
 Uma **fixture** é uma função que prepara um objeto para os testes. Cria o objeto, devolve-o com `return` e leva por cima `@pytest.fixture`. Um teste que precisa desse objeto tem um parâmetro com o nome da fixture. Antes de correr o teste, o pytest chama a fixture e entrega-lhe, nesse parâmetro, o que ela devolveu. Em inglês, "fixture" é o que se prepara e se deixa fixo para um ensaio.
 
@@ -651,7 +651,7 @@ from pokemon import Pokemon, PokemonAgua, PokemonFogo, PokemonPlanta
 
 @pytest.fixture
 def cerulean():
-    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só a Starmie."""
+    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só o Starmie."""
     misty = Lider.com_equipa("Misty", [PokemonAgua("Starmie", 90, 35)])
     return Ginasio("Cerulean", misty)
 
@@ -721,7 +721,7 @@ flowchart TB
     t4["teste da equipa cheia: não tem o parâmetro e não recebe ginásio"]
 ```
 
-A docstring da fixture diz o que ela prepara. Quem lê um teste que a usa fica a saber que a Starmie tem 90 de vida e 35 de ataque. Com esses números, o Bulbasaur, que tem vantagem, deixa a Starmie KO ao segundo ataque, e a Starmie, com vantagem contra o Charmander, ganha o outro combate.
+A docstring da fixture diz o que ela prepara. Quem lê um teste que a usa fica a saber que o Starmie tem 90 de vida e 35 de ataque. Com esses números, o Bulbasaur, que tem vantagem, deixa o Starmie KO ao segundo ataque, e o Starmie, com vantagem contra o Charmander, ganha o outro combate.
 
 Uma fixture vale a pena quando vários testes preparam exatamente o mesmo, e a preparação tem mais do que uma linha ou pode vir a mudar. Para um só teste, ou para testes que precisam de dados diferentes, não vale: a fixture esconde a preparação, e quem lê o teste tem de a ir procurar.
 
@@ -837,7 +837,7 @@ Para cada promessa, um caso, com os dados escolhidos para dar resultados diferen
 
 | Caso | Equipa da Misty | Resultado esperado | Porque estes dados |
 | --- | --- | --- | --- |
-| Normal | Starmie com 90, Staryu com 120 | A Staryu | O mais forte não é o primeiro da lista |
+| Normal | Starmie com 90, Staryu com 120 | O Staryu | O mais forte não é o primeiro da lista |
 | Fronteira | Psyduck com 0, Goldeen com 0 | `None` | Todos KO: é o limite em que deixa de haver escolha |
 | Fronteira | Nenhum Pokémon | `None` | Zero Pokémon é o limite do tamanho da equipa |
 
@@ -947,6 +947,8 @@ Para cada versão, qual dos três testes falha? Para confirmares, troca no teu `
 | Segunda: sem ver a vida | `test_o_lider_com_todos_ko_nao_escolhe_nenhum` | `assert <pokemon.PokemonAgua object at 0x...> is None` |
 | Terceira: começa pelo primeiro | `test_o_lider_com_a_equipa_vazia_nao_escolhe_nenhum` | `IndexError: list index out of range` |
 
+Na primeira versão, aparecem ainda as linhas `- Staryu` e `+ Starmie`, que repetem a diferença entre os dois textos. A primeira linha `E` já diz tudo.
+
 Na segunda versão, o Psyduck, com 0 de vida, é escolhido, e o `is None` falha. A terceira falha de uma forma nova: com a equipa vazia, o `self.equipa[0]` lança um `IndexError`, a exceção do Python para uma posição que não existe na lista. A saída dessa falha, a partir da linha `FAILURES`, é esta:
 
 ```text
@@ -991,7 +993,7 @@ A saída diz `collected 0 items` e acaba em `no tests ran`, que quer dizer "nenh
 
 ### `ERROR: file or directory not found`
 
-Com o nome de um ficheiro, como em `python3 -m pytest test_falha.py`, a saída acaba em `ERROR: file or directory not found: test_falha.py`. O pytest não encontra esse ficheiro na pasta onde o terminal está: ou o terminal está noutra pasta, ou o nome está mal escrito. Abre a pasta `testes-do-ginasio` no VS Code, com o menu File, Open Folder, e o terminal abre nela.
+Com o nome de um ficheiro, como em `python3 -m pytest test_falha.py`, a saída acaba em `ERROR: file or directory not found: test_falha.py`. O pytest não encontra esse ficheiro na pasta onde o terminal está: ou o terminal está noutra pasta, ou o nome está mal escrito. Abre a pasta `testes-do-ginasio` no VS Code, para o terminal abrir nela.
 
 ### O comando pytest não existe
 
@@ -1034,7 +1036,7 @@ Na linha de progresso, a do nome do ficheiro, este teste aparece com um `E`, e n
 - Teste de comportamento: um teste que confirma o que o código faz (valores, estado e exceções), e não como está escrito.
 - pytest: o programa que procura os testes, os corre um a um e diz quais passaram e quais falharam, com os valores.
 - Preparar, fazer e confirmar: as três partes de um teste, por esta ordem. Em inglês, Arrange, Act, Assert.
-- Caso de fronteira: o valor em que a regra muda, ou o que vem logo a seguir, como 150 e 151 para a vida máxima.
+- Caso de fronteira: um dos dois valores de cada lado de uma mudança da regra, como 150 e 151 para a vida máxima.
 - Caso normal: um valor no meio da regra, longe dos limites.
 - Caso de recusa: um pedido que o código tem de recusar, como a sétima captura.
 - `pytest.raises`: usado num `with`, confirma que a linha de dentro do bloco lança a exceção indicada.
@@ -1044,7 +1046,7 @@ Na linha de progresso, a do nome do ficheiro, este teste aparece com um `E`, e n
 
 ## O que vem a seguir
 
-No tema seguinte, o Python idiomático, reescreves partes do ginásio de forma mais curta e mais clara, e estes testes confirmam que o comportamento fica igual.
+Se quiseres continuar o ginásio, o [Python idiomático](mais-python/02-python-idiomatico-e-contratos.md), na pasta [mais-python](mais-python/README.md), reescreve partes dele de forma mais curta e mais clara. Estes testes confirmam que o comportamento fica igual.
 
 ## Para saber mais
 
