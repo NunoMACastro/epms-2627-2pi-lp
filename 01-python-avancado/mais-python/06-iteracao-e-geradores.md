@@ -4,7 +4,7 @@
 
 Neste guia, pões o combate do ginásio Pokémon a andar um turno de cada vez. Vês o que o `for` faz por dentro e escreves um gerador, que só calcula o valor seguinte quando lho pedem. Escreves também um decorador teu, que regista cada ataque. No fim, ficas a reconhecer três ferramentas que vais encontrar no código de outras pessoas: as metaclasses, o código que gera código e as corrotinas.
 
-Usa os decoradores do guia 03, os níveis do registo do guia 04, e as list comprehensions e o operador condicional do guia 02. Rever: [O que faz a arroba](../03-objetos-e-composicao.md#o-que-faz-a-arroba), [Quem configura é o programa](../04-excecoes-depuracao-e-logging.md#quem-configura-é-o-programa), [Uma list comprehension constrói uma lista](02-python-idiomatico-e-contratos.md#uma-list-comprehension-constrói-uma-lista) e [O operador condicional escolhe um de dois valores](02-python-idiomatico-e-contratos.md#o-operador-condicional-escolhe-um-de-dois-valores). Para praticar: [laboratório](06-iteracao-e-geradores-laboratorio.md) e [ficha de exercícios](06-iteracao-e-geradores-exercicios.md).
+Este guia usa os decoradores do guia 03, os níveis do registo do guia 04, e as list comprehensions e o operador condicional do guia 02. Rever: [O que faz a arroba](../03-objetos-e-composicao.md#o-que-faz-a-arroba), [Quem configura é o programa](../04-excecoes-depuracao-e-logging.md#quem-configura-é-o-programa), [Uma list comprehension constrói uma lista](02-python-idiomatico-e-contratos.md#uma-list-comprehension-constrói-uma-lista) e [O operador condicional escolhe um de dois valores](02-python-idiomatico-e-contratos.md#o-operador-condicional-escolhe-um-de-dois-valores). Para praticar: [laboratório](06-iteracao-e-geradores-laboratorio.md) e [ficha de exercícios](06-iteracao-e-geradores-exercicios.md).
 
 ## Neste guia
 
@@ -22,9 +22,9 @@ O `for` percorre uma lista, um texto, um `range` ou as chaves de um dicionário.
 
 Um **iterável** é um objeto que se pode percorrer com `for`, como uma lista. O `for` não percorre o iterável diretamente. Pede-lhe um **iterador**, um objeto que entrega os valores um de cada vez e se lembra de onde vai.
 
-O Python tem duas funções para isto. O `iter(iteravel)` pede um iterador ao iterável. O `next(iterador)` pede ao iterador o valor seguinte. Quando já não há valores, o `next` lança a exceção `StopIteration`, que quer dizer "paragem da iteração".
+O Python tem duas funções para isto. O `iter(iteravel)` pede um iterador ao iterável. O `next(iterador)` pede ao iterador o valor seguinte, com o método `__next__` dele. Quando já não há valores, o `next` lança a exceção `StopIteration`, que quer dizer "paragem da iteração".
 
-Os programas deste guia correm numa pasta nova, `geradores-do-ginasio`, fora da pasta do repositório dos alunos. Cria-a e copia para lá o `pokemon.py`, o `erros.py` e o `ginasio.py` da pasta [06-iteracao-e-geradores](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/) dos exemplos, que já têm tudo o que o guia mostra. Abre a pasta no VS Code, com o menu File, Open Folder, e o terminal abre nela.
+Os programas deste guia correm numa pasta nova, `geradores-do-ginasio`, fora da pasta do repositório dos alunos. Cria-a e copia para lá o `pokemon.py`, o `erros.py` e o `ginasio.py` da pasta [06-iteracao-e-geradores](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/) dos exemplos, que já têm tudo o que o guia mostra. Abre a pasta no VS Code, para o terminal abrir nela.
 
 ```python
 # iterar.py: o que o for faz, escrito à mão com iter e next.
@@ -47,7 +47,7 @@ Traceback (most recent call last):
 StopIteration
 ```
 
-No teu computador, a linha `File` mostra o caminho completo do ficheiro. Conforme a versão do Python, as linhas com o código e com os `~` e `^` podem não aparecer.
+No teu computador, a linha `File` mostra o caminho completo do ficheiro. Conforme a versão do Python, a linha dos `~` e `^` pode não aparecer.
 
 Cada `next` avança o iterador uma posição. A tabela segue as quatro chamadas:
 
@@ -89,14 +89,14 @@ sequenceDiagram
     I-->>F: StopIteration, e o for acaba
 ```
 
-O `for` pede um iterador à lista uma só vez, no início. Depois, pede-lhe valores, um de cada vez, até receber o `StopIteration`.
-
 Uma lista é um iterável, mas não é um iterador: não sabe onde vai. Por isso, `next(equipa)`, com a lista, dá `TypeError: 'list' object is not an iterator`, "o objeto lista não é um iterador". O `next` recebe sempre o que o `iter` devolveu.
+
+Com uma lista vazia, o primeiro `next` já lança o `StopIteration`. É por isso que um `for` sobre uma lista vazia não corre nenhuma vez, e não dá erro.
 
 <details>
 <summary>Para ires mais longe: dois iteradores da mesma lista</summary>
 
-Cada `iter(equipa)` devolve um iterador novo, que começa no início da lista. Dois iteradores da mesma lista não se atrapalham: cada um guarda a sua posição. É por isso que dois `for` seguidos sobre a mesma lista percorrem-na os dois do princípio ao fim.
+Cada `iter(equipa)` devolve um iterador novo, que começa no início da lista. Dois iteradores da mesma lista não se atrapalham: cada um guarda a sua posição. É por isso que dois `for` seguidos sobre a mesma lista a percorrem os dois do princípio ao fim.
 
 </details>
 
@@ -138,7 +138,7 @@ True
 False
 ```
 
-O `for` chama o `__iter__` do Ash, recebe o iterador da lista e percorre a equipa pela ordem da captura. O `in` também passou a funcionar com o treinador: percorre-o à procura do objeto pedido. O Charmander está na equipa; o Squirtle, criado na própria linha, não está.
+O `for` chama o `__iter__` do Ash, recebe o iterador da lista e percorre a equipa pela ordem da captura. O `in` também passou a funcionar com o treinador: percorre-o à procura do objeto pedido. O Charmander está na equipa; o Squirtle, criado na própria linha, não está. Com um treinador sem Pokémon, o `for` não corria nenhuma vez, como com uma lista vazia.
 
 Dentro da classe, o próprio treinador é o `self`. Por isso, o `pokemons_com_vida` pode percorrer o `self`, em vez do `self.equipa`:
 
@@ -182,7 +182,7 @@ for numero in Contagem(3):
     print(numero)
 ```
 
-O `for` escreve 1, 2 e 3. Para uma coisa tão simples, são duas funções e um atributo a guardar a posição. A parte 2 mostra uma forma muito mais curta de fazer o mesmo.
+O `for` escreve 1, 2 e 3. Para uma coisa tão simples, são três métodos e dois atributos. A parte 2 mostra uma forma muito mais curta de fazer o mesmo.
 
 </details>
 
@@ -192,7 +192,7 @@ O `for` escreve 1, 2 e 3. Para uma coisa tão simples, são duas funções e um 
 
 Um iterador escrito à mão é uma classe, com o `__next__` e um atributo que guarda onde vai. Para o combate turno a turno, esse atributo teria de guardar o número do turno e quem ataca a seguir. Há uma forma mais curta de produzir valores um de cada vez: uma função que para a meio e continua depois.
 
-Um **gerador** é uma função que tem a palavra `yield`, que quer dizer "entregar", no corpo. Chamar essa função não corre o corpo: devolve um objeto gerador, que é um iterador. Cada `next` corre o corpo até ao `yield` seguinte, entrega o valor escrito a seguir ao `yield` e deixa a função em pausa nessa linha, com as variáveis como estavam. O `next` seguinte continua dali. Quando o corpo chega ao fim, ou a um `return`, o gerador lança `StopIteration`.
+Um **gerador** é uma função que tem a palavra `yield`, que quer dizer "entregar", no corpo. Chamar essa função não corre o corpo: devolve um objeto gerador, que é um iterador. Chama-se gerador à função e também ao objeto que ela devolve. Cada `next` corre o corpo até ao `yield` seguinte, entrega o valor escrito a seguir ao `yield` e deixa a função em pausa nessa linha, com as variáveis como estavam. O `next` seguinte continua dali. Quando o corpo chega ao fim, ou a um `return`, o gerador lança `StopIteration`.
 
 ```python
 # chamada.py: um gerador que chama os Pokémon ao campo, um de cada vez.
@@ -254,7 +254,19 @@ stateDiagram-v2
     acabado --> [*]: StopIteration
 ```
 
-Um gerador começa parado. Cada `next` põe-no a correr até ao `yield` seguinte, onde fica em pausa. Quando chega ao fim do corpo ou a um `return`, acaba, e o pedido seguinte recebe o `StopIteration`.
+Um gerador começa parado. Cada `next` põe-no a correr até ao `yield` seguinte, onde fica em pausa. Quando um pedido o leva ao fim do corpo ou a um `return`, o gerador acaba, e é esse pedido que recebe o `StopIteration`. Os seguintes também.
+
+Outra forma de veres a pausa é comparar o `yield` com um `return`, no mesmo sítio do `for`. A tabela mostra três pedidos seguidos a cada versão. Ao `return` chama-se a função três vezes, e ao gerador faz-se três vezes `next`:
+
+| Pedido | Com `return nome` dentro do `for` | Com `yield nome` dentro do `for` |
+| --- | --- | --- |
+| 1.º | `"Charmander"`, e a função acaba | `"Charmander"`, e a função fica em pausa |
+| 2.º | `"Charmander"` outra vez, porque recomeça do início | `"Bulbasaur"`, porque continua de onde parou |
+| 3.º | `"Charmander"` outra vez | `StopIteration`, porque já não há nomes |
+
+O `return` esquece tudo. O `yield` guarda o que a função sabe: o `nome`, e em que volta do `for` ia.
+
+Com uma equipa vazia, o gerador não encontra nenhum `yield`. O primeiro `next` corre o corpo até ao fim e recebe logo o `StopIteration`.
 
 ### Um gerador só trabalha quando lhe pedem
 
@@ -309,11 +321,17 @@ Com o gerador:
 Encontrado: dano 80.
 ```
 
-As duas procuras encontram o Bulbasaur, contra quem o fogo tira o dobro. A lista calculou também o dano contra o Vulpix, antes de o `for` ver o primeiro valor. O gerador calculou um dano por cada volta do `for`, e o `break` deixou-o em pausa para sempre: o dano contra o Vulpix nunca foi calculado.
+As duas procuras encontram o Bulbasaur, contra quem o fogo tira o dobro. O que muda é quando se calcula cada dano:
 
-Calcular cada valor só quando alguém o pede chama-se **avaliação preguiçosa**. Um gerador é preguiçoso: o trabalho de cada valor acontece no momento do `next`, e o que ninguém pede nunca é feito.
+| Alvo | Com a lista | Com o gerador |
+| --- | --- | --- |
+| Squirtle | antes de o `for` começar | na 1.ª volta do `for` |
+| Bulbasaur | antes de o `for` começar | na 2.ª volta, em que o `break` acaba a procura |
+| Vulpix | antes de o `for` começar, para nada | nunca: ninguém o pediu |
 
-A preguiça conta quando cada valor custa a calcular, quando há muitos valores ou quando não se sabe quantos vão ser. No combate, os três casos juntam-se. Cada turno é um ataque, que muda a vida dos Pokémon, e ninguém sabe à partida quantos turnos o combate vai ter. Uma lista de turnos fazia o combate todo antes de se poder ver o primeiro turno.
+Calcular cada valor só quando alguém o pede chama-se **avaliação preguiçosa**. Um gerador é preguiçoso: o trabalho de cada valor acontece no momento do `next`, e o que ninguém pede nunca é feito. Se nenhum alvo servisse, os dois calculavam os três danos: a preguiça só poupa o que não se chega a pedir.
+
+A preguiça conta quando cada valor custa a calcular, quando há muitos valores ou quando não se sabe quantos vão ser. No combate, conta sobretudo o último caso: ninguém sabe à partida quantos turnos vai ter. E cada turno é um ataque, que muda a vida dos Pokémon. Uma lista de turnos fazia o combate todo antes de se poder ver o primeiro turno.
 
 ### Uma expressão geradora
 
@@ -342,6 +360,8 @@ generator
 ```
 
 A vida da equipa soma 110, porque o Charmander está KO. Há um Pokémon com vida 0, e por isso o `any` dá `True` e o `all` dá `False`. A última linha confirma que a expressão entre parênteses é um gerador.
+
+Com uma equipa vazia, o `sum` dá 0 e o `any` dá `False`. O `all` dá `True`, o que engana à primeira vista: não há nenhum Pokémon que falhe a condição.
 
 A diferença nota-se na memória. O `sys.getsizeof`, do módulo `sys`, diz quantos bytes ocupa um objeto. Este programa compara uma lista de um milhão de números com uma expressão geradora dos mesmos números:
 
@@ -395,7 +415,7 @@ islice
 [1, 2, 3, 4, 5]
 ```
 
-O `count` nunca acaba sozinho: quem para o primeiro ciclo é o `break`. O `islice` também é preguiçoso. Criá-lo não pede nada ao `count`, e só o `list` lhe pede os cinco valores, um a um.
+O `count` nunca acaba sozinho: quem para o primeiro ciclo é o `break`. O `islice` também é preguiçoso. Criá-lo não pede nada ao `count`, e só o `list` lhe pede os cinco valores, um a um. Se o iterável acabar antes, o `islice` entrega só os que houver, sem erro.
 
 Por isso, nunca se escreve `list(itertools.count(1))`. A lista nunca fica completa, o programa não acaba e ocupa cada vez mais memória, até o parares com Ctrl+C.
 
@@ -490,7 +510,14 @@ Charmander tem 30/150 de vida.
 
 Cada ataque começa pela linha do registo, com a vida dos dois antes do golpe, e segue como sempre. O nome do logger é `pokemon`, porque o logger foi criado no `pokemon.py`.
 
-O decorador e a função de dentro correm em momentos diferentes. O `@registar_ataque` faz `atacar = registar_ataque(atacar)`, como viste no guia 03, e corre uma só vez, quando a classe é lida. A partir daí, o nome `atacar` guarda o `atacar_com_registo`. Cada `charmander.atacar(squirtle)` chama a função de dentro, com o `self` a ser o Charmander e o `alvo` o Squirtle. Ela escreve a linha e chama o `metodo`, que é o `atacar` original.
+O decorador e a função de dentro correm em momentos diferentes:
+
+| Momento | O que corre | Quantas vezes |
+| --- | --- | --- |
+| O Python lê a classe `Pokemon` | `atacar = registar_ataque(atacar)`, como viste no guia 03 | uma |
+| `charmander.atacar(squirtle)` | o `atacar_com_registo`, com o `self` a ser o Charmander e o `alvo` o Squirtle | uma por ataque |
+
+Depois da primeira linha, o nome `atacar` guarda o `atacar_com_registo`. É ele que escreve no registo e chama o `metodo`, o `atacar` original.
 
 ```mermaid
 flowchart LR
@@ -501,6 +528,18 @@ flowchart LR
 ```
 
 A chamada ao `atacar` chega à função de dentro. Ela faz primeiro a linha do registo e, a seguir, chama o `atacar` original, que faz o ataque como antes.
+
+Se o método original lançar uma exceção, ela atravessa a função de dentro e chega a quem chamou. As linhas da função de dentro que estiverem depois da chamada já não correm.
+
+Quando o trabalho a mais vem depois da chamada, e não antes, guarda-se primeiro o que o método devolveu:
+
+```python
+        resultado = metodo(self, alvo)
+        # Aqui o ataque já aconteceu.
+        return resultado
+```
+
+Uma linha escrita a seguir a `return metodo(self, alvo)` nunca corria, e o Python não avisava.
 
 Com o nível `INFO` da demonstração do `ginasio.py`, as linhas de `DEBUG` não aparecem, e a saída fica igual à da versão 02. Ficam no código, para quem as pedir na configuração.
 
@@ -519,7 +558,7 @@ def registar_chamada(funcao):
     return funcao_com_registo
 ```
 
-O `*args` junta os argumentos sem nome num tuplo, e o `**kwargs` junta os argumentos com nome num dicionário. Na chamada, `funcao(*args, **kwargs)` volta a separá-los.
+O `*args` junta os argumentos sem nome num tuplo, um grupo de valores entre parênteses, e o `**kwargs` junta os argumentos com nome num dicionário. Na chamada, `funcao(*args, **kwargs)` volta a separá-los.
 
 </details>
 
@@ -591,7 +630,16 @@ flowchart TD
     s --> f["a linha a seguir ao with: o ataque do Squirtle, sem DEBUG"]
 ```
 
-O `with` corre a parte de antes do `yield`, depois o bloco, e por fim a parte do `finally`, também quando o bloco acaba com uma exceção. Só então passa à linha seguinte.
+O `with` corre a parte de antes do `yield`, depois o bloco, e por fim a parte do `finally`. O que muda com uma exceção no bloco:
+
+| Parte | O bloco corre até ao fim | O bloco lança uma exceção |
+| --- | --- | --- |
+| Antes do `yield` | corre | corre |
+| O bloco do `with` | corre todo | para na linha da exceção |
+| O `finally` | corre | corre |
+| A linha a seguir ao `with` | corre | não corre: a exceção sobe para quem chamou |
+
+Sem o `try` e o `finally` à volta do `yield`, a arrumação saltava-se na coluna da direita, e o registo ficava em `DEBUG` até ao fim do programa. E o `with` leva a chamada, com os parênteses: `with registo_em_debug():`. Sem eles, dá erro, porque a função sozinha não é um gestor de contexto.
 
 <details>
 <summary>Para ires mais longe: um gestor de contexto escrito como classe</summary>
@@ -619,7 +667,7 @@ Usa-se com `with RegistoEmDebug():`, com os parênteses, porque o `with` precisa
 
 ## Parte 4: O programa olha para si próprio
 
-O nome do tema fala de dinamismo proporcional. O dinamismo é o programa olhar para os seus próprios objetos enquanto corre, e até mudá-los, como o decorador mudou o `atacar`. Proporcional quer dizer usá-lo na medida certa: só quando o que se ganha compensa o código ficar mais difícil de ler.
+O dinamismo do nome deste tema é o programa olhar para os seus próprios objetos enquanto corre, e até mudá-los, como o decorador mudou o `atacar`. É proporcional quando se usa na medida certa: só quando o que se ganha compensa o código ficar mais difícil de ler.
 
 ### Introspeção: perguntar a um objeto o que ele é
 
@@ -726,7 +774,7 @@ print(RegistoDeTipos.criadas)
 ['Tipo', 'Gelo', 'Pedra']
 ```
 
-A `RegistoDeTipos` é filha de `type`. O método `__new__` corre de cada vez que uma classe é criada com ela: cria a classe, como o `type` faria, e guarda-lhe o nome. O `metaclass=RegistoDeTipos` diz que o `Tipo` é criado por ela, e as filhas do `Tipo` também. Nenhuma linha chama o `__new__`: corre sozinho quando o Python lê cada `class`.
+A `RegistoDeTipos` é filha de `type`. O método `__new__` corre de cada vez que uma classe é criada com ela: cria a classe, como o `type` faria, e guarda-lhe o nome. O Python entrega-lhe o nome da classe, as classes-mãe e o que está escrito no corpo dela. O `metaclass=RegistoDeTipos` diz que o `Tipo` é criado por ela, e as filhas do `Tipo` também. Nenhuma linha chama o `__new__`: corre sozinho quando o Python lê cada `class`.
 
 O mesmo resultado obtinha-se com uma lista e uma linha `criadas.append("Gelo")` a seguir a cada classe, que qualquer pessoa percebe. No ginásio, uma metaclasse seria complexidade sem necessidade: nada no jogo pede que as classes se criem de outra maneira.
 
@@ -776,7 +824,7 @@ async def treinar(nome, segundos):
 
 
 async def treinar_os_dois():
-    """Corrotina: põe os dois treinos a correr ao mesmo tempo e espera pelos dois."""
+    """Corrotina: põe os dois treinos em andamento e espera pelos dois."""
     await asyncio.gather(treinar("Charmander", 2), treinar("Bulbasaur", 1))
 
 
@@ -823,7 +871,7 @@ O iterador, o gerador, a corrotina e a metaclasse confundem-se, porque todos mud
 | Corrotina | Um `async def`, com `await` | Esperar várias coisas ao mesmo tempo | Até ao `await` seguinte, quando o `asyncio` lhe dá a vez |
 | Metaclasse | Uma classe filha de `type`, usada com `metaclass=` | Mudar a forma como as classes são criadas | Uma vez, quando cada classe é definida |
 
-O gerador e a corrotina param os dois a meio e continuam depois. O gerador para para entregar um valor a quem o pediu. A corrotina para para esperar, e deixa outras correr entretanto. A metaclasse não para nada: trabalha uma vez, quando a classe nasce, como um decorador por cima de uma classe.
+O gerador e a corrotina ficam os dois em pausa a meio e continuam depois. A pausa do gerador entrega um valor a quem o pediu. A da corrotina serve para esperar, e deixa outras correr entretanto. A metaclasse não faz pausas: trabalha uma vez, quando a classe nasce, como um decorador por cima de uma classe.
 
 ## Exemplo guiado: o combate turno a turno
 
@@ -879,7 +927,7 @@ Os turnos contam-se com o `itertools.count(1)`, porque o combate não tem um nú
 
 O operador condicional devolve um de dois tuplos, e a linha `quem, alvo = ...` desfaz o tuplo escolhido: o primeiro valor vai para `quem`, e o segundo para `alvo`. O `yield` vem depois do ataque, para entregar um turno que já aconteceu. A seguir ao `yield` escrevem-se os três valores, e o Python junta-os num tuplo.
 
-O ficheiro também precisa de `import itertools` no início, e de `Iterator` na linha do `typing`. Para ver o que esta versão faz, ainda sem nada que a pare, este programa copia o mesmo corpo para um gerador fora do ginásio. Depois, pede-lhe seis turnos, um de cada vez:
+O `ginasio.py` da versão 06 também tem o `import itertools`, no início, e o `Iterator`, na linha do `typing`. Para ver o que esta versão faz, ainda sem nada que a pare, este programa copia o mesmo corpo para um gerador fora do ginásio. Depois, pede-lhe seis turnos, um de cada vez:
 
 ```python
 # sem_paragem.py: o corpo do turnos num gerador à parte, ainda sem o return.
@@ -929,21 +977,9 @@ As linhas `-- turno` são do programa que pede os turnos. Os quatro primeiros tu
 
 ### Parar no KO
 
-O combate acaba quando o Pokémon atacado fica KO. Num gerador, o `return` acaba a função, e o pedido seguinte recebe o `StopIteration`. Basta pô-lo a seguir ao `yield`:
+O combate acaba quando o Pokémon atacado fica KO. Num gerador, o `return` acaba a função, e o pedido que lá chega recebe o `StopIteration`. Basta pô-lo a seguir ao `yield`:
 
 ```python
-    def turnos(self, atacante: Pokemon, defensor: Pokemon) -> Iterator[tuple[int, Pokemon, Pokemon]]:
-        """Gerador: faz o combate um turno de cada vez, a começar pelo atacante.
-
-        Em cada turno, um Pokémon ataca o outro, e o gerador entrega um tuplo
-        (número do turno, quem atacou, quem foi atacado). Acaba quando o
-        atacado fica KO. Criar o gerador não faz nenhum ataque: cada turno só
-        acontece quando alguém pede o seguinte, com next ou com um for.
-        """
-        # O itertools.count(1) conta 1, 2, 3, ... sem fim: é o return que para.
-        for numero in itertools.count(1):
-            # Nos turnos ímpares ataca o atacante; nos pares, o defensor.
-            quem, alvo = (atacante, defensor) if numero % 2 == 1 else (defensor, atacante)
             quem.atacar(alvo)
             yield numero, quem, alvo
             if alvo.vida == 0:
@@ -966,26 +1002,7 @@ O `combater` troca o `while True` por um `for` que pede os turnos até o gerador
 
 O corpo do `for` não precisa de fazer nada, porque cada turno já fez o seu ataque, dentro do gerador. O `pass` é a instrução que não faz nada, e serve para o bloco não ficar vazio. O sublinhado no início de `_turno` diz a quem lê que a variável não se usa. Quando o gerador acaba, o Pokémon do líder está KO ou o do desafiante está, e o operador condicional escolhe o vencedor.
 
-O `python3 ginasio.py` mostra a mesma saída da versão 02, linha a linha:
-
-```text
-[INFO] __main__: Combate em Cerulean: Ash com Charmander contra Misty com Starmie.
-
-=== Ash desafia Misty no ginásio de Cerulean ===
-Charmander ataca Starmie e tira 40 de vida.
-Starmie tem 80/150 de vida.
-É super eficaz!
-Starmie ataca Charmander e tira 70 de vida.
-Charmander tem 20/150 de vida.
-Charmander ataca Starmie e tira 40 de vida.
-Starmie tem 40/150 de vida.
-É super eficaz!
-Starmie ataca Charmander e tira 70 de vida.
-Charmander está KO (0/150).
-[INFO] __main__: Fim do combate em Cerulean: venceu Misty.
-```
-
-A saída continua com o segundo combate, a recusa do terceiro e o histórico, como antes. Os 22 testes da versão 02 continuam a passar. No `test_ginasio.py` da versão 06, há mais dois testes para os turnos. Este confirma que eles alternam e acabam no KO:
+O `python3 ginasio.py` mostra a mesma saída da versão 02, linha a linha, e os 22 testes dessa versão continuam a passar. No `test_ginasio.py` da versão 06, há mais três testes: um para o `for` do treinador e dois para os turnos. Este confirma que eles alternam e acabam no KO:
 
 ```python
 def test_os_turnos_alternam_e_acabam_no_ko(cerulean):
@@ -993,7 +1010,7 @@ def test_os_turnos_alternam_e_acabam_no_ko(cerulean):
     charmander = PokemonFogo("Charmander", 90, 40)
     starmie = cerulean.lider.escolher_pokemon()
     turnos = list(cerulean.turnos(charmander, starmie))
-    # A Starmie tira 70 por ataque (água contra fogo): o Charmander cai no turno 4.
+    # O Starmie tira 70 por ataque (água contra fogo): o Charmander cai no turno 4.
     assert [(numero, quem.nome) for numero, quem, _alvo in turnos] == [
         (1, "Charmander"), (2, "Starmie"), (3, "Charmander"), (4, "Starmie")]
     assert charmander.vida == 0
@@ -1044,7 +1061,7 @@ Turno 3: atacou Charmander.
 Em pausa: Charmander com 20, Starmie com 10.
 ```
 
-Criar o gerador não fez nenhum ataque. Cada turno começa pela linha do decorador, que diz quem vai atacar quem, com as vidas de antes. Depois de três turnos, o combate está em pausa, com o Charmander a 20 e a Starmie a 10. Nenhuma lista de turnos foi construída, e o quarto turno só acontece se alguém o pedir.
+Criar o gerador não fez nenhum ataque. Cada turno começa pela linha do decorador, que diz quem vai atacar quem, com as vidas de antes. Depois de três turnos, o combate está em pausa, com o Charmander a 20 e o Starmie a 10. Nenhuma lista de turnos foi construída, e o quarto turno só acontece se alguém o pedir.
 
 ```mermaid
 sequenceDiagram
@@ -1101,7 +1118,7 @@ O decorador escreve com `logger.debug`, e o nível do `basicConfig` é `INFO`, c
 - Função de dentro: uma função definida dentro de outra; num decorador, é a que fica com o nome da função decorada.
 - Gestor de contexto: o objeto que o `with` usa para preparar à entrada do bloco e arrumar à saída, também quando há uma exceção.
 - Introspeção: um programa examinar os seus próprios objetos enquanto corre, com o `type`, o `isinstance`, o `hasattr` ou o `getattr`.
-- Metaclasse: uma classe cujos objetos são classes; o `type` é a metaclasse de todas as classes.
+- Metaclasse: uma classe cujos objetos são classes; o `type` é a metaclasse das classes normais.
 - Código que gera código: um programa que escreve código enquanto corre, como o `@dataclass` faz com o `__init__`.
 - Corrotina: uma função com `async def`, que fica em pausa nos `await` à espera de alguma coisa.
 - Concorrência: várias tarefas a avançar no mesmo intervalo de tempo, alternando nos pontos de espera.
@@ -1109,7 +1126,7 @@ O decorador escreve com `logger.debug`, e o nível do `basicConfig` é `INFO`, c
 
 ## O que vem a seguir
 
-No tema seguinte, organizas o ginásio num pacote, guardas a equipa num ficheiro JSON e dás-lhe duas interfaces, um menu no terminal e uma janela.
+No [tema seguinte](07-pacotes-e-serializacao.md), organizas o ginásio num pacote, guardas a equipa num ficheiro JSON e dás-lhe duas interfaces, um menu no terminal e uma janela.
 
 ## Para saber mais
 

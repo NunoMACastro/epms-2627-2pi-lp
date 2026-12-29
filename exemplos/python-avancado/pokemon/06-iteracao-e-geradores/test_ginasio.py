@@ -16,7 +16,7 @@ from pokemon import Pokemon, PokemonAgua, PokemonFogo, PokemonPlanta
 
 @pytest.fixture
 def cerulean():
-    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só a Starmie."""
+    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só o Starmie."""
     misty = Lider.com_equipa("Misty", [PokemonAgua("Starmie", 90, 35)])
     return Ginasio("Cerulean", misty)
 
@@ -105,7 +105,7 @@ def test_criar_os_turnos_nao_faz_nenhum_ataque(cerulean):
     starmie = cerulean.lider.escolher_pokemon()
     turnos = cerulean.turnos(charmander, starmie)
     assert (charmander.vida, starmie.vida) == (90, 90)
-    # O primeiro turno é o do atacante: o Charmander tira 40 à Starmie.
+    # O primeiro turno é o do atacante: o Charmander tira 40 ao Starmie.
     assert next(turnos) == (1, charmander, starmie)
     assert (charmander.vida, starmie.vida) == (90, 50)
 
@@ -115,7 +115,7 @@ def test_os_turnos_alternam_e_acabam_no_ko(cerulean):
     charmander = PokemonFogo("Charmander", 90, 40)
     starmie = cerulean.lider.escolher_pokemon()
     turnos = list(cerulean.turnos(charmander, starmie))
-    # A Starmie tira 70 por ataque (água contra fogo): o Charmander cai no turno 4.
+    # O Starmie tira 70 por ataque (água contra fogo): o Charmander cai no turno 4.
     assert [(numero, quem.nome) for numero, quem, _alvo in turnos] == [
         (1, "Charmander"), (2, "Starmie"), (3, "Charmander"), (4, "Starmie")]
     assert charmander.vida == 0
