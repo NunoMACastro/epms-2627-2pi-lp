@@ -27,6 +27,15 @@ ginasio-em-pacote/
 
 A janela mostra a equipa numa lista, os campos da captura, três botões e uma linha de mensagens.
 
+O laboratório tem quatro blocos. Podes parar no fim de qualquer um, e continuar noutro dia:
+
+| Fases | No fim, já tens |
+| --- | --- |
+| 1 a 6 | O ginásio num pacote, com os testes à parte |
+| 7 a 10 | A equipa guardada num ficheiro e carregada outra vez |
+| 11 a 14 | O jogo com um menu e com uma janela |
+| 15 e 16 | O pacote instalado, com um comando teu |
+
 1. [Fase 1: Um ambiente virtual isola as dependências](#fase-1-um-ambiente-virtual-isola-as-dependências)
 2. [Fase 2: Um pacote é uma pasta com um `__init__.py`](#fase-2-um-pacote-é-uma-pasta-com-um-__init__py)
 3. [Fase 3: Dentro do pacote, os imports levam um ponto](#fase-3-dentro-do-pacote-os-imports-levam-um-ponto)
@@ -54,9 +63,9 @@ A janela mostra a equipa numa lista, os campos da captura, três botões e uma l
 
 ## Preparar o projeto
 
-1. Cria uma pasta nova, `ginasio-em-pacote`, onde guardas os trabalhos da disciplina, fora da pasta do repositório dos alunos. No VS Code, escolhe `Open Folder...` no menu File e abre essa pasta. Depois, no menu Terminal, escolhe New Terminal e escreve `pwd`. O que deves ver: o caminho da tua pasta, a acabar em `ginasio-em-pacote`.
+1. Cria uma pasta nova, `ginasio-em-pacote`, fora da pasta do repositório dos alunos. Abre-a no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `ginasio-em-pacote`.
 
-2. Copia para a pasta os seis ficheiros da pasta 06 dos exemplos: o [`pokemon.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/pokemon.py), o [`erros.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/erros.py), o [`anunciadores.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/anunciadores.py), o [`ginasio.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/ginasio.py), o [`test_pokemon.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/test_pokemon.py) e o [`test_ginasio.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/test_ginasio.py). Em cada um: abre-o, copia o conteúdo, cria no painel Explorer um ficheiro com o mesmo nome, cola e guarda.
+2. Copia para a pasta os seis ficheiros da pasta 06 dos exemplos: o [`pokemon.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/pokemon.py), o [`erros.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/erros.py), o [`anunciadores.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/anunciadores.py), o [`ginasio.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/ginasio.py), o [`test_pokemon.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/test_pokemon.py) e o [`test_ginasio.py`](../../exemplos/python-avancado/pokemon/06-iteracao-e-geradores/test_ginasio.py).
 
 3. Confirma o ponto de partida com a demonstração do ginásio:
 
@@ -96,7 +105,7 @@ Crias um ambiente virtual na pasta do projeto e instalas lá o pytest, só para 
    python -m pytest
    ```
 
-   O que deves ver: `No module named pytest`, depois do caminho do Python do ambiente, a acabar em `.venv`. Mesmo que tenhas instalado o pytest no tema 05, ele ficou no Python do computador, e o ambiente não o vê.
+   O que deves ver: `No module named pytest`, depois do caminho do Python do ambiente, que passa pela pasta `.venv`. Mesmo que tenhas instalado o pytest no tema 05, ele ficou no Python do computador, e o ambiente não o vê.
 
 4. Instala o pytest no ambiente. O `pip` descarrega-o da internet e junta-o só ao Python do ambiente:
 
@@ -128,8 +137,6 @@ Crias um ambiente virtual na pasta do projeto e instalas lá o pytest, só para 
 ### Paragem 1
 
 O terminal mostra `(.venv)` no início da linha, e `python -m pytest` diz `25 passed`. Num terminal novo, confirma sempre o `(.venv)`; se não estiver lá, ativa outra vez o ambiente, com o comando do passo 2.
-
-Pensa antes de continuares: porque é que a pasta `.venv` não se entrega ao professor nem se guarda no Git? A resposta: tem os caminhos do teu computador e não serviria noutro, e refaz-se em qualquer computador com os comandos dos passos 1, 2 e 4.
 
 ## Fase 2: Um pacote é uma pasta com um `__init__.py`
 
@@ -167,7 +174,7 @@ Crias a pasta do pacote e mudas para lá o primeiro módulo, o `pokemon.py`, que
    from pokedex.pokemon import Pokemon, PokemonAgua, PokemonFogo, PokemonPlanta
    ```
 
-   Corre outra vez `python ginasio.py`. O que deves ver: a demonstração inteira, com a última linha de sempre.
+   Corre outra vez `python ginasio.py`. O que deves ver: a demonstração inteira, com a última linha de sempre. Com `python ficheiro.py`, o Python procura os módulos na pasta do ficheiro, e a pasta `pokedex` está lá, ao lado dele.
 
 5. Corre os testes com `python -m pytest`. O que deves ver, no fim:
 
@@ -185,13 +192,11 @@ Crias a pasta do pacote e mudas para lá o primeiro módulo, o `pokemon.py`, que
 
 A pasta `pokedex` tem o `__init__.py` e o `pokemon.py`. O `python ginasio.py` corre a demonstração, e `python -m pytest` diz `25 passed`.
 
-Pensa antes de continuares: porque é que o `ginasio.py`, ainda na pasta do projeto, encontra o `pokedex.pokemon`? A resposta: com `python ginasio.py`, o Python procura os módulos na pasta do ficheiro que corre, e a pasta `pokedex` está lá, ao lado dele.
-
 ## Fase 3: Dentro do pacote, os imports levam um ponto
 
 Mudas para o pacote os outros três módulos do ginásio, e o `ginasio.py` passa a importar os vizinhos com um ponto. Rever: [Dentro do pacote, os imports levam um ponto](07-pacotes-e-serializacao.md#dentro-do-pacote-os-imports-levam-um-ponto).
 
-1. Arrasta o `erros.py`, o `anunciadores.py` e o `ginasio.py` para dentro da pasta `pokedex`. Na pasta do projeto ficam só os dois ficheiros de testes, a pasta `.venv` e a pasta `pokedex`.
+1. Arrasta o `erros.py`, o `anunciadores.py` e o `ginasio.py` para dentro da pasta `pokedex`. Na pasta do projeto ficam só os dois ficheiros de testes, a pasta `.venv` e a pasta `pokedex`. O `anunciadores.py` não precisa de nenhuma mudança, porque não importa outros módulos do ginásio.
 
 2. Corre a demonstração, que agora é um módulo do pacote:
 
@@ -258,8 +263,6 @@ ginasio-em-pacote/
 
 O `python -m pokedex.ginasio` corre a demonstração, e `python -m pytest` diz `25 passed`.
 
-Pensa antes de continuares: o `anunciadores.py` precisou de alguma mudança? A resposta: não. Não importa nenhum outro módulo do ginásio: o `Ginasio` usa os anunciadores por duck typing, sem os importar.
-
 ## Fase 4: O `__init__.py` junta as classes principais
 
 O `__init__.py` passa a importar as classes principais, para quem usa o pacote as encontrar no nome dele. Rever: [O `__init__.py` junta as classes principais](07-pacotes-e-serializacao.md#o-__init__py-junta-as-classes-principais).
@@ -310,13 +313,11 @@ O `__init__.py` passa a importar as classes principais, para quem usa o pacote a
    <frozen runpy>:130: RuntimeWarning: 'pokedex.ginasio' found in sys.modules after import of package 'pokedex', but prior to execution of 'pokedex.ginasio'; this may result in unpredictable behaviour
    ```
 
-   É um aviso, `RuntimeWarning`, e não um erro: a demonstração corre na mesma. O `__init__.py` importou o `pokedex.ginasio` antes de ele correr como programa, e o mesmo ficheiro ficava duas vezes na memória. No Python 3.9, o início da linha é outro, o caminho do ficheiro `runpy.py`, e aparece mais uma linha, `warn(RuntimeWarning(msg))`.
+   É um aviso, `RuntimeWarning`, e não um erro: a demonstração corre na mesma. O `__init__.py` importou o `pokedex.ginasio` antes de ele correr como programa. A fase 5 resolve isto, com um ficheiro próprio para o programa. No Python 3.9, o início da linha é outro, o caminho do ficheiro `runpy.py`, e aparece mais uma linha, `warn(RuntimeWarning(msg))`.
 
 ### Paragem 4
 
 O `python -c "from pokedex import Treinador; print(Treinador)"` escreve a classe, e o `python -m pokedex.ginasio` corre, com o aviso no início.
-
-Pensa antes de continuares: o `persistencia.py` ou o `menu.py`, quando existirem, precisam de entrar no `__init__.py` para se poderem importar? A resposta: não. Qualquer módulo do pacote importa-se pelo nome composto, como `pokedex.pokemon`. O `__init__.py` só põe à mão, no nome do pacote, o que quem usa o pacote mais precisa.
 
 ## Fase 5: O `__main__.py` é o programa do pacote
 
@@ -358,20 +359,13 @@ A demonstração sai do `ginasio.py` para um ficheiro próprio, o `__main__.py`,
    from .pokemon import Pokemon
    ```
 
-5. No `pokedex/pokemon.py`, apaga a demonstração do fim, desde as duas linhas em branco antes do `if __name__ == "__main__":`. Com o `__init__.py` a importar os módulos, corrê-la com o `-m` dava o aviso da fase 4. O ficheiro passa a acabar no método `recuperar`. Na docstring, substitui o último parágrafo, o que começa por "O ficheiro ginasio.py, na mesma pasta", por este:
-
-   ```text
-   O ficheiro ginasio.py, no mesmo pacote, importa estas classes. A demonstração
-   que estava no fim deste ficheiro saiu: a do pacote está no __main__.py.
-   ```
+5. No `pokedex/pokemon.py`, apaga a demonstração do fim, desde as duas linhas em branco antes do `if __name__ == "__main__":`. Com o `__init__.py` a importar os módulos, corrê-la com o `-m` dava o aviso da fase 4. O ficheiro passa a acabar no método `recuperar`.
 
 6. Antes de correres, prevê: as linhas do registo vão começar por `[INFO] __main__`, como na fase 3? Corre `python -m pokedex`. O que deves ver: a saída da preparação, com `pokedex.ginasio` no lugar de `__main__` nas linhas do registo. O logger do ginásio tem o nome do módulo, e o `ginasio.py` já não é o programa que corre: é importado com o nome composto. Corre também `python -m pytest`. O que deves ver: `25 passed`.
 
 ### Paragem 5
 
 O `python -m pokedex` mostra a demonstração completa, e o `ginasio.py` e o `pokemon.py` só definem classes e funções. Para conferires o teu `__main__.py`, compara-o com o da [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/pokedex/__main__.py).
-
-Pensa antes de continuares: porque é que o `__main__.py` não tem o `if __name__ == "__main__":`? A resposta: ninguém o importa. Só corre quando se escreve `python -m pokedex`, e aí é sempre o programa principal.
 
 ## Fase 6: Os testes ficam numa pasta à parte
 
@@ -412,21 +406,11 @@ Os dois ficheiros de testes passam para uma pasta `testes`, ao lado do pacote. R
    !!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
    ```
 
-   Mais acima, cada erro diz `ModuleNotFoundError: No module named 'pokedex'`. O `python -m` junta a pasta do terminal aos sítios onde o Python procura módulos, e o comando `pytest` sozinho não a junta.
-
-4. A docstring do `testes/test_pokemon.py` ainda manda abrir o terminal "na pasta deste ficheiro". Com o terminal na pasta `testes`, o `python -m pytest` dá o mesmo erro do passo 3, porque a pasta do projeto não entra. Na linha 5, troca "na pasta deste ficheiro" por "na pasta do projeto". A linha fica assim:
-
-   ```text
-   correr, abre o terminal na pasta do projeto e escreve python3 -m pytest.
-   ```
-
-   Corre `python -m pytest`, que volta a dizer `25 passed`.
+   Mais acima, cada erro diz `ModuleNotFoundError: No module named 'pokedex'`. O `python -m` junta a pasta do terminal aos sítios onde o Python procura módulos, e o comando `pytest` sozinho não a junta. Com o terminal dentro da pasta `testes`, é essa que entra, e não a do projeto, e o `python -m pytest` dá o mesmo erro. Corre-o sempre na pasta do projeto.
 
 ### Paragem 6
 
-A pasta do projeto tem a pasta `pokedex`, com cinco módulos e o `__main__.py`, e a pasta `testes`, com os dois ficheiros de testes.
-
-Pensa antes de continuares: porque é que os testes não vão para dentro da pasta `pokedex`? A resposta: o pacote é o que se instala e se dá a outras pessoas, e quem usa o ginásio não precisa dos testes. Os testes são de quem escreve o pacote.
+A pasta do projeto tem a pasta `pokedex`, com os quatro módulos do ginásio, o `__init__.py` e o `__main__.py`, e a pasta `testes`, com os dois ficheiros de testes. O `python -m pytest` diz `25 passed`. Acaba aqui o primeiro bloco: o ginásio é um pacote.
 
 ## Fase 7: Serializar é escrever um objeto como texto
 
@@ -531,13 +515,11 @@ Crias o `persistencia.py`, com as funções que passam um Pokémon e um treinado
    }
    ```
 
-   O `ensure_ascii=False` deixa o "Água" com o acento, e o `indent=2` põe cada dado na sua linha, com dois espaços por nível. São os argumentos do `json.dump` do 10.º ano.
+   O `ensure_ascii=False` deixa o "Água" com o acento, e o `indent=2` põe cada dado na sua linha, com dois espaços por nível. São os argumentos do `json.dump` do 10.º ano. A classe de cada Pokémon não vai para o ficheiro: ao carregar, é o tipo que a diz.
 
 ### Paragem 7
 
 O `python cliente.py` mostra o Ash em JSON, com o acento e uma linha por dado.
-
-Pensa antes de continuares: o JSON não diz que o Charmander é da classe `PokemonFogo`. Como se vai saber a classe, ao carregar? A resposta: pelo tipo. Um Pokémon do tipo "Fogo" é um `PokemonFogo`, e só a planta tem um campo a mais, a regeneração.
 
 ## Fase 8: Um caminho é um objeto `Path`
 
@@ -597,8 +579,6 @@ O `persistencia.py` ganha a função que grava o treinador num ficheiro, com o `
 ### Paragem 8
 
 Na pasta do projeto há um `equipa.json`, com o Ash e os três Pokémon, e não há nenhum dentro da pasta `pokedex`.
-
-Pensa antes de continuares: um programa que guarda num caminho relativo, como `Path("equipa.json")`, guarda sempre no mesmo sítio? A resposta: não. Guarda na pasta de onde se corre o programa, e por isso duas pastas diferentes dão dois ficheiros diferentes.
 
 ## Fase 9: Desserializar é reconstruir e verificar
 
@@ -785,15 +765,15 @@ O `persistencia.py` ganha o caminho de volta. O Pokémon começa sem verificaç�
     pokedex.erros.DadosInvalidos: O ficheiro equipa.json não é JSON válido: Expecting ',' delimiter, na linha 6.
     ```
 
-    A mensagem do módulo `json`, em inglês, quer dizer "esperava-se uma vírgula". O `json.loads` só dá pela falta na linha seguinte, a 6, e é essa que a mensagem aponta. Põe a vírgula outra vez, guarda e corre: a equipa volta a aparecer.
+    A mensagem do módulo `json`, em inglês, quer dizer "esperava-se uma vírgula". O `json.loads` só dá pela falta na linha seguinte, a 6, e é essa que a mensagem aponta. Mais acima há outro traceback, o do próprio `json`, e uma linha em inglês entre os dois: a recusa nasceu enquanto o primeiro erro se tratava. Conta o último. Põe a vírgula outra vez, guarda e corre: a equipa volta a aparecer.
 
-13. Apaga o `cliente.py` e o `equipa.json`, que serviram para as experiências. Corre `python -m pytest`. O que deves ver: `25 passed`.
+13. No `equipa.json`, põe `500` na vida do Charmander e guarda. Antes de correres, prevê se o ficheiro é recusado. O que deves ver: `Charmander: PokemonFogo, vida 150`. O 500 é um inteiro, e passa a verificação. Quem o corrige é o set da vida, como faz quando um Pokémon se cria com vida a mais.
+
+14. Apaga o `cliente.py` e o `equipa.json`, que serviram para as experiências. Corre `python -m pytest`. O que deves ver: `25 passed`.
 
 ### Paragem 9
 
 A pasta do projeto já não tem o `cliente.py` nem o `equipa.json`. Para conferires o teu `persistencia.py`, compara-o com o da [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/pokedex/persistencia.py). As funções estão aos pares, a de ida antes da de volta, e as duas do fim são as que os outros programas chamam.
-
-Pensa antes de continuares: um ficheiro com `"vida": 500` é recusado? A resposta: não. O 500 é um inteiro, e passa a verificação. É o set da vida que o corrige para 150, como faz quando um Pokémon se cria com uma vida a mais.
 
 ## Fase 10: Testar a ida e volta numa pasta temporária
 
@@ -910,13 +890,13 @@ Escreves os seis testes da persistência, cada um com uma pasta só dele, a `tmp
 
    A recusa é a `EquipaCheia`, e não a `DadosInvalidos`: os sete Pokémon estão bem escritos, e é o `com_equipa`, pela captura, que recusa o sétimo.
 
-5. Põe um teste à prova. No `pokedex/persistencia.py`, na linha do `json.dumps` da `guardar_treinador`, apaga o `ensure_ascii=False, ` e guarda. Corre `python -m pytest`. O que deves ver: `1 failed, 30 passed`, e o teste que falha é o `test_o_ficheiro_guardado_e_json_com_os_dados`, no segundo `assert`. O primeiro passa, porque o `json.loads` volta a ler o `\u00c1` como "Á". O segundo procura o "Água" no texto do ficheiro, e lá está `\u00c1gua`. Repõe o `ensure_ascii=False, ` e confirma que voltam os `31 passed`.
+5. Põe um teste à prova. No `pokedex/persistencia.py`, na linha do `json.dumps` da `guardar_treinador`, apaga o `ensure_ascii=False, ` e guarda. Corre `python -m pytest`. O que deves ver: `1 failed, 30 passed`, e o teste que falha é o `test_o_ficheiro_guardado_e_json_com_os_dados`, no segundo `assert`. O primeiro passa, porque o `json.loads` volta a ler o `\u00c1` como "Á". O segundo procura o "Água" no texto do ficheiro, e lá está `\u00c1gua`, que o relatório do pytest escreve com duas barras. Repõe o `ensure_ascii=False, ` e confirma que voltam os `31 passed`.
+
+6. Põe à prova o da ida e volta. Na `pokemon_de_dicionario`, troca a linha `return CLASSES_POR_TIPO[tipo](nome, vida, ataque)` por `return Pokemon(nome, tipo, vida, ataque)`, com os mesmos espaços à esquerda. O Charmander volta com o nome, o tipo e os números certos. Prevê se algum teste dá pela diferença, e corre `python -m pytest`. O que deves ver: `1 failed, 30 passed`. Falha o `test_guardar_e_carregar_devolve_a_mesma_equipa`, na linha que compara as classes. Com um `Pokemon` simples, o Charmander perdia a vantagem contra as plantas. Repõe a linha e confirma os `31 passed`.
 
 ### Paragem 10
 
-O `python -m pytest` diz `31 passed`, e a pasta do projeto não ganhou nenhum `equipa.json`.
-
-Pensa antes de continuares: porque é que o teste da ida e volta confirma a classe de cada Pokémon, e não só o nome e os números? A resposta: uma `pokemon_de_dicionario` que criasse sempre um `Pokemon` simples dava os mesmos nomes e números, mas o Charmander perdia a vantagem contra as plantas. A classe é o que se perdia mais facilmente pelo caminho.
+O `python -m pytest` diz `31 passed`, e a pasta do projeto não ganhou nenhum `equipa.json`. Acaba aqui o segundo bloco: a equipa guarda-se e carrega-se, e um ficheiro estragado é recusado.
 
 ## Fase 11: O menu só pergunta e mostra
 
@@ -930,13 +910,6 @@ O domínio ganha a cura da equipa, e escreves o menu do treinador, a primeira in
            self.vida = VIDA_MAXIMA
    ```
 
-   Na docstring do início do `pokemon.py`, antes do último parágrafo, o que começa por "O ficheiro ginasio.py, no mesmo pacote", acrescenta este parágrafo e uma linha em branco:
-
-   ```text
-   Versão do tema 07: o ficheiro passou para o pacote pokedex, e o Pokémon ganhou
-   o método curar, para o centro Pokémon do menu e da janela.
-   ```
-
 2. No `pokedex/ginasio.py`, a seguir ao método `pokemons_com_vida` do `Treinador`, acrescenta:
 
    ```python
@@ -944,16 +917,6 @@ O domínio ganha a cura da equipa, e escreves o menu do treinador, a primeira in
            """Põe a vida de todos os Pokémon da equipa no máximo, como um centro Pokémon."""
            for pokemon in self:
                pokemon.curar()
-   ```
-
-   Na docstring do início do `ginasio.py`, substitui o último parágrafo, o que começa por "As classes de Pokémon vêm do ficheiro", por este, que conta o que mudou neste tema:
-
-   ```text
-   No tema 07, este ficheiro passou para o pacote pokedex, com os outros. As
-   classes de Pokémon vêm do pokemon.py, e as exceções do erros.py, do mesmo
-   pacote. A demonstração que estava no fim deste ficheiro passou para o
-   __main__.py do pacote, e corre com python3 -m pokedex. O treinador ganhou
-   também o curar_equipa, que o menu e a janela usam.
    ```
 
    Corre `python -m pytest`. O que deves ver: `31 passed`.
@@ -1093,7 +1056,7 @@ O domínio ganha a cura da equipa, e escreves o menu do treinador, a primeira in
 
    O `combates[-1]` é o último combate do histórico, o que acabou de acontecer.
 
-6. Corre o menu e escolhe a opção 3 quatro vezes. O que deves ver, ao fim das três primeiras, os resumos dos combates, `Ash com Charmander: venceu Misty`, `Ash com Bulbasaur: venceu Ash` e outra vez `Ash com Bulbasaur: venceu Ash`. À quarta, a Misty já não tem Pokémon com vida:
+6. Corre o menu e escolhe a opção 3 quatro vezes. O que deves ver, depois das três primeiras: os resumos dos combates, `Ash com Charmander: venceu Misty`, `Ash com Bulbasaur: venceu Ash` e outra vez `Ash com Bulbasaur: venceu Ash`. À quarta, a Misty já não tem Pokémon com vida:
 
    ```text
    Escolhe uma opção: 3
@@ -1143,6 +1106,8 @@ O domínio ganha a cura da equipa, e escreves o menu do treinador, a primeira in
        print(f"{treinador.nome} capturou {pokemon.nome}.")
    ```
 
+   O menu verifica o tipo porque precisa de saber que classe criar. Uma regra do jogo, como o limite de seis, fica no `capturar` do `Treinador`.
+
    No `main`, entre a opção 1 e a opção 3, acrescenta a opção 2. As duas primeiras opções ficam assim:
 
    ```python
@@ -1179,8 +1144,6 @@ O domínio ganha a cura da equipa, e escreves o menu do treinador, a primeira in
 ### Paragem 11
 
 O menu tem as cinco opções a funcionar. Para conferires o teu `menu.py`, compara-o com o da [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/pokedex/menu.py). As funções de cima preparam o jogo e fazem as perguntas, e o `main` junta-as num ciclo; nenhuma linha do menu decide uma regra do jogo.
-
-Pensa antes de continuares: o menu verifica se o tipo é Fogo, Água ou Planta, antes de pedir os números. Isso não é uma regra do jogo na interface? A resposta: não. O menu precisa de saber que classe criar, e só conhece estas três. Uma regra do jogo, como o limite de seis, decide o que o treinador pode fazer, e essa está no `capturar` do `Treinador`.
 
 ## Fase 12: Uma janela é feita de elementos
 
@@ -1258,8 +1221,6 @@ Começas a janela do treinador, com a lista da equipa e a etiqueta das mensagens
 
 A janela abre com a lista da equipa e fecha quando carregas no botão de fechar da própria janela.
 
-Pensa antes de continuares: se guardares no menu uma equipa diferente, a janela mostra-a? A resposta: não. A janela não lê o `equipa.json`: começa sempre com o Ash do `criar_ash`. Guardar e carregar a equipa é trabalho do menu.
-
 ## Fase 13: Um botão recebe o método, sem parênteses
 
 A janela ganha dois botões, cada um ligado a um método que chama o domínio. Rever: [Um botão recebe o método, sem parênteses](07-pacotes-e-serializacao.md#um-botão-recebe-o-método-sem-parênteses).
@@ -1315,11 +1276,9 @@ A janela ganha dois botões, cada um ligado a um método que chama o domínio. R
 
 A janela tem dois botões a funcionar, e cada um chama um método do domínio.
 
-Pensa antes de continuares: no `desafiar`, porque é que o `mostrar_equipa` vem depois do `except`, e não antes do `try`? A resposta: a lista só muda quando há combate. Com a recusa, o método sai no `return`, e a lista fica como estava, porque nada mudou no domínio.
-
 ## Fase 14: A janela só mostra o que o domínio decide
 
-A janela ganha os campos da captura e o botão "Capturar", que deixa as recusas ao treinador. Rever: [A janela só mostra o que o domínio decide](07-pacotes-e-serializacao.md#a-janela-só-mostra-o-que-o-domínio-decide).
+A janela ganha os campos da captura e o botão "Capturar", que deixa as recusas ao treinador. Rever: [Um formulário lê o que o utilizador escreve](07-pacotes-e-serializacao.md#um-formulário-lê-o-que-o-utilizador-escreve) e [A janela só mostra o que o domínio decide](07-pacotes-e-serializacao.md#a-janela-só-mostra-o-que-o-domínio-decide).
 
 1. No `pokedex/janela.py`, a seguir à linha `from .menu import criar_ash, criar_ginasio`, acrescenta o import das classes de Pokémon e, depois de uma linha em branco, a lista dos tipos:
 
@@ -1389,13 +1348,11 @@ A janela ganha os campos da captura e o botão "Capturar", que deixa as recusas 
    - Vulpix, Fogo, vida `70`, ataque `30`: "Ash capturou Vulpix.", e a lista ganha a linha "Vulpix (Fogo), vida 70".
    - Oddish, Planta (escolhida no menu de opções), vida `60`, ataque `20`, regeneração `15`: "Ash capturou Oddish."
 
-   Carrega mais duas vezes em "Capturar", com o Oddish ainda nos campos. O que deves ver: a equipa chega aos seis, e o clique seguinte mostra "Recusado: Ash já tem 6 Pokémon e não pode capturar Oddish." Fecha a janela.
+   Carrega mais três vezes em "Capturar", com o Oddish ainda nos campos. O que deves ver: com as duas primeiras, a equipa chega aos seis; a terceira mostra "Recusado: Ash já tem 6 Pokémon e não pode capturar Oddish." A mensagem vem do `Treinador`: em nenhuma linha da janela está escrito que o limite é 6. Fecha a janela.
 
 ### Paragem 14
 
-A janela tem os três botões e os campos da captura a funcionar, e mostra as recusas na etiqueta. Para conferires o teu `janela.py`, compara-o com o da [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/pokedex/janela.py). O `__init__` cria os elementos de cima para baixo, pela ordem em que aparecem na janela. Cada método de botão chama o domínio, mostra a mensagem e, se alguma coisa mudou, volta a escrever a lista.
-
-Pensa antes de continuares: onde está, no código da janela, o limite de seis Pokémon? A resposta: em lado nenhum. A janela pede a captura ao `Treinador`, que lança a `EquipaCheia`, e só mostra a mensagem. A janela nunca mexe no `self.treinador.equipa` diretamente.
+A janela tem os três botões e os campos da captura a funcionar, e mostra as recusas na etiqueta. Para conferires o teu `janela.py`, compara-o com o da [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/pokedex/janela.py). O `__init__` cria os elementos de cima para baixo, pela ordem em que aparecem na janela. Cada método de botão chama o domínio, mostra a mensagem e, se alguma coisa mudou, volta a escrever a lista. Acaba aqui o terceiro bloco: o jogo tem duas interfaces.
 
 ## Fase 15: O `pyproject.toml` é a ficha do pacote
 
@@ -1457,11 +1414,13 @@ Escreves a ficha do pacote e instalas o `pokedex` no ambiente, como uma bibliote
 
    O que deves ver, entre outras linhas: `Name: pokedex`, `Version: 0.7.0` e `Summary:` com a descrição. O `Location` é a pasta `site-packages` da `.venv`.
 
+6. Vê que o que está instalado é uma cópia. No fim do `pokedex/__main__.py`, acrescenta a linha `print("Versão nova.")` e guarda. Corre `python -m pokedex` na pasta do projeto, e depois na pasta de cima, com `cd ..`. Prevê em qual das duas aparece a linha nova. O que deves ver: só na pasta do projeto. Na de cima, o Python usa a cópia da `.venv`, que é a de antes, e a mudança só lá chega quando instalares outra vez. Volta à pasta do projeto e apaga a linha.
+
+   Com os testes é igual. A partir daqui, o comando `pytest` sozinho já não falha, mas testa a cópia, e não o teu código. Corre-os sempre com `python -m pytest`, na pasta do projeto.
+
 ### Paragem 15
 
 O `pokedex` está instalado no ambiente, e importa-se de qualquer pasta.
-
-Pensa antes de continuares: se agora mudares uma mensagem no `pokedex/ginasio.py`, o `python -m pokedex` corrido na pasta de cima mostra a mudança? A resposta: não. Fora da pasta do projeto, o Python usa a cópia instalada na `.venv`. A mudança só lá chega quando instalares outra vez, com `python -m pip install .`.
 
 ## Fase 16: Um ponto de entrada é um comando
 
@@ -1500,7 +1459,7 @@ A ficha do pacote ganha um ponto de entrada, e o menu passa a abrir com o comand
    pokedex-menu
    ```
 
-   O que deves ver: o menu do treinador, com as seis linhas das opções. A opção 1 mostra o Ash do início, com a vida 90 e 110, porque apagaste o `equipa.json` no fim da fase 11. Sai com a opção 0.
+   O que deves ver: o menu do treinador, com as seis linhas das opções. A opção 1 mostra o Ash do início, com a vida 90 e 110, porque apagaste o `equipa.json` no fim da fase 11. Se guardasses a equipa a partir de outra pasta, o `equipa.json` ficava nessa: o caminho conta a partir da pasta do terminal. Sai com a opção 0.
 
 5. Desativa o ambiente e experimenta outra vez:
 
@@ -1515,15 +1474,13 @@ A ficha do pacote ganha um ponto de entrada, e o menu passa a abrir com o comand
 
 Com o ambiente ativo, o comando `pokedex-menu` abre o menu. Para conferires o teu `pyproject.toml`, compara-o com o da [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/pyproject.toml).
 
-Pensa antes de continuares: se correres o `pokedex-menu` na pasta de cima e guardares a equipa, onde fica o `equipa.json`? A resposta: na pasta de cima. O comando corre o mesmo `main`, e o `Path("equipa.json")` conta a partir da pasta do terminal.
-
 ## Se alguma coisa falhar
 
 1. Estás na pasta certa? Escreve `pwd` no terminal, ou `cd` na linha de comandos clássica do Windows, e confirma que o caminho acaba em `ginasio-em-pacote`. Os comandos do laboratório correm-se a partir da pasta do projeto, e não de dentro da `pokedex` ou da `testes`, a não ser quando o passo manda mudar de pasta.
 2. O ambiente está ativo? O início da linha do terminal tem de mostrar `(.venv)`. Num terminal novo, ativa-o outra vez, com o comando do passo 2 da fase 1.
 3. Guardaste o ficheiro antes de correres? O Python lê os ficheiros como estão no disco.
 4. Os nomes estão certos? O `__init__.py` e o `__main__.py` têm dois traços antes e dois depois do nome, e a pasta chama-se `pokedex`, sem acento nem maiúsculas.
-5. Um ficheiro ficou diferente do que devia, e não encontras porquê? A [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/) tem cada ficheiro como fica no fim do laboratório. Compara o teu com o de lá.
+5. Um ficheiro ficou diferente do que devia, e não encontras porquê? A [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/) tem o código de cada ficheiro como fica no fim do laboratório. Compara o teu com o de lá. Só o texto do início do `pokemon.py`, do `ginasio.py` e do `test_pokemon.py` é diferente.
 6. Faltaste a uma aula, ou queres recomeçar numa fase a meio? Faz [Preparar o projeto](#preparar-o-projeto) e a fase 1, e depois, conforme a fase em que continuas:
    - fases 2 a 7: faz as fases desde a 2, que são curtas;
    - fases 8 a 16: apaga da pasta do projeto os seis ficheiros da preparação, e copia da pasta 07 dos exemplos os ficheiros da lista seguinte. Depois, faz a fase indicada, e continua a partir dela.
@@ -1537,9 +1494,9 @@ Pensa antes de continuares: se correres o `pokedex-menu` na pasta de cima e guar
 
    Os ficheiros da pasta 07 já têm o que as fases seguintes acrescentam, como o `DadosInvalidos` ou o `curar`. Quando um passo manda acrescentar uma coisa que já lá está, passa ao seguinte.
 
-### `No module named pytest`
+### `No module named pytest` ou `command not found: python`
 
-O pytest não está instalado no ambiente que está ativo, ou o ambiente não está ativo. Confirma o `(.venv)` e instala o pytest como no passo 4 da fase 1.
+O ambiente não está ativo, ou o pytest não está instalado nele. Confirma o `(.venv)` e instala o pytest como no passo 4 da fase 1.
 
 ### O PowerShell recusa o `Activate.ps1`
 
@@ -1565,9 +1522,9 @@ Correste um módulo do pacote pelo caminho do ficheiro, como `python pokedex/men
 
 O ficheiro que importa a exceção corre antes de ela existir no `erros.py`. Confirma o passo 1 da fase 9: a classe `DadosInvalidos` está no fim do `pokedex/erros.py`. A mesma mensagem com outro nome, como `curar_equipa` ou `guardar_treinador`, tem a mesma causa: falta o passo que acrescenta esse nome.
 
-### `NameError: name 'Treinador' is not defined`, só num Python antigo
+### `NameError: name 'Treinador' is not defined`
 
-Falta o import de um nome que o ficheiro usa nas anotações de tipo, como em `treinador: Treinador` ou `-> Ginasio`. O Python 3.9 lê as anotações quando chega ao `def`, e rebenta logo. O Python 3.14 só as lê quando alguém as pede, e não dá erro nenhum. Confirma os imports com os do passo onde estás: um nome que aparece numa anotação também tem de ser importado.
+Falta o import de um nome que o ficheiro usa. Se o nome só aparece nas anotações de tipo, como em `treinador: Treinador`, o erro depende da versão. O Python 3.9 lê as anotações quando chega ao `def`, e rebenta logo. O Python 3.14 só as lê quando alguém as pede, e não dá erro nenhum. Confirma os imports com os do passo onde estás: um nome que aparece numa anotação também tem de ser importado.
 
 ### `No module named 'tkinter'` ou `No module named '_tkinter'`
 
@@ -1600,6 +1557,6 @@ O ambiente não está ativo, ou o pacote foi instalado antes de o `pyproject.tom
 - [ ] O `python -m pokedex` mostra a demonstração dos combates, com as linhas do registo a começar por `[INFO] pokedex.ginasio`.
 - [ ] O `pokedex-menu` abre o menu, e as cinco opções funcionam.
 - [ ] O `python -m pokedex.janela` abre a janela, e os três botões funcionam, com as recusas na etiqueta das mensagens.
-- [ ] Entregaste ao professor a pasta do projeto sem a `.venv`, a `build`, a `dist` e a `pokedex.egg-info`, que se refazem com os comandos do laboratório, conforme ele indicar.
+- [ ] Se deres a pasta a alguém, tiras-lhe a `.venv`, a `build`, a `dist` e a `pokedex.egg-info`, que se refazem com os comandos do laboratório.
 
 ![Rodapé](../../imagens/rodape.png)

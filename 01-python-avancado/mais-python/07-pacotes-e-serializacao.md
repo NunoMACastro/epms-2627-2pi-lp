@@ -4,7 +4,7 @@
 
 Neste guia, o ginásio Pokémon passa a ser um pacote, o `pokedex`, que se instala com o `pip` num ambiente virtual e se corre com um comando. A equipa do treinador passa a ser guardada num ficheiro JSON e carregada outra vez, com cada dado verificado. E o mesmo pacote ganha duas interfaces: um menu no terminal e uma janela.
 
-Usa os módulos e o JSON do 10.º ano, uma função como valor, as exceções do ginásio, as fixtures e o treinador percorrido com `for`. Rever: [Uma função é um valor](../03-objetos-e-composicao.md#uma-função-é-um-valor), [As exceções do ginásio](../04-excecoes-depuracao-e-logging.md#as-exceções-do-ginásio), [Uma fixture prepara o que vários testes repetem](../05-testes-com-pytest.md#uma-fixture-prepara-o-que-vários-testes-repetem) e [Um objeto que se percorre com for](06-iteracao-e-geradores.md#um-objeto-que-se-percorre-com-for). Para praticar: [laboratório](07-pacotes-e-serializacao-laboratorio.md) e [ficha de exercícios](07-pacotes-e-serializacao-exercicios.md).
+Este guia usa os módulos e o JSON do 10.º ano, uma função como valor, as exceções do ginásio, as fixtures e o treinador percorrido com `for`. Rever: [Uma função é um valor](../03-objetos-e-composicao.md#uma-função-é-um-valor), [As exceções do ginásio](../04-excecoes-depuracao-e-logging.md#as-exceções-do-ginásio), [Uma fixture prepara o que vários testes repetem](../05-testes-com-pytest.md#uma-fixture-prepara-o-que-vários-testes-repetem) e [Um objeto que se percorre com for](06-iteracao-e-geradores.md#um-objeto-que-se-percorre-com-for). Para praticar: [laboratório](07-pacotes-e-serializacao-laboratorio.md) e [ficha de exercícios](07-pacotes-e-serializacao-exercicios.md).
 
 ## Neste guia
 
@@ -32,7 +32,13 @@ source .venv/bin/activate
 
 No Windows, o primeiro comando é `py -m venv .venv`. O segundo depende do terminal: no PowerShell, o terminal que o VS Code abre no Windows, é `.venv\Scripts\Activate.ps1`; na linha de comandos clássica, é `.venv\Scripts\activate.bat`.
 
-Com o ambiente ativo, o início da linha do terminal mostra `(.venv)`. A partir daí, o comando `python` é o Python do ambiente, em todos os sistemas, e é por isso que o resto deste guia escreve `python` e não `python3`. O comando `deactivate` desativa o ambiente.
+Com o ambiente ativo, o início da linha do terminal mostra `(.venv)`. A partir daí, o comando `python` é o Python do ambiente, em todos os sistemas, e é por isso que o resto deste guia escreve `python` e não `python3`. O comando `deactivate` desativa o ambiente. O mesmo comando faz coisas diferentes, conforme o ambiente está ativo ou não:
+
+| Escreves | Com o ambiente ativo | Sem ele |
+| --- | --- | --- |
+| `python` | O Python da `.venv` | Outro Python, ou nenhum |
+| `python -m pip install pytest` | Fica só na `.venv` | Fica no Python do computador, ou é recusado; sem `python`, dá `command not found` |
+| `python -m pytest` | Usa o pytest da `.venv` | Usa o do computador, se lá estiver; sem `python`, dá `command not found` |
 
 Um ambiente acabado de criar não tem quase nada. O pytest que instalaste no tema 05 não está lá, e é isso que se quer:
 
@@ -79,7 +85,7 @@ O primeiro comando escreve, no ficheiro, uma linha por biblioteca instalada no a
 
 ## Parte 2: Do ficheiro ao pacote
 
-Os exemplos desta parte e das seguintes são da pasta [07-pacotes-e-serializacao](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/) dos exemplos. Para os experimentares, copia-a para fora da pasta do repositório dos alunos, cria lá o ambiente e instala o pytest, como na parte 1. Os comandos correm-se a partir dela, com o ambiente ativo.
+Os exemplos desta parte e das seguintes são da pasta [07-pacotes-e-serializacao](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/) dos exemplos. Para os experimentares, copia-a para fora da pasta do repositório dos alunos, cria lá o ambiente e instala o pytest, como na parte 1. Os programas deste guia guardam-se nessa pasta, ao lado da `pokedex`, e os comandos correm-se a partir dela, com o ambiente ativo.
 
 ### Um pacote é uma pasta com um `__init__.py`
 
@@ -156,7 +162,7 @@ A regra é esta: dentro do pacote, os imports de outro módulo do pacote levam o
 ```python
 # Dentro do pacote, o ponto quer dizer "deste pacote": .erros é o pokedex/erros.py.
 from .erros import EquipaCheia, SemPokemonComVida
-from .pokemon import Pokemon, PokemonAgua, PokemonFogo, PokemonPlanta
+from .pokemon import Pokemon
 ```
 
 Os imports da biblioteca do Python, como `import logging`, não mudam, porque esses módulos não são do pacote.
@@ -202,17 +208,18 @@ Que nome aparece dentro de `<class ...>`, o do pacote ou o do módulo?
 <class 'pokedex.ginasio.Treinador'>
 ```
 
-O do módulo. A classe continua a viver no `pokedex/ginasio.py`: o `__init__.py` só a pôs também à mão, no nome do pacote. Os módulos que só o pacote usa por dentro, como o `persistencia.py`, não precisam de entrar no `__init__.py`, e importam-se pelo nome composto.
+O do módulo. A classe continua a viver no `pokedex/ginasio.py`: o `__init__.py` só deixa importá-la também pelo nome do pacote. Os módulos que só o pacote usa por dentro, como o `persistencia.py`, não precisam de entrar no `__init__.py`, e importam-se pelo nome composto. As formas de importar, lado a lado:
+
+| Quem importa | O que importa | A linha |
+| --- | --- | --- |
+| O `pokedex/ginasio.py`, de dentro do pacote | Uma classe de um módulo vizinho | `from .erros import EquipaCheia` |
+| O `testes/test_ginasio.py`, de fora | Uma classe de um módulo do pacote | `from pokedex.erros import EquipaCheia` |
+| Um programa qualquer, de fora | Uma classe que o `__init__.py` junta | `from pokedex import Treinador` |
+| Todos | A biblioteca do Python | `import logging` |
 
 ### O `__main__.py` é o programa do pacote
 
-Até ao tema 06, a demonstração dos combates estava no fim do `ginasio.py`, debaixo do `if __name__ == "__main__":`, e corria com `python3 ginasio.py`. No pacote, o caminho seria `python -m pokedex.ginasio`. Só que o `__init__.py` importa o `ginasio.py` antes de ele correr como programa, e o Python avisa:
-
-```text
-<frozen runpy>:130: RuntimeWarning: 'pokedex.ginasio' found in sys.modules after import of package 'pokedex', but prior to execution of 'pokedex.ginasio'; this may result in unpredictable behaviour
-```
-
-A mensagem diz que o `pokedex.ginasio` já tinha sido importado, com o pacote, antes de correr como programa, e que isso pode dar resultados imprevisíveis. O mesmo ficheiro ficava duas vezes na memória: uma como `pokedex.ginasio`, outra como `__main__`. As classes de um não seriam as do outro.
+Até ao tema 06, a demonstração dos combates estava no fim do `ginasio.py`, debaixo do `if __name__ == "__main__":`, e corria com `python3 ginasio.py`. No pacote, o `ginasio.py` é importado por outros módulos, e não é o sítio certo para um programa.
 
 Um pacote tem um sítio próprio para o seu programa: o ficheiro `__main__.py`. O comando `python -m pokedex`, com o nome do pacote, corre esse ficheiro. Os outros módulos do pacote só definem classes e funções, e não correm nada quando se importam.
 
@@ -239,10 +246,27 @@ A seguir vêm as linhas da demonstração, como estavam no fim do `ginasio.py`, 
 ```text
 [INFO] pokedex.ginasio: Combate em Cerulean: Ash com Charmander contra Misty com Starmie.
 [INFO] pokedex.ginasio: Fim do combate em Cerulean: venceu Misty.
+[INFO] pokedex.ginasio: Combate em Cerulean: Ash com Bulbasaur contra Misty com Starmie.
+[INFO] pokedex.ginasio: Fim do combate em Cerulean: venceu Ash.
 [WARNING] pokedex.ginasio: Combate recusado em Cerulean: Ash contra Misty, sem Pokémon com vida.
 ```
 
 O logger do ginásio tem o nome do módulo, o `__name__`, e o `ginasio.py` já não corre como programa: é importado com o nome composto.
+
+<details>
+<summary>Para ires mais longe: o aviso de quem deixa o programa no módulo</summary>
+
+Com a demonstração no `ginasio.py`, o comando era `python -m pokedex.ginasio`. O `__init__.py` importa o `ginasio.py` antes de ele correr como programa, e o Python avisa:
+
+```text
+<frozen runpy>:130: RuntimeWarning: 'pokedex.ginasio' found in sys.modules after import of package 'pokedex', but prior to execution of 'pokedex.ginasio'; this may result in unpredictable behaviour
+```
+
+A mensagem diz que o módulo já tinha sido importado, com o pacote, antes de correr como programa. O mesmo ficheiro ficava duas vezes na memória, uma como `pokedex.ginasio` e outra como `__main__`, e as classes de um não seriam as do outro.
+
+O `menu.py` e o `janela.py`, da parte 4, também correm com o `-m`, e não dão o aviso: o `__init__.py` não os importa.
+
+</details>
 
 <details>
 <summary>Para ires mais longe: um pacote sem o __main__.py</summary>
@@ -269,13 +293,13 @@ testes/test_pokemon.py ...............                                   [100%]
 
 Cada linha começa pelo caminho do ficheiro, com a pasta. O `-m` tem aqui um papel que não se via no tema 05: junta a pasta onde o terminal está aos sítios onde o Python procura módulos. É assim que os testes encontram o `pokedex`.
 
-Com o comando `pytest` sozinho, ou com o terminal dentro da pasta `testes`, essa pasta não entra, e cada ficheiro de testes acaba em `ModuleNotFoundError: No module named 'pokedex'`. A regra fica: `python -m pytest`, a partir da pasta do projeto.
+Com o comando `pytest` sozinho, ou com o terminal dentro da pasta `testes`, a pasta do projeto não entra, e cada ficheiro de testes acaba em `ModuleNotFoundError: No module named 'pokedex'`. A regra fica: `python -m pytest`, a partir da pasta do projeto.
 
 ## Parte 3: Guardar e carregar em JSON
 
 ### Serializar é escrever um objeto como texto
 
-Um objeto só existe enquanto o programa corre. Quando o menu do treinador fecha, os Pokémon capturados e a vida de cada um perdem-se. No 10.º ano, guardaste listas e dicionários em JSON. Com um Pokémon, o `json.dumps` recusa:
+Um objeto só existe enquanto o programa corre. Quando o menu do treinador fecha, os Pokémon capturados e a vida de cada um perdem-se. No 10.º ano, guardaste listas e dicionários em JSON. O `json.dumps` faz o mesmo que o `json.dump`, mas devolve o texto, em vez de o escrever num ficheiro. Com um Pokémon, recusa:
 
 ```text
 TypeError: Object of type PokemonFogo is not JSON serializable
@@ -302,7 +326,7 @@ def treinador_para_dicionario(treinador: Treinador) -> dict:
     return {"nome": treinador.nome, "equipa": [pokemon_para_dicionario(pokemon) for pokemon in treinador]}
 ```
 
-As duas funções estão no `pokedex/persistencia.py`. O treinador usa a do Pokémon para cada um da equipa, numa list comprehension que percorre o próprio treinador. O `json.dumps`, com um `s` de "string", texto, devolve o texto em vez de o escrever num ficheiro aberto, como fazia o `json.dump` do 10.º ano. Este programa serializa a Misty:
+As duas funções estão no `pokedex/persistencia.py`. O treinador usa a do Pokémon para cada um da equipa, numa list comprehension que percorre o próprio treinador. O `s` do `json.dumps` é de "string", texto. Este programa serializa a Misty:
 
 ```python
 """serializar.py: um treinador passado a texto em JSON, sem ir para um ficheiro."""
@@ -365,6 +389,15 @@ dados/equipa.json
 
 O `name` é o nome do ficheiro, sem as pastas, e o `exists()` dá `False` porque o ficheiro ainda não existe. O `resolve()` dá o caminho completo, a partir da raiz do disco, e mostra que o caminho relativo conta a partir da pasta do terminal. No Windows, a última linha é `dados\equipa.json`.
 
+O mesmo programa, com o mesmo `Path("equipa.json")`, chega a ficheiros diferentes conforme a pasta onde o terminal está:
+
+| Pasta do terminal | Comando | O ficheiro |
+| --- | --- | --- |
+| A do projeto | `python caminhos.py` | `equipa.json`, na pasta do projeto |
+| A `pokedex`, dentro dela | `python ../caminhos.py` | `equipa.json`, dentro da pasta `pokedex` |
+
+No Windows, o segundo comando é `python ..\caminhos.py`.
+
 Com o `Path`, guardar um treinador são duas linhas:
 
 ```python
@@ -380,7 +413,7 @@ O `encoding="utf-8"` faz o que fazia no `open` do 10.º ano: escreve os acentos 
 
 ### Desserializar é reconstruir e verificar
 
-O caminho de volta dá dicionários, e não Pokémon: o `json.loads` só conhece os tipos do JSON. E o ficheiro é um texto que qualquer pessoa pode abrir e mudar num editor. Se alguém escrever `"vida": "90"`, com aspas, e o programa criar o Charmander com esse texto, o erro só rebenta no set da vida, longe da causa:
+O `json.loads` faz o caminho de volta: lê o JSON de um texto. Dá dicionários, e não Pokémon, porque só conhece os tipos do JSON. E o ficheiro é um texto que qualquer pessoa pode abrir e mudar num editor. Se alguém escrever `"vida": "90"`, com aspas, e o programa criar o Charmander com esse texto, o erro só rebenta no set da vida, longe da causa:
 
 ```text
 TypeError: '<' not supported between instances of 'str' and 'int'
@@ -582,7 +615,7 @@ flowchart TB
     ginasio --> erros
 ```
 
-O diagrama mostra quem usa quem no pacote. As três interfaces, em cima, usam o domínio. Só o menu usa a persistência: a janela começa sempre com o Ash, com duas funções do menu, e não lê nem grava ficheiros. As setas nunca vão do domínio para as interfaces: o `ginasio.py` não sabe que existe um menu.
+O diagrama mostra quem usa quem no pacote. Os três programas, em cima, usam o domínio. Só o menu usa a persistência: a janela começa sempre com o Ash, com duas funções do menu, e não lê nem grava ficheiros. As setas nunca vão do domínio para as interfaces: o `ginasio.py` não sabe que existe um menu.
 
 ### Uma janela é feita de elementos
 
@@ -614,13 +647,6 @@ print("A janela fechou.")
 ```
 
 Abre uma janela com o título "Equipa do Ash" e uma lista com duas linhas, "Charmander, vida 90" e "Bulbasaur, vida 110". O `width` e o `height` da lista são a largura, em letras, e a altura, em linhas. O `padx` e o `pady` do `pack` deixam uma margem, em pontos do ecrã, à volta da lista. O terminal fica parado no `mainloop`, e "A janela fechou." só aparece quando fechas a janela.
-
-<details>
-<summary>Para ires mais longe: arrumar em linhas e colunas com o grid</summary>
-
-O `pack` põe os elementos uns por baixo dos outros, ou lado a lado, com `side="left"`. Para um formulário, com uma etiqueta e um campo em cada linha, há o `grid`, que arruma por linhas e colunas: `tk.Label(formulario, text="Nome").grid(row=0, column=0)` e `tk.Entry(formulario).grid(row=0, column=1)`. A janela do `pokedex` usa o `grid` só dentro de uma moldura, um `tk.Frame`, porque o `pack` e o `grid` não se misturam no mesmo elemento.
-
-</details>
 
 ### Um botão recebe o método, sem parênteses
 
@@ -697,9 +723,78 @@ O `command` chama a função sem argumentos. Para um botão que chama `capturar_
 
 </details>
 
+### Um formulário lê o que o utilizador escreve
+
+Para capturar um Pokémon na janela, o jogador tem de escrever o nome e a vida, e escolher o tipo. Uma lista e um botão não chegam: é preciso onde escrever.
+
+Um **campo**, o `tk.Entry`, é o elemento onde o utilizador escreve, e o `get()` dele devolve o texto. Para escolher entre poucos valores, há o menu de opções, o `tk.OptionMenu`. A escolha fica num `tk.StringVar`, um objeto do tkinter que guarda um texto, e o `get()` dele lê-a. O que vem de um campo é sempre texto. Um número converte-se com o `int`, e um texto que não é um número apanha-se com o `except ValueError`.
+
+O `pack` põe os elementos por baixo uns dos outros. Num formulário, com uma etiqueta e um campo por linha, arruma melhor o `grid`, por linhas e colunas. Os dois não se misturam no mesmo elemento. Por isso, os campos ficam numa moldura, um `tk.Frame`, que usa o `grid` lá dentro.
+
+```python
+"""formulario.py: dois campos, um menu de opções e um botão que os lê."""
+
+import tkinter as tk
+
+
+def ler():
+    """Lê os campos e mostra o que o utilizador escreveu e escolheu."""
+    nome = campo_nome.get().strip()
+    try:
+        vida = int(campo_vida.get())
+    except ValueError:
+        mensagem.config(text="A vida é um número inteiro.")
+        return
+    mensagem.config(text=f"{nome}, do tipo {tipo.get()}, com {vida} de vida.")
+
+
+raiz = tk.Tk()
+raiz.title("Captura")
+
+# A moldura junta os campos, arrumados em linhas e colunas pelo grid.
+formulario = tk.Frame(raiz)
+formulario.pack(padx=10, pady=10)
+tk.Label(formulario, text="Nome").grid(row=0, column=0)
+campo_nome = tk.Entry(formulario)
+campo_nome.grid(row=0, column=1)
+tk.Label(formulario, text="Vida").grid(row=1, column=0)
+campo_vida = tk.Entry(formulario)
+campo_vida.grid(row=1, column=1)
+
+# O StringVar guarda o tipo escolhido no menu de opções, que começa em "Fogo".
+tipo = tk.StringVar(value="Fogo")
+tk.OptionMenu(formulario, tipo, "Fogo", "Água", "Planta").grid(row=0, column=2)
+
+tk.Button(raiz, text="Ler", command=ler).pack()
+mensagem = tk.Label(raiz, text="")
+mensagem.pack(pady=10)
+raiz.mainloop()
+```
+
+A linha e a coluna do `grid` contam a partir do 0: as etiquetas ficam na coluna 0, os campos na 1 e o menu de opções na 2. O `config(text=...)` muda o texto da etiqueta das mensagens. A tabela mostra o que ela diz depois de um clique em "Ler":
+
+| Nome | Tipo | Vida | A etiqueta |
+| --- | --- | --- | --- |
+| Vulpix | Fogo | 70 | "Vulpix, do tipo Fogo, com 70 de vida." |
+| Vulpix | Fogo | muita | "A vida é um número inteiro." |
+| Vulpix | Fogo | nada escrito | "A vida é um número inteiro.", porque um texto vazio também não é um número |
+
+Na janela do `pokedex`, os campos são quatro, e criam-se num ciclo. O dicionário `self.campos` guarda cada campo pelo nome da etiqueta, para o método da captura os encontrar:
+
+```python
+        self.campos = {}
+        for linha, rotulo in enumerate(["Nome", "Vida", "Ataque", "Regeneração (plantas)"]):
+            tk.Label(formulario, text=rotulo).grid(row=linha, column=0, sticky="w")
+            campo = tk.Entry(formulario, width=20)
+            campo.grid(row=linha, column=1)
+            self.campos[rotulo] = campo
+```
+
+O `enumerate` dá o número da linha e o texto da etiqueta. O `sticky="w"` encosta a etiqueta à esquerda, a oeste ("west"). Assim, `self.campos["Vida"].get()` é o que está escrito no campo da vida.
+
 ### A janela só mostra o que o domínio decide
 
-A captura na janela tem campos de texto: o nome, a vida, o ataque e a regeneração. O treinador pode recusar a captura, se a equipa estiver cheia. A tentação volta: verificar na janela, com `if len(self.treinador.equipa) >= 6:`, ou juntar o Pokémon com `self.treinador.equipa.append(pokemon)`, e a regra ficava para trás.
+Com os campos lidos, falta capturar. O treinador pode recusar a captura, se a equipa estiver cheia. A tentação volta: verificar na janela, com `if len(self.treinador.equipa) >= 6:`, ou juntar o Pokémon com `self.treinador.equipa.append(pokemon)`, e a regra ficava para trás.
 
 A janela, como o menu, é uma interface, a que também se chama camada de apresentação. Apresenta o estado do domínio e passa-lhe os pedidos do utilizador, e não decide nada sobre o jogo.
 
@@ -730,7 +825,7 @@ A regra tem duas partes. A janela converte o texto dos campos em números, porqu
         self.mostrar_equipa()
 ```
 
-Os campos são elementos `tk.Entry`, e o `get()` devolve o texto que lá está. O tipo vem de um menu de opções, um `tk.OptionMenu`, que guarda a escolha num `tk.StringVar`, e o `self.tipo.get()` lê-a. O `config(text=...)` muda o texto da etiqueta das mensagens. A tabela mostra o que a janela mostra em três capturas:
+O `self.tipo` é o `StringVar` do menu de opções, e a `self.mensagem` a etiqueta das mensagens. A tabela mostra o que a janela mostra em três capturas:
 
 | O que o jogador faz | O que a etiqueta mostra |
 | --- | --- |
@@ -767,7 +862,7 @@ requires-python = ">=3.9"
 packages = ["pokedex"]
 ```
 
-A secção `[build-system]` diz que ferramenta prepara o pacote para a instalação: o setuptools, a partir da versão 64. A `[project]` tem os metadados: o nome, a versão, uma descrição e a versão mínima do Python. A `[tool.setuptools]` diz que pasta é o pacote, para os testes não irem com ele. Se o pacote usasse uma biblioteca de fora, ela entrava numa lista `dependencies`, na secção `[project]`, e o `pip` instalava-a com ele. O `pokedex` só usa a biblioteca do Python, e não a tem.
+A secção `[build-system]` diz que ferramenta prepara o pacote para a instalação: o setuptools, a partir da versão 64. A `[project]` tem os metadados: o nome, a versão, uma descrição e a versão mínima do Python. A `[tool.setuptools]` diz que pasta é o pacote, para os testes não irem com ele. Sem ela, o `pip` encontra também a pasta `testes`, não sabe qual das duas é o pacote e pára com `Multiple top-level packages discovered`. Se o pacote usasse uma biblioteca de fora, ela entrava numa lista `dependencies`, na secção `[project]`, e o `pip` instalava-a com ele. O `pokedex` só usa a biblioteca do Python, e não a tem.
 
 Com o ambiente ativo, na pasta do projeto, instala-se assim, com um ponto no fim, que quer dizer "esta pasta":
 
@@ -775,7 +870,7 @@ Com o ambiente ativo, na pasta do projeto, instala-se assim, com um ponto no fim
 python -m pip install .
 ```
 
-O `pip` descarrega o setuptools da internet, prepara o pacote e copia-o para dentro da pasta `.venv`. Perto do fim aparece `Successfully installed pokedex-0.7.0`, e depois dela pode vir o aviso da versão do `pip`. A partir daí, o `pokedex` importa-se de qualquer pasta, com o ambiente ativo. Na pasta de cima, este comando diz onde está o que se importou:
+O `pip` descarrega o setuptools da internet, prepara o pacote e copia-o para dentro da pasta `.venv`. Perto do fim aparece `Successfully installed pokedex-0.7.0`, e depois dela pode vir o aviso da versão do `pip`. Na pasta do projeto podem ficar duas pastas novas, a `build` e a `pokedex.egg-info`, que se podem apagar. A partir daí, o `pokedex` importa-se de qualquer pasta, com o ambiente ativo. Na pasta de cima, este comando diz onde está o que se importou:
 
 ```bash
 python -c "import pokedex; print(pokedex.__file__)"
@@ -785,7 +880,7 @@ python -c "import pokedex; print(pokedex.__file__)"
 /Users/.../.venv/lib/python3.14/site-packages/pokedex/__init__.py
 ```
 
-O `__file__` de um módulo é o caminho do ficheiro de onde veio. O que se importou foi a cópia, na pasta `site-packages`, a pasta do ambiente onde ficam as bibliotecas instaladas, e não o `pokedex` do projeto. Por isso, uma mudança no código só chega à cópia quando se instala outra vez.
+O `__file__` de um módulo é o caminho do ficheiro de onde veio. O que se importou foi a cópia, na pasta `site-packages`, a pasta do ambiente onde ficam as bibliotecas instaladas, e não o `pokedex` do projeto. Por isso, uma mudança no código só chega à cópia quando se instala outra vez. O comando `pytest` sozinho também passa a testar a cópia, e não o teu código: corre sempre os testes com `python -m pytest`, na pasta do projeto.
 
 ```mermaid
 flowchart LR
@@ -898,7 +993,7 @@ O método fica no `ginasio.py`, a seguir ao `pokemons_com_vida`. O treinador nã
 
 ### Os testes
 
-Antes das interfaces, dois testes confirmam a regra, num ficheiro novo, o `testes/test_centro.py`. Os casos escolhem-se como no tema 05, para distinguirem o certo do errado. Um Pokémon KO é o caso que um `curar` que recusasse os KO, como o `recuperar`, falhava. Uma equipa com dois Pokémon apanha um `curar_equipa` que só curasse o primeiro.
+Antes das interfaces, dois testes confirmam a regra, num ficheiro novo, o `testes/test_centro.py`. Os casos escolhem-se como no tema 05, para distinguirem o certo do errado. O primeiro usa um Pokémon KO: se o `curar` recusasse os KO, como faz o `recuperar`, este teste falhava. Uma equipa com dois Pokémon apanha um `curar_equipa` que só curasse o primeiro.
 
 ```python
 """test_centro.py: os testes do centro Pokémon, do exemplo guiado do guia."""
@@ -944,7 +1039,7 @@ Aparece quando se corre um módulo do pacote pelo nome do ficheiro, como `python
 
 ### O ambiente não está ativo
 
-O início da linha do terminal não mostra `(.venv)`. Os sinais são três: o `python -m pytest` diz `No module named pytest`, o `pokedex-menu` não é conhecido, ou o `pip` recusa instalar com `error: externally-managed-environment`. Num terminal novo, o ambiente tem de ser ativado outra vez, com o comando do teu sistema. Rever: [Um ambiente virtual isola as dependências](#um-ambiente-virtual-isola-as-dependências).
+O início da linha do terminal não mostra `(.venv)`. Os sinais são quatro: o terminal não conhece o comando `python` (`command not found: python`), o `python -m pytest` diz `No module named pytest`, o `pokedex-menu` não é conhecido, ou o `pip` recusa instalar com `error: externally-managed-environment`. Num terminal novo, o ambiente tem de ser ativado outra vez, com o comando do teu sistema. Rever: [Um ambiente virtual isola as dependências](#um-ambiente-virtual-isola-as-dependências).
 
 ## Palavras novas deste guia
 
@@ -962,6 +1057,7 @@ O início da linha do terminal não mostra `(.venv)`. Os sinais são três: o `p
 - Interface: a parte do programa que fala com o utilizador, como o menu e a janela, sem decidir as regras; também se diz camada de apresentação.
 - Domínio: as classes que guardam as regras do jogo.
 - Elemento: cada peça de uma janela do tkinter, como a raiz, uma lista, uma etiqueta ou um botão; em inglês, widget.
+- Campo: o elemento `tk.Entry`, onde o utilizador escreve; o `get()` devolve o texto.
 - `mainloop`: o método da raiz que fica à espera dos eventos da janela até ela se fechar.
 - Evento: uma coisa que o utilizador faz na janela, como um clique.
 - Metadados: os dados sobre o pacote, como o nome, a versão e a descrição.
@@ -972,7 +1068,7 @@ O início da linha do terminal não mostra `(.venv)`. Os sinais são três: o `p
 
 ## O que vem a seguir
 
-No tema seguinte, o pacote `pokedex` ganha uma terceira interface, uma API para a web, feita com a FastAPI, sobre as mesmas classes.
+No [tema seguinte](08-api-com-fastapi.md), o pacote `pokedex` ganha uma terceira interface, uma API para a web, feita com a FastAPI, sobre as mesmas classes.
 
 ## Para saber mais
 
