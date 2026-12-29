@@ -4,7 +4,7 @@
 
 ## O que vais construir
 
-Vais pôr o ginásio Pokémon a responder pela web, com uma API em FastAPI no pacote `pokedex` do tema 07: ver a equipa, capturar, curar e combater. A API recusa os dados errados com 422 e as recusas do jogo com 409, e tem sete testes, que correm sem servidor. As classes do jogo não mudam. A pasta acaba assim, sem as pastas que o Python, o pytest e o ambiente virtual criam:
+Vais pôr o ginásio Pokémon a responder pela web, com uma API em FastAPI no pacote `pokedex` do tema 07: ver a equipa, capturar, curar e combater. A API recusa os dados errados com 422 e as recusas do jogo com 409, e tem sete testes, que correm sem servidor. As classes do jogo não mudam. A pasta acaba assim, sem as que o Python, o pytest e o ambiente virtual criam:
 
 ```text
 ginasio-com-api/
@@ -27,7 +27,7 @@ ginasio-com-api/
     └── test_pokemon.py
 ```
 
-No fim, a página `/docs` da API mostra as cinco rotas:
+Podes parar no fim da fase 4, com a API a funcionar, ou da 6, já com os testes. A página `/docs` mostra as cinco rotas:
 
 ```text
 GET   /equipa         Ver Equipa
@@ -54,28 +54,9 @@ POST  /combates       Desafiar
 
 ## Preparar o projeto
 
-1. Cria a pasta do projeto, `ginasio-com-api`, com uma cópia da pasta 07 dos exemplos, onde guardas os trabalhos da disciplina. A pasta fica fora da pasta do repositório dos alunos, porque os exemplos de lá têm testes com os mesmos nomes dos teus. Se tens o repositório no computador, copia a pasta `exemplos/python-avancado/pokemon/07-pacotes-e-serializacao` no Finder ou no Explorador de Ficheiros e muda o nome da cópia para `ginasio-com-api`. Se não o tens, cria as pastas da árvore abaixo. Depois, copia cada ficheiro da [pasta 07](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/): abre-o, copia tudo, cola num ficheiro com o mesmo nome, no sítio certo, e guarda. Usa os ficheiros dos exemplos, e não os teus do tema 07, porque são eles que dão as saídas deste laboratório.
+1. Cria a pasta do projeto, `ginasio-com-api`, com uma cópia da [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/): o `pyproject.toml`, a `pokedex` e a `testes`. A pasta fica fora da pasta do repositório dos alunos, porque os exemplos de lá têm testes com os mesmos nomes dos teus. Usa os ficheiros dos exemplos, e não os teus do tema 07, porque são eles que dão as saídas deste laboratório.
 
-   ```text
-   ginasio-com-api/
-   ├── pokedex/
-   │   ├── __init__.py
-   │   ├── __main__.py
-   │   ├── anunciadores.py
-   │   ├── erros.py
-   │   ├── ginasio.py
-   │   ├── janela.py
-   │   ├── menu.py
-   │   ├── persistencia.py
-   │   └── pokemon.py
-   ├── pyproject.toml
-   └── testes/
-       ├── test_ginasio.py
-       ├── test_persistencia.py
-       └── test_pokemon.py
-   ```
-
-2. Abre a pasta no VS Code, com a opção `Open Folder...` do menu File, e abre um terminal no menu Terminal, com a opção New Terminal. Escreve `pwd`, ou `cd` na linha de comandos clássica do Windows. O que deves ver: o caminho da tua pasta, a acabar em `ginasio-com-api`.
+2. Abre a pasta no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `ginasio-com-api`.
 
 3. Cria o ambiente virtual do projeto, que guarda as bibliotecas da API só para ele, como no tema 07. Rever: [Um ambiente virtual isola as dependências](07-pacotes-e-serializacao.md#um-ambiente-virtual-isola-as-dependências).
 
@@ -83,7 +64,7 @@ POST  /combates       Desafiar
    python3 -m venv .venv
    ```
 
-   No Windows, escreve `py -m venv .venv`. O que deves ver: nada no terminal, e uma pasta nova, `.venv`, no painel Explorer.
+   No Windows, escreve `py -m venv .venv`.
 
 4. Ativa o ambiente. Em macOS e em Linux:
 
@@ -93,7 +74,7 @@ POST  /combates       Desafiar
 
    No Windows, no PowerShell, o terminal que o VS Code abre, o comando é `.venv\Scripts\Activate.ps1`; na linha de comandos clássica, é `.venv\Scripts\activate.bat`. O que deves ver: o início da linha do terminal passa a ter `(.venv)`. A partir daqui, com o ambiente ativo, o comando é `python` em todos os sistemas, e é assim que o laboratório o escreve. Num terminal novo, o ambiente tem de ser ativado outra vez.
 
-5. Instala as bibliotecas da API no ambiente. A FastAPI faz a API e traz o Pydantic, o uvicorn é o servidor, o httpx é o que o cliente de testes usa, e o pytest corre os testes. A Starlette é a biblioteca que a FastAPI usa por baixo. Fica abaixo da versão 1, porque a versão 1 escreve um aviso sobre o cliente de testes em todos os testes:
+5. Instala as bibliotecas da API no ambiente. A FastAPI faz a API e traz o Pydantic, o uvicorn é o servidor, o httpx é o que o cliente de testes usa, e o pytest corre os testes. O `"starlette<1"` escolhe a versão de uma biblioteca que a FastAPI usa por baixo: as mais recentes enchem os testes de avisos, que não vêm do teu código:
 
    ```bash
    python -m pip install fastapi uvicorn httpx pytest "starlette<1"
@@ -184,7 +165,7 @@ Crias o módulo da API, com uma só rota, e pões o servidor a correr. Cada rota
    [{"nome":"Charmander","tipo":"Fogo","vida":90,"ataque":40},{"nome":"Bulbasaur","tipo":"Planta","vida":110,"ataque":25,"regeneracao":20}]
    ```
 
-   No terminal do servidor aparece a linha `INFO:     127.0.0.1:... - "GET /equipa HTTP/1.1" 200 OK`. O browser pediu `GET /equipa`, e o 200 diz que o `ver_equipa` respondeu bem. Pode aparecer também uma linha com `GET /favicon.ico` e `404 Not Found`: o browser pede o ícone do separador, e a API não o tem.
+   No terminal do servidor aparece a linha `INFO:     127.0.0.1:... - "GET /equipa HTTP/1.1" 200 OK`. O browser pediu `GET /equipa`, e o 200 diz que o `ver_equipa` respondeu bem. O menu escrevia `1. Charmander (Fogo), vida 90`, para uma pessoa ler. Aqui, os dados vêm separados, campo a campo, para um programa os usar à sua maneira. Pode aparecer também uma linha com `GET /favicon.ico` e `404 Not Found`: o browser pede o ícone do separador, e a API não o tem.
 
 4. Antes de abrires `http://127.0.0.1:8000/`, sem caminho, prevê o que aparece. O que deves ver: `{"detail":"Not Found"}`, e no terminal um `404 Not Found`. A API não tem a rota `/`, e a FastAPI responde 404 a qualquer caminho que não conhece.
 
@@ -195,8 +176,6 @@ Crias o módulo da API, com uma só rota, e pões o servidor a correr. Cada rota
 ### Paragem 1
 
 O servidor responde ao `GET /equipa` no browser e na página `/docs`, e responde 404 a um caminho que não existe.
-
-Pensa antes de continuares: o menu escrevia `1. Charmander (Fogo), vida 90`, e a API devolve `{"nome":"Charmander","tipo":"Fogo","vida":90,"ataque":40}`. Porque é que a API não escreve a linha arrumada do menu? A resposta: o cliente da API é um programa, que precisa dos dados separados, campo a campo, para os usar à sua maneira. Uma aplicação de telemóvel pode mostrá-los numa lista com cores; uma linha de texto obrigava-a a desmontar a frase.
 
 ## Fase 2: Um modelo do Pydantic descreve o corpo
 
@@ -285,7 +264,7 @@ Acrescentas a captura, `POST /equipa`, que recebe o Pokémon no corpo do pedido.
 
    O `loc` diz onde está o problema, no campo `tipo` do corpo, e o `msg` diz que o valor devia ser um dos três tipos. Com o Python 3.9, as palavras ao lado do 422 são `Unprocessable Entity`. A rota nem correu: o `GET /equipa` continua a mostrar três Pokémon.
 
-6. Volta a pôr o tipo `"Água"` e troca a vida para `151`. O que deves ver: o `Code` 422 e, no `msg`, `Input should be less than or equal to 150`. O `Field(ge=1, le=150)` da vida recusou-a.
+6. Volta a pôr o tipo `"Água"` e troca a vida para `151`. O que deves ver: o `Code` 422 e, no `msg`, `Input should be less than or equal to 150`. O `le=VIDA_MAXIMA` do campo da vida recusou-a.
 
 7. Tira, de propósito, o `Literal` do modelo: troca a linha `tipo: Literal["Fogo", "Água", "Planta"]` por `tipo: str` e guarda. Envia outra vez o corpo do Squirtle do passo 4, com o tipo trocado para `"Elétrico"`. Antes de clicares em `Execute`, prevê o código e o tipo que voltam. O que deves ver: o `Code` 201 e, no corpo, `"tipo": "Fogo"`. Sem o `Literal`, o `"Elétrico"` é um texto como outro qualquer, o `if` da rota não o reconhece, e o `else` captura-o como Pokémon de fogo. Repõe a linha com o `Literal` e guarda.
 
@@ -295,13 +274,11 @@ A captura aceita um Pokémon certo com 201 e recusa com 422 um tipo que não exi
 
 O modelo fica antes da aplicação, porque a rota o usa como anotação. A aplicação e o treinador são criados uma vez, quando o módulo é importado, e as duas rotas usam o mesmo treinador.
 
-Pensa antes de continuares: o set da vida do `Pokemon` corrige uma vida de 151 para 150, sem erro. Porque é que a API a recusa, em vez de deixar a classe corrigi-la? A resposta: o cliente pediu um Pokémon com 151 de vida. Se a API o capturasse com 150, o cliente recebia outro Pokémon, sem saber porquê. Com o 422, fica a saber que os dados estavam errados e o que tem de mudar.
-
 ## Fase 3: Uma recusa do jogo passa a 409
 
 Vês o que acontece quando o jogo recusa um pedido bem escrito, e transformas a recusa numa resposta 409, com a mensagem do treinador. A rota apanha a exceção do domínio e lança uma `HTTPException`. Rever: [Uma recusa do jogo passa a 409](08-api-com-fastapi.md#uma-recusa-do-jogo-passa-a-409).
 
-1. Na página `/docs`, na captura, põe na caixa `Request body` o corpo do Squirtle do passo 4 da fase 2, e clica em `Execute` cinco vezes seguidas. Rever: [Uma exceção que ninguém apanha dá 500](08-api-com-fastapi.md#uma-exceção-que-ninguém-apanha-dá-500). O que deves ver: quatro respostas 201 e, à quinta, o `Code` 500, com o corpo `Internal Server Error`. A equipa tinha dois Pokémon, e o quinto Squirtle seria o sétimo. No terminal do servidor aparecem o pedido com o 500, a linha `ERROR:    Exception in ASGI application` e um traceback comprido. ASGI é o nome da forma como o uvicorn e a aplicação falam um com o outro. O traceback acaba assim:
+1. Na página `/docs`, na captura, põe na caixa `Request body` o corpo do Squirtle do passo 4 da fase 2, e clica em `Execute` cinco vezes seguidas. Rever: [Uma exceção que ninguém apanha dá 500](08-api-com-fastapi.md#uma-exceção-que-ninguém-apanha-dá-500). O que deves ver: quatro respostas 201 e, à quinta, o `Code` 500, com o corpo `Internal Server Error`. A equipa tinha dois Pokémon, e o quinto Squirtle seria o sétimo. No terminal do servidor aparecem o pedido com o 500, a linha `ERROR:    Exception in ASGI application` e um traceback comprido. O traceback acaba assim:
 
    ```text
    pokedex.erros.EquipaCheia: Ash já tem 6 Pokémon e não pode capturar Squirtle.
@@ -351,13 +328,11 @@ Vês o que acontece quando o jogo recusa um pedido bem escrito, e transformas a 
    }
    ```
 
-   A mensagem é a da `EquipaCheia`, que o `str(erro)` passou para o `detail`. No terminal do servidor, o pedido aparece com `409 Conflict`, sem traceback: a recusa é uma resposta normal, e não uma falha.
+   O corpo é o mesmo nos cinco pedidos e cumpre o modelo: só a equipa mudou, e por isso é 409, e não 422. A mensagem é a da `EquipaCheia`, que o `str(erro)` passou para o `detail`. No terminal do servidor, o pedido aparece com `409 Conflict`, sem traceback: a recusa é uma resposta normal, e não uma falha.
 
 ### Paragem 3
 
 A sétima captura responde 409, com a mensagem do treinador, e o servidor não escreve nenhum traceback. No `api.py`, só mudaram a linha da FastAPI, a linha nova do `.erros` e a função `capturar`.
-
-Pensa antes de continuares: o corpo do Squirtle é o mesmo nos cinco pedidos. Porque é que o quinto recebe 409, e não 422 como a vida de 151? A resposta: os dados do Squirtle cumprem o modelo, e o mesmo pedido foi aceite quatro vezes. O quinto choca com o estado da equipa, que já tem seis. Uma vida de 151 nunca seria aceite, em estado nenhum.
 
 ## Fase 4: O registo do combate volta com asdict
 
@@ -416,7 +391,7 @@ Acrescentas as três rotas que faltam: curar, combater e o histórico. O combate
 
    Guarda, e recarrega a página `/docs`. O que deves ver: cinco linhas, com as três rotas novas.
 
-5. Abre o `POST /combates`, clica em `Try it out` e em `Execute` três vezes, a olhar para o terminal do servidor. O que deves ver: em cada combate, os ataques no terminal e um `Code` 201 na página. Os corpos são estes, pela ordem:
+5. Abre o `POST /combates` e clica em `Try it out`. O Ash luta com o primeiro da equipa que tenha vida; a Misty, com o que tem mais vida. As duas equipas estão no `pokedex/menu.py`, no `criar_ash` e no `criar_ginasio`. Prevê quem vence cada um dos três primeiros combates. Depois, clica em `Execute` três vezes, a olhar para o terminal do servidor. O que deves ver: em cada combate, os ataques no terminal e um `Code` 201 na página. Os corpos são estes, pela ordem:
 
    ```text
    {"desafiante":"Ash","pokemon_desafiante":"Charmander","vencedor":"Misty"}
@@ -424,7 +399,13 @@ Acrescentas as três rotas que faltam: curar, combater e o histórico. O combate
    {"desafiante":"Ash","pokemon_desafiante":"Bulbasaur","vencedor":"Ash"}
    ```
 
-   Os ataques são os `print` do jogo, e por isso aparecem no terminal onde o servidor corre, e não na resposta. No primeiro combate, o Charmander fica KO; nos outros dois, o Bulbasaur derrota o Staryu e a Starmie.
+   Os ataques são os `print` do jogo, e por isso aparecem no terminal onde o servidor corre, e não na resposta. O que aconteceu em cada um, com a vida de cada Pokémon no início do combate:
+
+   | Combate | O Ash luta com | A Misty luta com | O que acontece |
+   | --- | --- | --- | --- |
+   | 1.º | Charmander (90) | Starmie (120) | A água tira o dobro ao fogo: o Charmander fica KO, e o Starmie com 40 |
+   | 2.º | Bulbasaur (110) | Staryu (80), agora o que tem mais vida | A planta tira o dobro à água: o Staryu fica KO, e o Bulbasaur com 85 |
+   | 3.º | Bulbasaur (85) | Starmie (40) | Um só ataque, de 50, deixa o Starmie KO |
 
 6. Antes do quarto `Execute`, prevê o código. O que deves ver: o `Code` 409 e o corpo com `"detail": "Não há combate em Cerulean: um dos treinadores não tem Pokémon com vida."`. A Misty já não tem Pokémon com vida. No terminal aparece a linha `Combate recusado em Cerulean: Ash contra Misty, sem Pokémon com vida.`, que o ginásio escreve no registo com o `logger.warning`.
 
@@ -432,7 +413,9 @@ Acrescentas as três rotas que faltam: curar, combater e o histórico. O combate
 
 8. Tira, de propósito, o `asdict` do combate: troca a linha `return asdict(ginasio.combates[-1])` por `return ginasio.combates[-1]`, e guarda. Faz um `POST /combates`. O que deves ver: o `Code` 500 e, no terminal, um traceback com a linha `fastapi.exceptions.ResponseValidationError: 1 validation error:` e, por baixo, `'msg': 'Input should be a valid dictionary'`. As duas últimas linhas apontam a rota: `File ".../pokedex/api.py", line 81, in desafiar` e `POST /combates`. A anotação `-> dict` diz à FastAPI o que a rota devolve, e ela confirmou-o antes de responder. Repõe o `asdict` e guarda.
 
-9. Para o servidor com Ctrl+C, no terminal dele. O que deves ver: as linhas `Shutting down` e `Stopping reloader process`, e o terminal volta à linha de comandos, com o `(.venv)` no início. Os testes das fases seguintes não precisam do servidor.
+9. Faz um `POST /combates` e vê no `GET /combates` que ficou um registo. Para o servidor com Ctrl+C, no terminal dele. O que deves ver: as linhas `Shutting down` e `Stopping reloader process`, e o terminal volta à linha de comandos, com o `(.venv)` no início.
+
+10. Arranca o servidor outra vez, com o comando do passo 2 da fase 1. Antes de fazeres um `GET /combates`, prevê o que devolve. O que deves ver: `[]`. O treinador e o ginásio são objetos em memória: acabaram com o processo antigo, e o novo criou-os de raiz. Volta a parar o servidor: os testes das fases seguintes não precisam dele.
 
 ### Paragem 4
 
@@ -538,8 +521,6 @@ def historico() -> list[dict]:
 
 O modelo vem primeiro, depois o treinador e o ginásio, criados uma vez, e por fim as cinco rotas, cada uma com a sua função. Todas as rotas usam o mesmo treinador e o mesmo ginásio, e nenhuma tem uma regra do jogo: chamam os métodos das classes e traduzem as recusas.
 
-Pensa antes de continuares: se parares o servidor e o arrancares outra vez, o histórico dos combates volta a estar vazio. Porquê? A resposta: o treinador e o ginásio são objetos em memória, criados quando o módulo é importado. Quando o processo do servidor acaba, os objetos acabam com ele, e um processo novo cria-os outra vez, de raiz.
-
 ## Fase 5: O TestClient faz pedidos sem servidor
 
 Escreves os primeiros testes da API, que fazem os pedidos à aplicação em memória, sem servidor. O `TestClient` tem um método por método do HTTP, e a resposta traz o código e o corpo. Rever: [O TestClient faz pedidos sem servidor](08-api-com-fastapi.md#o-testclient-faz-pedidos-sem-servidor).
@@ -582,26 +563,27 @@ Escreves os primeiros testes da API, que fazem os pedidos à aplicação em mem�
    testes/test_api.py .                                                     [100%]
 
    =============================== warnings summary ===============================
-   .venv/lib/python3.14/site-packages/starlette/testclient.py:45
-     /Users/.../ginasio-com-api/.venv/lib/python3.14/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
-       _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+   .venv/lib/python3.14/site-packages/fastapi/telemetry/_api.py:10
+     ... DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 ...
 
-   -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-   ========================= 1 passed, 1 warning in 0.40s =========================
+   .venv/lib/python3.14/site-packages/starlette/testclient.py:45
+     ... DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated ...
+
+   ======================== 1 passed, 2 warnings in 0.18s =========================
    ```
 
-   O teste passou. O aviso não vem do teu código: é a Starlette a avisar de uma mudança noutra biblioteca, a anyio, e aparece em todos os testes que usam o `TestClient`. Com o Python 3.9, as versões são outras, e o aviso não aparece: o resultado é só `1 passed`.
+   O teste passou, com o servidor parado: o `TestClient` entrega os pedidos ao `app` diretamente, em memória, como o uvicorn faria. Os avisos não vêm do teu código: cada um começa pelo ficheiro de onde vem, da `fastapi` ou da `starlette`, a biblioteca que a FastAPI usa por baixo. Quantos são depende das versões que o `pip` instalou nesse dia, e podem ser nenhuns, como com o Python 3.9.
 
-3. Para o aviso não esconder o resultado dos testes, o pytest pode ignorá-lo. No fim do `pyproject.toml`, depois da linha `packages = ["pokedex"]`, deixa uma linha em branco e acrescenta esta secção:
+3. Para os avisos não esconderem o resultado dos testes, o pytest pode ignorá-los. No fim do `pyproject.toml`, depois da linha `packages = ["pokedex"]`, deixa uma linha em branco e acrescenta esta secção:
 
    ```toml
    [tool.pytest.ini_options]
-   # O cliente de testes da Starlette avisa de uma mudança da biblioteca anyio, que
-   # não vem deste código. O aviso fica escondido, para o resultado dos testes se ler.
-   filterwarnings = ["ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning"]
+   # As bibliotecas da API avisam de mudanças noutras bibliotecas, que não vêm deste
+   # código. Os avisos delas ficam escondidos, para o resultado dos testes se ler.
+   filterwarnings = ["ignore::DeprecationWarning:fastapi.*", "ignore::DeprecationWarning:starlette.*"]
    ```
 
-   Corre outra vez `python -m pytest testes/test_api.py`. O que deves ver: `1 passed`, sem o `warnings summary`. A secção `[tool.pytest.ini_options]` é a configuração do pytest no `pyproject.toml`, e o `filterwarnings` manda ignorar os avisos que começam por aquele texto.
+   Corre outra vez `python -m pytest testes/test_api.py`. O que deves ver: `1 passed`, sem o `warnings summary`. A secção `[tool.pytest.ini_options]` é a configuração do pytest no `pyproject.toml`, e o `filterwarnings` manda ignorar os `DeprecationWarning`, avisos de coisas que vão mudar, que vêm dessas duas bibliotecas. Um aviso do teu próprio código continua a aparecer.
 
 4. No fim do `testes/test_api.py`, acrescenta o teste da captura, que confirma o código, o corpo e o efeito na equipa:
 
@@ -630,9 +612,7 @@ Escreves os primeiros testes da API, que fazem os pedidos à aplicação em mem�
 
 ### Paragem 5
 
-Os dois testes da API passam, sem servidor, e sem o aviso da anyio. O `pyproject.toml` tem a secção do pytest no fim.
-
-Pensa antes de continuares: o servidor do uvicorn está parado desde a fase 4. Como é que os testes chegaram à API? A resposta: o `TestClient` importa a aplicação, o objeto `app` do `api.py`, e entrega-lhe os pedidos diretamente, em memória, como o uvicorn faria. Não há rede nem porta, e por isso os testes não precisam do servidor.
+Os dois testes da API passam, sem servidor e sem avisos. O `pyproject.toml` tem a secção do pytest no fim.
 
 ## Fase 6: Uma aplicação nova para cada teste
 
@@ -686,7 +666,7 @@ Acrescentas um teste que falha por causa do anterior, e resolves o problema com 
    app = criar_aplicacao()
    ```
 
-   A função cria uma aplicação nova de cada vez que é chamada, com o seu treinador e o seu ginásio. A última linha chama-a uma vez, para o uvicorn continuar a encontrar o `app` no `pokedex.api:app`. O ficheiro completo está na paragem desta fase, para conferires o recuo de cada linha.
+   A função cria uma aplicação nova de cada vez que é chamada, com o seu treinador e o seu ginásio. A última linha chama-a uma vez, para o uvicorn continuar a encontrar o `app` no `pokedex.api:app`. Confere o recuo de cada linha com o [`api.py` da pasta 08 dos exemplos](../../exemplos/python-avancado/pokemon/08-api-com-fastapi/pokedex/api.py), que é o desta fase.
 
 6. Corre os testes da API. O que deves ver: outra vez `1 failed, 2 passed`, com o mesmo `assert 3 == 2`. O ficheiro de testes ainda importa o `app` e cria um só cliente, no início: a aplicação continua a ser só uma para os três testes.
 
@@ -754,204 +734,15 @@ Acrescentas um teste que falha por causa do anterior, e resolves o problema com 
        assert codigos == [201, 201, 201, 409]
    ```
 
-   O teste da sétima captura enche a equipa pela própria API, porque não chega ao treinador, que está dentro da aplicação. O dos quatro combates guarda os códigos numa lista, com uma list comprehension. Corre os testes da API. O que deves ver: `7 passed`.
+   O teste da sétima captura enche a equipa pela própria API, porque não chega ao treinador, que está dentro da aplicação. O dos quatro combates guarda os códigos numa lista, com uma list comprehension. Se os testes partilhassem a aplicação, o combate do teste anterior já tinha acontecido, e os códigos eram `[201, 201, 409, 409]`. Corre os testes da API. O que deves ver: `7 passed`.
 
 ### Paragem 6
 
-Os sete testes da API passam, juntos ou sozinhos, por qualquer ordem. O `pokedex/api.py` já é o da versão final, e fica assim:
-
-```python
-"""API do ginásio com a FastAPI: a terceira interface do pacote pokedex.
-
-Como o menu e a janela, a API não tem regras do jogo: cada rota recebe um pedido
-HTTP, chama os métodos das classes do pacote e devolve a resposta em JSON. Uma
-recusa do jogo chega como exceção, e a rota transforma-a num código de estado
-HTTP, com a mensagem. O treinador e o ginásio vivem em memória: quando o
-servidor para, os combates perdem-se.
-
-Corre-se, a partir da pasta do projeto, com:
-
-    python -m uvicorn pokedex.api:app --reload
-
-e a documentação das rotas abre-se no browser, em http://127.0.0.1:8000/docs.
-"""
-
-from dataclasses import asdict
-from typing import Literal
-
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
-
-from .erros import EquipaCheia, SemPokemonComVida
-from .menu import criar_ash, criar_ginasio
-from .persistencia import pokemon_para_dicionario
-from .pokemon import ATAQUE_MAXIMO, ATAQUE_MINIMO, VIDA_MAXIMA, PokemonAgua, PokemonFogo, PokemonPlanta
-
-
-class PokemonNovo(BaseModel):
-    """O corpo de um pedido de captura, com a regra de cada campo.
-
-    A FastAPI usa esta classe do Pydantic para verificar o JSON do pedido antes
-    de chamar a rota: um campo em falta, um tipo errado ou um valor fora dos
-    limites dá 422, e a rota nem chega a correr.
-    """
-
-    nome: str = Field(min_length=1, max_length=30)
-    tipo: Literal["Fogo", "Água", "Planta"]
-    # Os limites da vida e do ataque são as constantes do pokemon.py: se o jogo
-    # mudar um limite, a API muda com ele.
-    vida: int = Field(ge=1, le=VIDA_MAXIMA)
-    ataque: int = Field(ge=ATAQUE_MINIMO, le=ATAQUE_MAXIMO)
-    # Só as plantas usam a regeneração; nos outros tipos, fica o 0.
-    regeneracao: int = Field(default=0, ge=0, le=50)
-
-
-def criar_aplicacao() -> FastAPI:
-    """Cria a aplicação, com um treinador e um ginásio novos, guardados em memória.
-
-    Cada chamada cria uma aplicação nova, com o seu próprio treinador: os
-    testes usam-na para cada um começar do mesmo estado.
-    """
-    app = FastAPI(title="Pokédex do ginásio de Cerulean")
-    treinador = criar_ash()
-    ginasio = criar_ginasio()
-
-    @app.get("/equipa")
-    def ver_equipa() -> list[dict]:
-        """GET /equipa: devolve a equipa do treinador, um objeto por Pokémon."""
-        return [pokemon_para_dicionario(pokemon) for pokemon in treinador]
-
-    @app.post("/equipa", status_code=201)
-    def capturar(novo: PokemonNovo) -> dict:
-        """POST /equipa: captura o Pokémon do corpo do pedido, ou responde 409 com a equipa cheia."""
-        if novo.tipo == "Planta":
-            pokemon = PokemonPlanta(novo.nome, novo.vida, novo.ataque, novo.regeneracao)
-        elif novo.tipo == "Água":
-            pokemon = PokemonAgua(novo.nome, novo.vida, novo.ataque)
-        else:
-            pokemon = PokemonFogo(novo.nome, novo.vida, novo.ataque)
-        try:
-            treinador.capturar(pokemon)
-        except EquipaCheia as erro:
-            # O pedido está bem escrito, mas choca com o estado da equipa: 409.
-            raise HTTPException(status_code=409, detail=str(erro))
-        return pokemon_para_dicionario(pokemon)
-
-    @app.post("/equipa/curar")
-    def curar() -> list[dict]:
-        """POST /equipa/curar: cura a equipa e devolve-a."""
-        treinador.curar_equipa()
-        return ver_equipa()
-
-    @app.post("/combates", status_code=201)
-    def desafiar() -> dict:
-        """POST /combates: o treinador desafia o ginásio; devolve o registo do combate, ou 409."""
-        try:
-            ginasio.combater(treinador)
-        except SemPokemonComVida as erro:
-            raise HTTPException(status_code=409, detail=str(erro))
-        # O asdict passa a dataclass Combate a dicionário, que a FastAPI escreve em JSON.
-        return asdict(ginasio.combates[-1])
-
-    @app.get("/combates")
-    def historico() -> list[dict]:
-        """GET /combates: devolve o histórico dos combates do ginásio."""
-        return [asdict(combate) for combate in ginasio.combates]
-
-    return app
-
-
-# A aplicação que o uvicorn arranca: python -m uvicorn pokedex.api:app
-app = criar_aplicacao()
-```
+Os sete testes da API passam, juntos ou sozinhos, por qualquer ordem. Para conferires os teus ficheiros, compara-os com os da pasta 08 dos exemplos: o [`api.py`](../../exemplos/python-avancado/pokemon/08-api-com-fastapi/pokedex/api.py) e o [`test_api.py`](../../exemplos/python-avancado/pokemon/08-api-com-fastapi/testes/test_api.py).
 
 A função `criar_aplicacao` cria tudo o que a API guarda em memória, e as cinco rotas. As rotas são funções de dentro, e lembram-se do treinador e do ginásio da chamada em que nasceram. A última linha cria a aplicação do uvicorn, e os testes chamam a função para terem a sua.
 
-O ficheiro `testes/test_api.py` completo:
-
-```python
-"""Testes da API do ginásio, o código das aulas de Python avançado.
-
-O TestClient da FastAPI faz os pedidos HTTP à aplicação em memória, sem
-servidor nem rede, e devolve a resposta, com o código de estado e o JSON. A
-fixture cria uma aplicação nova para cada teste, e por isso nenhum teste vê as
-capturas ou os combates de outro.
-"""
-
-import pytest
-from fastapi.testclient import TestClient
-
-from pokedex.api import criar_aplicacao
-
-
-@pytest.fixture
-def cliente():
-    """Devolve um cliente de testes ligado a uma aplicação nova."""
-    return TestClient(criar_aplicacao())
-
-
-def test_a_equipa_comeca_com_dois_pokemon(cliente):
-    """GET /equipa responde 200 com o Charmander e o Bulbasaur."""
-    resposta = cliente.get("/equipa")
-
-    assert resposta.status_code == 200
-    assert [pokemon["nome"] for pokemon in resposta.json()] == ["Charmander", "Bulbasaur"]
-
-
-def test_capturar_um_pokemon_responde_201_e_junta_o_a_equipa(cliente):
-    """POST /equipa com um Pokémon certo responde 201, e ele passa a estar na equipa."""
-    resposta = cliente.post("/equipa", json={"nome": "Squirtle", "tipo": "Água", "vida": 100, "ataque": 45})
-
-    assert resposta.status_code == 201
-    assert resposta.json() == {"nome": "Squirtle", "tipo": "Água", "vida": 100, "ataque": 45}
-    assert len(cliente.get("/equipa").json()) == 3
-
-
-def test_um_tipo_que_nao_existe_responde_422(cliente):
-    """O Pydantic recusa um tipo fora da lista, e a equipa fica como estava."""
-    resposta = cliente.post("/equipa", json={"nome": "Pikachu", "tipo": "Elétrico", "vida": 80, "ataque": 30})
-
-    assert resposta.status_code == 422
-    assert len(cliente.get("/equipa").json()) == 2
-
-
-def test_uma_vida_acima_do_maximo_responde_422(cliente):
-    """A vida 151 passa o limite do campo, e o pedido é recusado com 422."""
-    resposta = cliente.post("/equipa", json={"nome": "Onix", "tipo": "Fogo", "vida": 151, "ataque": 30})
-
-    assert resposta.status_code == 422
-
-
-def test_a_setima_captura_responde_409(cliente):
-    """Com seis Pokémon na equipa, a captura seguinte responde 409, com a mensagem do treinador."""
-    for numero in range(4):
-        cliente.post("/equipa", json={"nome": f"Vulpix {numero + 1}", "tipo": "Fogo", "vida": 60, "ataque": 20})
-
-    resposta = cliente.post("/equipa", json={"nome": "Ponyta", "tipo": "Fogo", "vida": 60, "ataque": 20})
-
-    assert resposta.status_code == 409
-    assert "não pode capturar Ponyta" in resposta.json()["detail"]
-
-
-def test_um_combate_responde_201_e_fica_no_historico(cliente):
-    """POST /combates faz o combate, e GET /combates mostra-o no histórico."""
-    resposta = cliente.post("/combates")
-
-    assert resposta.status_code == 201
-    assert resposta.json() == {"desafiante": "Ash", "pokemon_desafiante": "Charmander", "vencedor": "Misty"}
-    assert cliente.get("/combates").json() == [resposta.json()]
-
-
-def test_sem_pokemon_com_vida_o_combate_responde_409(cliente):
-    """Depois de a Misty ficar sem Pokémon com vida, o combate seguinte responde 409."""
-    codigos = [cliente.post("/combates").status_code for _ in range(4)]
-
-    assert codigos == [201, 201, 201, 409]
-```
-
 A fixture `cliente` corre antes de cada teste que a pede e dá-lhe um cliente ligado a uma aplicação nova. Os testes seguem as três partes do tema 05, e a preparação, quando a há, faz-se por pedidos à API.
-
-Pensa antes de continuares: o servidor do uvicorn usa o `app` da última linha do `api.py`, criado uma só vez. Os clientes da página `/docs` partilham, por isso, a mesma equipa. Isso é um erro? A resposta: não. Num servidor, todos os clientes devem ver a mesma equipa, como os jogadores de um mesmo jogo. Só os testes precisam de começar do zero, e por isso só eles chamam o `criar_aplicacao` de cada vez.
 
 ## Fase 7: A API é a terceira interface do pacote
 
@@ -970,7 +761,7 @@ Acertas a ficha do pacote, com a versão nova e as dependências da API, e confi
    dependencies = ["fastapi", "uvicorn", "starlette<1"]
    ```
 
-   O `pip` lê a lista `dependencies` quando instala o pacote, e instala com ele a FastAPI, o uvicorn e a Starlette. A Starlette fica abaixo da 1, como no passo 5 de [Preparar o projeto](#preparar-o-projeto). Rever: [O `pyproject.toml` é a ficha do pacote](07-pacotes-e-serializacao.md#o-pyprojecttoml-é-a-ficha-do-pacote).
+   O `pip` lê a lista `dependencies` quando instala o pacote, e instala com ele as três bibliotecas. Rever: [O `pyproject.toml` é a ficha do pacote](07-pacotes-e-serializacao.md#o-pyprojecttoml-é-a-ficha-do-pacote).
 
 2. Corre o menu do tema 07, a partir da pasta do projeto:
 
@@ -1001,27 +792,27 @@ Acertas a ficha do pacote, com a versão nova e as dependências da API, e confi
    ============================== 38 passed in 0.20s ==============================
    ```
 
-5. Arranca o servidor outra vez, com `python -m uvicorn pokedex.api:app --reload`, e abre `http://127.0.0.1:8000/docs`. O que deves ver: as cinco rotas do contrato. Para o servidor com Ctrl+C.
+5. Arranca o servidor outra vez, com `python -m uvicorn pokedex.api:app --reload`, e abre `http://127.0.0.1:8000/docs`. O que deves ver: as cinco rotas do contrato. Captura um Squirtle, e abre `http://127.0.0.1:8000/equipa` noutro separador. Antes de abrires, prevê quantos Pokémon lá estão. O que deves ver: três. O servidor cria uma só aplicação, e todos os clientes veem a mesma equipa, como os jogadores de um mesmo jogo. Só os testes começam do zero. Para o servidor com Ctrl+C.
 
 ### Paragem 7
 
-As três interfaces correm sobre as mesmas classes, e os 38 testes passam. No `pyproject.toml`, a secção `[project]` tem os metadados e as dependências, a `[project.scripts]` o comando do menu, a `[tool.setuptools]` a pasta do pacote, e a última a configuração do pytest.
-
-Pensa antes de continuares: que ficheiros da pasta `pokedex` mudaram neste laboratório? A resposta: nenhum dos que vieram do tema 07. Só entrou um ficheiro novo, o `api.py`, e, fora do pacote, mudaram o `pyproject.toml` e a pasta `testes`, com o `test_api.py`. As regras do jogo ficaram onde estavam, e foi por isso que a API não precisou de nenhuma.
+As três interfaces correm sobre as mesmas classes, e os 38 testes passam. Dos ficheiros que vieram do tema 07, na pasta `pokedex`, nenhum mudou: só entrou o `api.py`. No `pyproject.toml`, a secção `[project]` tem os metadados e as dependências, a `[project.scripts]` o comando do menu, a `[tool.setuptools]` a pasta do pacote, e a última a configuração do pytest.
 
 ## Se alguma coisa falhar
 
-1. Estás na pasta certa? O `pwd` no terminal, ou o `cd` na linha de comandos clássica do Windows, tem de mostrar um caminho que acaba em `ginasio-com-api`. Se mostrar outro, abre a pasta do projeto com `Open Folder...`, e um terminal novo nela.
+1. Estás na pasta certa? O `pwd` no terminal, ou o `cd` na linha de comandos clássica do Windows, tem de mostrar um caminho que acaba em `ginasio-com-api`. Se mostrar outro, abre um terminal na pasta do projeto.
 2. O ambiente está ativo? Procura o `(.venv)` no início da linha do terminal. Num terminal novo, ativa-o outra vez, com o comando do passo 4 de [Preparar o projeto](#preparar-o-projeto).
 3. O servidor está a correr, e só um? As fases 1 a 4 precisam dele, e as fases 5 e 6 não. O terminal do servidor fica ocupado e mostra as linhas `INFO`.
 4. Guardaste o ficheiro? O `--reload` e o pytest leem os ficheiros como estão no disco.
 5. Continuas noutra aula, sem o projeto, ou queres recomeçar numa fase? Faz [Preparar o projeto](#preparar-o-projeto), e depois o que a fase onde recomeças pede:
    - fase 2: cria o `api.py` do passo 1 da fase 1;
-   - fase 3: faz os passos 1 a 3 da fase 2;
-   - fase 4: faz os passos 1 a 3 da fase 2 e os passos 2 e 3 da fase 3;
+   - fase 3: cria o `api.py` do passo 1 da fase 1, e faz os passos 1 a 3 da fase 2;
+   - fase 4: faz o mesmo, e depois os passos 2 e 3 da fase 3;
    - fase 5: copia o `api.py` da [paragem 4](#paragem-4);
    - fase 6: copia o `api.py` da paragem 4, e faz os passos 1, 3 e 4 da fase 5;
-   - fase 7: copia o `api.py` e o `test_api.py` da [paragem 6](#paragem-6), e faz o passo 3 da fase 5.
+   - fase 7: copia o `api.py` e o `test_api.py` da [pasta 08 dos exemplos](../../exemplos/python-avancado/pokemon/08-api-com-fastapi/), e faz o passo 3 da fase 5.
+
+   Nas fases 2 a 4, arranca também o servidor, como no passo 2 da fase 1.
 
 ### `No module named`, `externally-managed-environment` ou `requires the httpx package`
 
@@ -1060,24 +851,24 @@ O texto da caixa `Request body` não é JSON válido, e o `msg` diz `JSON decode
 O código tem um erro que impede o Python de o ler, e a última linha do traceback diz qual. Com o servidor a correr, o browser fica à espera e não mostra nada; nos testes, o pytest para ao recolher o ficheiro. Lê a última linha:
 
 - `SyntaxError`, com o número da linha: falta um sinal, como os dois pontos de um `def`. Corrige e guarda: o servidor arranca sozinho e responde ao pedido que ficou à espera.
-- `IndentationError`, depois do passo 4 da fase 6: uma linha ficou com espaços a mais ou a menos. Dentro do `criar_aplicacao`, as linhas da aplicação, do treinador e do ginásio começam com quatro espaços, como os decoradores e os `def` das rotas. O corpo de cada rota começa com oito. Confere com o ficheiro da [paragem 6](#paragem-6).
-- `NameError: name 'Literal' is not defined`: falta a linha `from typing import Literal` nos imports. Assim é no Python 3.9. No 3.14, as anotações só se leem quando fazem falta. O servidor arranca, mas a captura responde 500, e o traceback acaba num `PydanticUserError` que diz `is not fully defined`, "não está todo definido". Confere os imports com os do passo 1 da fase 2.
+- `IndentationError`, depois do passo 4 da fase 6: uma linha ficou com espaços a mais ou a menos. Dentro do `criar_aplicacao`, as linhas da aplicação, do treinador e do ginásio começam com quatro espaços, como os decoradores e os `def` das rotas. O corpo de cada rota começa com oito. Confere com o [`api.py` da pasta 08](../../exemplos/python-avancado/pokemon/08-api-com-fastapi/pokedex/api.py).
+- `NameError: name 'Literal' is not defined`: falta a linha `from typing import Literal` nos imports. Assim é no Python 3.9. No 3.14, as anotações só se leem quando fazem falta. O servidor arranca, mas a página `/docs` não consegue mostrar as rotas, e a captura responde 500. O traceback acaba num `PydanticUserError` que diz `is not fully defined`, "não está todo definido". Confere os imports com os do passo 1 da fase 2.
 
 ### `AttributeError: 'FixtureFunctionDefinition' object has no attribute 'post'`
 
 Um teste usa o `cliente` sem o ter como parâmetro, e o nome `cliente` é a própria fixture, e não o cliente que ela devolve. Acrescenta o parâmetro `cliente` a esse teste, como no passo 7 da fase 6.
 
-### `1 warning` no fim dos testes, depois do passo 3 da fase 5
+### Avisos no fim dos testes, depois do passo 3 da fase 5
 
-O aviso da anyio, `The anyio.abc.BlockingPortal alias is deprecated`, quer dizer que a secção do `pyproject.toml` não está como a do passo. Confirma que a guardaste e que o texto entre aspas está igual, letra a letra. Se o aviso é outro, `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated`, tens a Starlette 1: instala outra vez com o comando do passo 5 de [Preparar o projeto](#preparar-o-projeto), que pede a versão abaixo da 1.
+Vê o ficheiro por onde o aviso começa. Se é da `fastapi` ou da `starlette`, a secção do `pyproject.toml` não está como a do passo. Confirma que a guardaste e que o texto entre aspas está igual, letra a letra. Se o texto fala de `Using httpx with starlette.testclient`, o `pip` instalou outra versão da `starlette`: instala outra vez, com o comando do passo 5 de [Preparar o projeto](#preparar-o-projeto).
 
 ## Desafios
 
-Copia as pastas `pokedex` e `testes` e o `pyproject.toml` para uma pasta nova, `ginasio-desafios`, ao lado da `ginasio-com-api`, sem a pasta `.venv`. Abre a pasta nova no VS Code e prepara lá o ambiente, com os passos 3 a 5 de [Preparar o projeto](#preparar-o-projeto). A `ginasio-com-api` fica como no fim da fase 7.
+Copia as pastas `pokedex` e `testes` e o `pyproject.toml` para uma pasta nova, `ginasio-desafios`, ao lado da `ginasio-com-api`, sem a pasta `.venv`. Prepara lá o ambiente, com os passos 3 a 5 de [Preparar o projeto](#preparar-o-projeto). A `ginasio-com-api` fica como no fim da fase 7.
 
 1. Libertar um Pokémon. Acrescenta a rota `DELETE /equipa/{posicao}`, que liberta o Pokémon dessa posição da equipa, a contar de 1, e responde 200 com a equipa que fica. Uma posição que não existe responde 404. Um treinador nunca fica sem Pokémon: libertar o último responde 409, com uma mensagem. Esta é uma regra do jogo, e por isso fica no domínio: num método `libertar` do `Treinador` e numa exceção nova do `erros.py`, a `UltimoPokemon`. O menu e a janela também a podiam usar. Escreve os testes da regra no `testes/test_ginasio.py` e os da rota no `testes/test_api.py`.
 
-   Pista: o `DELETE` é mais um método do HTTP, e a aplicação tem o decorador `app.delete`, como tem o `app.get`. Lê no guia [Um parâmetro no caminho](08-api-com-fastapi.md#um-parâmetro-no-caminho). Decide quem confirma que a posição existe, a rota ou a classe, e porquê.
+   Pista: o `DELETE` é mais um método do HTTP, e a aplicação tem o decorador `app.delete`, como tem o `app.get`. Lê no guia [Onde fica cada recusa](08-api-com-fastapi.md#onde-fica-cada-recusa), no exemplo guiado. Decide que parte do trabalho é da rota e que parte é da classe, e porquê.
 
 2. O 409 no contrato. A página `/docs` mostra, em `Responses`, o 201 e o 422 da captura, e não mostra o 409, porque o código não o declara. Faz a página mostrar o 409 do `POST /equipa` e do `POST /combates`, cada um com uma descrição em português. Escreve um teste que lê o `/openapi.json` com o cliente e confirma que os dois caminhos têm a resposta 409.
 
@@ -1089,11 +880,10 @@ Copia as pastas `pokedex` e `testes` e o `pyproject.toml` para uma pasta nova, `
 
 ## Antes de terminares
 
-- [ ] O `pokedex/api.py` e o `testes/test_api.py` estão como na [paragem 6](#paragem-6).
+- [ ] O `pokedex/api.py` e o `testes/test_api.py` estão como os da [pasta 08 dos exemplos](../../exemplos/python-avancado/pokemon/08-api-com-fastapi/).
 - [ ] O `pyproject.toml` tem a secção `[project]` do passo 1 da fase 7 e a secção do pytest do passo 3 da fase 5.
 - [ ] `python -m pytest` diz `38 passed`, sem avisos.
 - [ ] O servidor arranca com `python -m uvicorn pokedex.api:app --reload`, e a página `/docs` mostra as cinco rotas.
 - [ ] O menu e a janela do tema 07 continuam a funcionar.
-- [ ] Entregaste ao professor o `pokedex/api.py` e o `testes/test_api.py`, conforme ele indicar.
 
 ![Rodapé](../../imagens/rodape.png)

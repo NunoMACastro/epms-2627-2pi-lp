@@ -22,6 +22,6 @@ pokedex-menu = "pokedex.menu:main"
 packages = ["pokedex"]
 
 [tool.pytest.ini_options]
-# O cliente de testes da Starlette avisa de uma mudança da biblioteca anyio, que
-# não vem deste código. O aviso fica escondido, para o resultado dos testes se ler.
-filterwarnings = ["ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning"]
+# As bibliotecas da API avisam de mudanças noutras bibliotecas, que não vêm deste
+# código. Os avisos delas ficam escondidos, para o resultado dos testes se ler.
+filterwarnings = ["ignore::DeprecationWarning:fastapi.*", "ignore::DeprecationWarning:starlette.*"]

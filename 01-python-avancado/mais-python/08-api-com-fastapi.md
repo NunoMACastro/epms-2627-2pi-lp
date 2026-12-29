@@ -4,7 +4,7 @@
 
 Neste guia, o ginásio Pokémon passa a responder a outros programas, pela web: uma API que mostra a equipa, captura Pokémon e faz combates, com pedidos HTTP. Escreves a API com a FastAPI, sobre o pacote `pokedex`, sem mudar as classes do jogo. No fim, testas a API com o pytest, sem servidor.
 
-Usa o pacote e o ambiente virtual do guia 07, as anotações de tipo do guia 02 e as exceções e as fixtures dos guias 04 e 05. Rever: [Um ambiente virtual isola as dependências](07-pacotes-e-serializacao.md#um-ambiente-virtual-isola-as-dependências), [Uma anotação não é uma validação](02-python-idiomatico-e-contratos.md#uma-anotação-não-é-uma-validação), [As exceções do ginásio](../04-excecoes-depuracao-e-logging.md#as-exceções-do-ginásio) e [Uma fixture prepara o que vários testes repetem](../05-testes-com-pytest.md#uma-fixture-prepara-o-que-vários-testes-repetem). Para praticar: [laboratório](08-api-com-fastapi-laboratorio.md) e [ficha de exercícios](08-api-com-fastapi-exercicios.md).
+Este guia usa o pacote e o ambiente virtual do guia 07, as anotações de tipo do guia 02 e as exceções e as fixtures dos guias 04 e 05. Rever: [Um ambiente virtual isola as dependências](07-pacotes-e-serializacao.md#um-ambiente-virtual-isola-as-dependências), [Uma anotação não é uma validação](02-python-idiomatico-e-contratos.md#uma-anotação-não-é-uma-validação), [As exceções do ginásio](../04-excecoes-depuracao-e-logging.md#as-exceções-do-ginásio) e [Uma fixture prepara o que vários testes repetem](../05-testes-com-pytest.md#uma-fixture-prepara-o-que-vários-testes-repetem). Para praticar: [laboratório](08-api-com-fastapi-laboratorio.md) e [ficha de exercícios](08-api-com-fastapi-exercicios.md).
 
 ## Neste guia
 
@@ -14,7 +14,7 @@ Usa o pacote e o ambiente virtual do guia 07, as anotações de tipo do guia 02 
 4. [Parte 4: Erros e respostas](#parte-4-erros-e-respostas)
 5. [Parte 5: Testar a API](#parte-5-testar-a-api)
 6. [Parte 6: Parâmetros, dados e outras ferramentas](#parte-6-parâmetros-dados-e-outras-ferramentas)
-7. [Exemplo guiado: o combate pela API, do contrato ao teste](#exemplo-guiado-o-combate-pela-api-do-contrato-ao-teste)
+7. [Exemplo guiado: o primeiro da equipa, do contrato ao teste](#exemplo-guiado-o-primeiro-da-equipa-do-contrato-ao-teste)
 
 ## Parte 1: O cliente, o servidor e o contrato
 
@@ -62,7 +62,7 @@ GET /equipa HTTP/1.1
 Host: 127.0.0.1:8000
 ```
 
-A barra de endereços do browser só envia pedidos `GET`. Para um `POST`, é preciso outro cliente, um programa que saiba escrever o pedido com o método e o corpo.
+A barra de endereços do browser só envia pedidos `GET`. Para um `POST`, é preciso outro cliente, um programa que saiba escrever o pedido com o método e os dados.
 
 O mesmo caminho pode ter métodos diferentes, com significados diferentes. Na API do ginásio, `GET /equipa` lê a equipa, e `POST /equipa` captura um Pokémon novo.
 
@@ -88,7 +88,7 @@ O primeiro algarismo diz a família. Um código que começa por 2 quer dizer suc
 | 422 | Unprocessable Content | Os dados do pedido não cumprem as regras, como uma vida de 151 |
 | 500 | Internal Server Error | O servidor falhou a meio, por um erro no código |
 
-Nas versões mais antigas, o 422 aparece com as palavras `Unprocessable Entity`. O número é o mesmo, e é o número que conta.
+Com um Python mais antigo, como o 3.9, o 422 aparece com as palavras `Unprocessable Entity`. O número é o mesmo, e é o número que conta.
 
 ### O JSON viaja no corpo
 
@@ -162,7 +162,7 @@ def ver_equipa() -> list[dict]:
     return [pokemon_para_dicionario(pokemon) for pokemon in treinador]
 ```
 
-Lê-se de cima para baixo. A aplicação chama-se `app`, e o `title` é o nome que aparece na página `/docs`. O treinador é o Ash do `criar_ash` do menu, criado uma vez, quando o módulo é importado, e fica em memória enquanto o servidor correr. O `@app.get("/equipa")` recebe a função `ver_equipa` e guarda-a como a função da rota `GET /equipa`, como faz a arroba de qualquer decorador. Rever: [O que faz a arroba](../03-objetos-e-composicao.md#o-que-faz-a-arroba).
+Lê-se de cima para baixo. A aplicação chama-se `app`, e o `title` é o nome dela, que vais ver mais à frente, na página `/docs`. O treinador é o Ash do `criar_ash` do menu, criado uma vez, quando o módulo é importado, e fica em memória enquanto o servidor correr. O `@app.get("/equipa")` recebe a função `ver_equipa` e guarda-a como a função da rota `GET /equipa`, como faz a arroba de qualquer decorador. Rever: [O que faz a arroba](../03-objetos-e-composicao.md#o-que-faz-a-arroba).
 
 A função não se chama aqui: é a FastAPI que a chama, sempre que chegar um pedido a essa rota, como o tkinter chama a função de um botão. Rever: [Um botão recebe o método, sem parênteses](07-pacotes-e-serializacao.md#um-botão-recebe-o-método-sem-parênteses). A função percorre o treinador e devolve uma lista de dicionários, com o `pokemon_para_dicionario`. A anotação `-> list[dict]` diz à FastAPI o que a rota devolve, e ela confirma-o antes de responder.
 
@@ -230,7 +230,14 @@ flowchart TB
     api["api.py: pedidos e respostas HTTP"] --> dominio
 ```
 
-As três interfaces chamam as mesmas classes. Uma mudança numa regra, como o tamanho máximo da equipa, faz-se num só sítio, e as três passam a cumpri-la.
+As três interfaces chamam as mesmas classes. Uma mudança numa regra, como o tamanho máximo da equipa, faz-se num só sítio, e as três passam a cumpri-la. A mesma captura, vista nas três:
+
+| | No menu | Na janela | Na API |
+| --- | --- | --- | --- |
+| Quem pede | O jogador, com a opção 2 | O jogador, com o botão "Capturar" | Um programa, com `POST /equipa` |
+| Como chegam os dados | Com o `input` | Nos campos | Em JSON, no corpo do pedido |
+| Quem captura | O `Treinador` | O `Treinador` | O `Treinador` |
+| A sétima captura | A linha `Recusado:` e a mensagem | A mensagem na etiqueta | Uma resposta com um código e a mensagem |
 
 ## Parte 3: Receber dados com validação
 
@@ -315,6 +322,18 @@ class PokemonNovo(BaseModel):
 
 Os limites da vida e do ataque não se escrevem à mão: são as constantes `VIDA_MAXIMA`, `ATAQUE_MINIMO` e `ATAQUE_MAXIMO`, importadas do `pokemon.py`, as mesmas que as propriedades do `Pokemon` usam. Se o jogo mudar a vida máxima, muda-a num só sítio, e a API passa a recusar o valor novo. A vida começa em 1, e não em 0, porque não faz sentido capturar um Pokémon já KO. Com o `Literal`, o `else` da rota só recebe o `Fogo`, e um tipo que não existe nem lá chega.
 
+Os casos que mostram onde ficam os limites, com o corpo `{"nome": "Vulpix", "tipo": "Fogo", "vida": 60, "ataque": 20}` e uma só mudança em cada linha:
+
+| O que muda no corpo | Resposta | Porquê |
+| --- | --- | --- |
+| A vida `1`, ou a vida `150` | 201 | O `ge` e o `le` aceitam o próprio limite |
+| A vida `0`, ou a vida `151` | 422 | Já passam do limite, um para cada lado |
+| O nome `""` | 422 | O `min_length=1` pede, pelo menos, um carácter |
+| O tipo `"fogo"` | 422 | O `Literal` compara o texto inteiro, com a maiúscula |
+| Sem o `ataque` | 422 | O campo não tem um valor por omissão |
+| Com `"regeneracao": 30` | 201 | O valor cumpre o modelo, mas a rota só o usa nas plantas |
+| Com um campo a mais, `"nivel": 5` | 201 | O Pydantic, por omissão, ignora os campos que o modelo não tem |
+
 <details>
 <summary>Para ires mais longe: o "60" que passa</summary>
 
@@ -367,7 +386,7 @@ Traceback (most recent call last):
 pokedex.erros.EquipaCheia: Ash já tem 6 Pokémon e não pode capturar Squirtle.
 ```
 
-O traceback tem muitos andares da FastAPI pelo meio, e lê-se de baixo para cima. A última linha diz a exceção. O andar logo acima é o do `ginasio.py`, com o `raise` do treinador, e o anterior é o do `api.py`, com a linha da rota que chamou o `capturar`. O cliente não vê nada disto: só recebe o 500, e não fica a saber que a equipa está cheia, nem que a culpa não foi dele.
+O traceback tem muitos andares da FastAPI pelo meio, e lê-se de baixo para cima. A última linha diz a exceção. O andar logo acima é o do `ginasio.py`, com o `raise` do treinador, e o anterior é o do `api.py`, com a linha da rota que chamou o `capturar`. O cliente não vê nada disto: só recebe o 500, que diz que o servidor falhou, e não fica a saber que a equipa está cheia.
 
 ### Uma recusa do jogo passa a 409
 
@@ -401,6 +420,18 @@ flowchart LR
 
 O diagrama mostra o percurso de um pedido. O Pydantic verifica o corpo primeiro, e um corpo errado volta logo com 422. Se passar, a rota chama o domínio. Uma recusa do domínio que a rota apanha volta com 409; uma que ninguém apanha, com 500. Sem recusa, volta o 201 ou o 200.
 
+O mesmo percurso, com cinco pedidos `POST /equipa`. A coluna "A rota corre?" é a que separa o 422 dos outros:
+
+| O corpo e a equipa | O modelo | A rota corre? | O treinador | Resposta | A equipa fica com |
+| --- | --- | --- | --- | --- | --- |
+| Um Squirtle certo, com dois na equipa | Aceita | Sim | Captura | 201 | 3 |
+| O tipo `"Elétrico"`, com dois na equipa | Recusa | Não | Não chega a saber | 422 | 2 |
+| Uma vida de 151, com seis na equipa | Recusa | Não | Não chega a saber | 422 | 6 |
+| Um Squirtle certo, com seis na equipa | Aceita | Sim | Lança `EquipaCheia`, e a rota apanha-a | 409 | 6 |
+| O mesmo, numa rota sem o `try` | Aceita | Sim | Lança `EquipaCheia`, e ninguém a apanha | 500 | 6 |
+
+A terceira linha tem dois problemas, e a resposta é 422: o modelo vem primeiro, e o treinador nem é chamado.
+
 ### 201 quando fica uma coisa nova
 
 Uma captura que corre bem e uma cura que corre bem não são a mesma coisa para quem as pede. A captura deixou na equipa um Pokémon que não estava lá; a cura só mudou a vida dos que já lá estavam.
@@ -411,7 +442,21 @@ Por omissão, a FastAPI responde 200. O parâmetro `status_code` do decorador mu
 
 O `POST /combates` tem de devolver o registo do combate que acabou de acontecer. O registo é um objeto `Combate`, uma dataclass, e o JSON não conhece objetos: só textos, números, booleanos, listas e dicionários.
 
-O `asdict`, do módulo `dataclasses`, recebe um objeto de uma dataclass e devolve um dicionário com os seus campos. A rota do combate acaba em `return asdict(ginasio.combates[-1])`: o último registo do histórico, o do combate que acabou de acontecer, passado a dicionário. O corpo da resposta fica `{"desafiante":"Ash","pokemon_desafiante":"Charmander","vencedor":"Misty"}`.
+O `asdict`, do módulo `dataclasses`, recebe um objeto de uma dataclass e devolve um dicionário com os seus campos. A regra do combate já existe no domínio: o `ginasio.combater(treinador)` faz o combate, guarda o registo e lança `SemPokemonComVida` quando não pode haver combate. O `ginasio` cria-se por baixo do `treinador`, com `ginasio = criar_ginasio()`, outra função do menu. A rota só chama, traduz a recusa e devolve o registo:
+
+```python
+@app.post("/combates", status_code=201)
+def desafiar() -> dict:
+    """POST /combates: o treinador desafia o ginásio; devolve o registo do combate, ou 409."""
+    try:
+        ginasio.combater(treinador)
+    except SemPokemonComVida as erro:
+        raise HTTPException(status_code=409, detail=str(erro))
+    # O asdict passa a dataclass Combate a dicionário, que a FastAPI escreve em JSON.
+    return asdict(ginasio.combates[-1])
+```
+
+A função não tem parâmetros, porque o pedido não leva corpo: quem desafia é sempre o treinador da aplicação. O `ginasio.combates[-1]` é o último registo do histórico, o do combate que acabou de acontecer, passado a dicionário. O corpo da resposta fica `{"desafiante":"Ash","pokemon_desafiante":"Charmander","vencedor":"Misty"}`.
 
 Sem o `asdict`, a rota devolvia o objeto `Combate`, e a resposta era um 500. A anotação `-> dict` diz à FastAPI o que a rota devolve, e ela confirma-o antes de responder: o terminal mostra `ResponseValidationError`, com `Input should be a valid dictionary`, "devia ser um dicionário". Aqui, ao contrário do que acontece num programa normal, a anotação é confirmada, porque é a FastAPI que a lê.
 
@@ -422,6 +467,14 @@ Sem o `asdict`, a rota devolvia o objeto `Combate`, e a resposta era um 500. A a
 Experimentar a API na página `/docs` funciona, mas é uma comparação à mão. É preciso arrancar o servidor, clicar, ler o código e o corpo, e repetir tudo a cada mudança.
 
 O **`TestClient`**, da FastAPI, é um cliente que faz os pedidos HTTP diretamente à aplicação, em memória, sem servidor nem rede. Usa a biblioteca httpx, que se instala no ambiente, como as outras. Cria-se com a aplicação, e tem um método por método do HTTP: `get` e `post`. O `post` recebe o corpo no argumento `json`, como um dicionário de Python. A resposta tem o código em `status_code`, e o método `json()` devolve o corpo já convertido em listas e dicionários.
+
+Os três clientes deste tema, lado a lado:
+
+| Cliente | Precisa do servidor a correr? | Faz pedidos `POST`? | Serve para |
+| --- | --- | --- | --- |
+| A barra de endereços do browser | Sim | Não | Ver uma rota `GET` |
+| A página `/docs` | Sim | Sim | Experimentar as rotas à mão |
+| O `TestClient` | Não | Sim | Confirmar as rotas, sempre da mesma forma |
 
 Um teste da API tem as três partes de qualquer teste: prepara o cliente, faz um pedido e confirma o código e o corpo.
 
@@ -442,13 +495,13 @@ def test_capturar_um_pokemon_responde_201_e_junta_o_a_equipa():
     assert len(cliente.get("/equipa").json()) == 3
 ```
 
-O teste confirma o código, o corpo e o efeito: depois da captura, a equipa tem três. O servidor do uvicorn não precisa de estar a correr, e os testes correm-se com `python -m pytest`, a partir da pasta do projeto. Os `print` dos combates ficam guardados pelo pytest.
+O teste confirma o código, o corpo e o efeito: depois da captura, a equipa tem três. O servidor do uvicorn não precisa de estar a correr, e os testes correm-se com `python -m pytest`, a partir da pasta do projeto. O pytest guarda os `print` dos combates, e só os mostra quando um teste falha.
 
 Quando uma rota deixa escapar uma exceção, o `TestClient` não responde 500: lança a própria exceção dentro do teste. Um teste da sétima captura, com a rota sem o `try`, falha com `pokedex.erros.EquipaCheia`, e o traceback aponta a linha da rota. É mais fácil de investigar do que um 500.
 
 ### Uma aplicação nova para cada teste
 
-O ficheiro da secção anterior cria a aplicação uma vez, no módulo `api.py`, e o cliente uma vez, no início do ficheiro de testes. Acrescenta-lhe um teste que confirma que um tipo que não existe é recusado e que a equipa fica com dois:
+Na secção anterior, a aplicação cria-se uma vez, no `api.py`, e o cliente uma vez, no início do ficheiro de testes. Acrescenta a esse ficheiro um teste que confirma que um tipo que não existe é recusado e que a equipa fica com dois:
 
 ```python
 def test_um_tipo_que_nao_existe_responde_422():
@@ -533,7 +586,7 @@ A preparação faz-se pela própria API: o teste não chega ao treinador, que es
 <details>
 <summary>Para ires mais longe: o tamanho máximo a 7 e a 5</summary>
 
-Se alguém mudar o tamanho máximo da equipa para 7, falham os dois testes: a sétima captura passa a ser aceite. Para 5, só falha o da regra. O teste da rota recebe o 409 na mesma, uma captura mais cedo, porque só confirma que a última captura é recusada. É o teste da regra que guarda o número exato.
+Se alguém mudar o tamanho máximo da equipa para 7, falham os dois testes, e também o do ficheiro com sete Pokémon: a sétima captura passa a ser aceite. Para 5, só falha o da regra. O teste da rota recebe o 409 na mesma, uma captura mais cedo, porque só confirma que a última captura é recusada. É o teste da regra que guarda o número exato.
 
 </details>
 
@@ -565,7 +618,9 @@ A posição conta de 1, como no menu, e por isso a lista usa `posicao - 1`. Uma 
 | `GET /equipa/0` | 404 | `{"detail":"Não há Pokémon na posição 0."}` |
 | `GET /equipa/dois` | 422 | Um `detail` com `loc` igual a `["path","posicao"]` e um `msg` que começa por `Input should be a valid integer` |
 
-O 404 é o "não há nada aqui" da tabela da parte 1: o pedido pede uma coisa que não existe. O 422 do `dois` vem da anotação, antes de a função correr, como no corpo, e o `loc` diz que o problema está no caminho, `path`.
+O 404 é o "não há nada neste caminho" da tabela da parte 1: o pedido pede uma coisa que não existe. O 422 do `dois` vem da anotação, antes de a função correr, como no corpo, e o `loc` diz que o problema está no caminho, `path`.
+
+A ordem das rotas conta. A FastAPI experimenta-as pela ordem em que estão escritas e fica com a primeira que serve. Uma rota `GET /equipa/total`, escrita depois do `GET /equipa/{posicao}`, nunca corria. O pedido entrava na primeira, com `total` no lugar da posição, e a resposta era 422. A rota com o caminho fixo escreve-se antes da que tem o parâmetro.
 
 <details>
 <summary>Para ires mais longe: parâmetros na query</summary>
@@ -588,7 +643,7 @@ Depois de três `POST /combates` numa aplicação nova, `/combates?vencedor=Mist
 
 ### Os dados vivem em memória
 
-O treinador e o ginásio da API são objetos em memória: existem enquanto o processo do servidor existir. Depois de um reinício do servidor, à mão ou pelo `--reload`, a equipa volta a ter só o Charmander e o Bulbasaur, sem histórico. Uma API a sério guarda os dados fora do processo, para sobreviverem a um reinício e serem os mesmos para todos os clientes. Guarda-os num ficheiro JSON, com o `guardar_treinador` e o `carregar_treinador` do pacote, ou, quando os dados crescem, numa base de dados, como o PostgreSQL das UFCD de SQL. A rota não escreve no ficheiro nem na base de dados por si: chama uma função que o faz, como chama o `capturar`.
+O treinador e o ginásio da API são objetos em memória: existem enquanto o processo do servidor existir. Depois de um reinício do servidor, à mão ou pelo `--reload`, a equipa volta a ter só o Charmander e o Bulbasaur, sem histórico. Uma API a sério guarda os dados fora do processo, para sobreviverem a um reinício e serem os mesmos para todos os clientes. Pode guardá-los num ficheiro JSON, com o `guardar_treinador` e o `carregar_treinador` do pacote, ou, quando os dados crescem, numa base de dados, como o PostgreSQL dos temas de SQL. A rota não escreve no ficheiro nem na base de dados por si: chama uma função que o faz, como chama o `capturar`.
 
 ### O Flask e o Django vieram antes
 
@@ -602,102 +657,126 @@ A FastAPI não foi a primeira forma de fazer servidores web em Python. Quando se
 
 Os três fazem servidores HTTP, e o que se aprende aqui, como as rotas, os métodos, os códigos de estado e o JSON, serve nos três.
 
-## Exemplo guiado: o combate pela API, do contrato ao teste
+## Exemplo guiado: o primeiro da equipa, do contrato ao teste
 
 ### O problema
 
-O ginásio de Cerulean já combate no menu e na janela. A API tem de permitir o mesmo a um cliente de fora: desafiar o ginásio e consultar o histórico. O combate é a rota mais interessante da API, porque muda o estado do jogo e pode ser recusada.
+Num combate, o Ash luta com o primeiro Pokémon da equipa que tenha vida. Na equipa inicial, é o Charmander, e a Misty só tem Pokémon de água: o Ash perde o primeiro combate. Com o Bulbasaur à frente, ganhava-o. Um cliente da API tem de poder escolher quem fica em primeiro.
+
+O exemplo usa quase tudo o que este guia mostrou: um parâmetro no caminho, uma regra nova no domínio, um 404, um 409 e os testes das duas camadas. A versão 08 não o tem. Para o experimentares, faz os passos numa cópia da pasta [08-api-com-fastapi](../../exemplos/python-avancado/pokemon/08-api-com-fastapi/), com um ambiente como o de [Preparar o projeto](08-api-com-fastapi-laboratorio.md#preparar-o-projeto), no laboratório.
 
 ### O contrato
 
-Antes do código, o contrato das duas rotas:
+Antes do código, a rota:
 
-| Rota | Quando corre bem | Quando recusa |
-| --- | --- | --- |
-| `POST /combates` | 201, com o registo do combate: o desafiante, o seu Pokémon e o vencedor | 409, com a mensagem do ginásio, quando um dos treinadores não tem Pokémon com vida |
-| `GET /combates` | 200, com a lista dos registos, pela ordem dos combates | Não recusa |
+| Rota | O que recebe | Quando corre bem | Quando recusa |
+| --- | --- | --- | --- |
+| `POST /equipa/{posicao}/frente` | A posição, no caminho, a contar de 1 | 200, com a equipa na ordem nova | 404, sem nenhum Pokémon nessa posição; 409, se esse Pokémon estiver KO |
 
-O `POST /combates` não leva corpo: quem desafia é sempre o treinador da aplicação, e o ginásio é sempre o de Cerulean. Responde 201 porque cada combate deixa um registo novo no histórico.
+É um `POST`, porque muda a equipa, e responde 200, porque não guarda nada novo. As duas recusas são diferentes. Uma posição 5, numa equipa de dois, pede uma coisa que não existe: 404. Um Pokémon KO existe, mas não pode lutar naquele momento, e a mesma posição era aceite depois de uma cura: 409.
 
-### A rota do combate
+### Onde fica cada recusa
 
-A regra do combate já existe no domínio: o `ginasio.combater(treinador)` faz o combate, guarda o registo e lança `SemPokemonComVida` quando não pode haver combate. A rota só tem de chamar, traduzir a recusa e devolver o registo. Dentro do `criar_aplicacao`, depois de criados o treinador e o ginásio:
+A segunda recusa é uma regra do jogo: o menu e a janela também a teriam de cumprir. Fica no domínio, numa exceção nova, no fim do `pokedex/erros.py`, e num método do `Treinador`, no `pokedex/ginasio.py`:
 
 ```python
-    @app.post("/combates", status_code=201)
-    def desafiar() -> dict:
-        """POST /combates: o treinador desafia o ginásio; devolve o registo do combate, ou 409."""
+class PokemonSemVida(ErroDoGinasio):
+    """Um Pokémon KO não pode ser o primeiro da equipa."""
+```
+
+```python
+    def por_a_frente(self, posicao: int) -> None:
+        """Passa o Pokémon dessa posição, a contar de 1, para o início da equipa.
+
+        Quem chama garante que a posição existe. Um Pokémon KO não passa para a
+        frente: lança PokemonSemVida, e a equipa fica como estava.
+        """
+        pokemon = self.equipa[posicao - 1]
+        if pokemon.vida == 0:
+            raise PokemonSemVida(f"{pokemon.nome} está KO e não pode ser o primeiro.")
+        self.equipa.remove(pokemon)
+        self.equipa.insert(0, pokemon)
+```
+
+O `remove` tira o Pokémon da lista, e o `insert(0, ...)` põe-no no início. A recusa vem antes da mudança, como em todas as regras do jogo. O import dos erros, no `ginasio.py`, ganha a `PokemonSemVida`.
+
+A primeira recusa é do pedido: a posição é a forma de o cliente dizer de que Pokémon fala. Fica na rota.
+
+### A rota
+
+No `pokedex/api.py`, o import dos erros ganha também a `PokemonSemVida`. Dentro do `criar_aplicacao`, a seguir às rotas da equipa:
+
+```python
+    @app.post("/equipa/{posicao}/frente")
+    def por_a_frente(posicao: int) -> list[dict]:
+        """POST /equipa/{posicao}/frente: esse Pokémon passa a ser o primeiro da equipa, ou 404, ou 409."""
+        if not 1 <= posicao <= len(treinador.equipa):
+            raise HTTPException(status_code=404, detail=f"Não há Pokémon na posição {posicao}.")
         try:
-            ginasio.combater(treinador)
-        except SemPokemonComVida as erro:
+            treinador.por_a_frente(posicao)
+        except PokemonSemVida as erro:
             raise HTTPException(status_code=409, detail=str(erro))
-        # O asdict passa a dataclass Combate a dicionário, que a FastAPI escreve em JSON.
-        return asdict(ginasio.combates[-1])
+        return ver_equipa()
 ```
 
-A função não tem parâmetros, porque o pedido não leva corpo nem parâmetros. A recusa do ginásio chega como exceção, como no menu, e vira um 409, com a mensagem. Quando o combate corre bem, a função devolve o último registo, em dicionário.
+Lê-se pela ordem das recusas: primeiro o 404, depois a chamada ao domínio, dentro do `try`, e só no fim a resposta. A função de uma rota continua a ser uma função: por isso, esta pode chamar o `ver_equipa`, para devolver a equipa na ordem nova.
 
-### Quatro combates seguidos
+### O que muda no combate
 
-Com o servidor acabado de arrancar, quatro `POST /combates` seguidos dão quatro respostas diferentes. O Ash tem o Charmander, com 90 de vida, e o Bulbasaur, com 110. A Misty, a líder, tem a Starmie, com 120, e o Staryu, com 80, e escolhe sempre o que tem mais vida. O Ash escolhe o primeiro com vida.
+Duas APIs acabadas de arrancar, e os mesmos pedidos `POST /combates`. Na segunda, faz-se antes um `POST /equipa/2/frente`. A Misty escolhe sempre o que tem mais vida:
 
-| Combate | Ash luta com | Misty luta com | O que acontece | Resposta |
-| --- | --- | --- | --- | --- |
-| 1.º | Charmander (90) | Starmie (120) | A água tira o dobro ao fogo; o Charmander fica KO e a Starmie fica com 40 | 201, vencedor Misty |
-| 2.º | Bulbasaur (110) | Staryu (80), agora o que tem mais vida | A planta tira o dobro à água; o Staryu fica KO e o Bulbasaur com 85 | 201, vencedor Ash |
-| 3.º | Bulbasaur (85) | Starmie (40) | Um só ataque de 50 deixa a Starmie KO | 201, vencedor Ash |
-| 4.º | Bulbasaur (85) | Ninguém: a Misty não tem Pokémon com vida | O ginásio lança `SemPokemonComVida`, e a rota traduz | 409 |
+| Combate | Com o Charmander à frente | Com o Bulbasaur à frente |
+| --- | --- | --- |
+| 1.º | Charmander (90) contra Starmie (120): 201, vence a Misty | Bulbasaur (110) contra Starmie (120): 201, vence o Ash |
+| 2.º | Bulbasaur (110) contra Staryu (80): 201, vence o Ash | Bulbasaur (40) contra Staryu (80): 201, vence o Ash |
+| 3.º | Bulbasaur (85) contra Starmie (40): 201, vence o Ash | A Misty não tem Pokémon com vida: 409 |
+| 4.º | A Misty não tem Pokémon com vida: 409 | 409 outra vez |
 
-Os corpos das quatro respostas são estes:
-
-```text
-{"desafiante":"Ash","pokemon_desafiante":"Charmander","vencedor":"Misty"}
-{"desafiante":"Ash","pokemon_desafiante":"Bulbasaur","vencedor":"Ash"}
-{"desafiante":"Ash","pokemon_desafiante":"Bulbasaur","vencedor":"Ash"}
-{"detail":"Não há combate em Cerulean: um dos treinadores não tem Pokémon com vida."}
-```
-
-Os ataques não aparecem nas respostas. Aparecem no terminal do uvicorn, porque são os `print` do `atacar` e do `combater`. No quarto pedido, aparece lá também a linha do registo `Combate recusado em Cerulean: Ash contra Misty, sem Pokémon com vida.`, que o ginásio escreve com o `logger.warning`.
-
-Um `POST /equipa/curar` a seguir cura a equipa do Ash, e não a da Misty. O quinto combate continua a responder 409.
-
-### O histórico
-
-O `GET /combates` devolve todos os registos, cada um passado a dicionário com o `asdict`:
-
-```python
-    @app.get("/combates")
-    def historico() -> list[dict]:
-        """GET /combates: devolve o histórico dos combates do ginásio."""
-        return [asdict(combate) for combate in ginasio.combates]
-```
-
-Depois dos quatro pedidos, devolve a lista com os três primeiros corpos, pela ordem dos combates. O quarto não está lá, porque não houve combate: o `combater` recusou antes de guardar o registo.
+Na segunda API, o Charmander nem chega a lutar. Na primeira, fica KO logo no primeiro combate. A partir daí, um `POST /equipa/1/frente` responde 409, com `Charmander está KO e não pode ser o primeiro.`
 
 ### Os testes
 
-Os dois testes do combate, no `testes/test_api.py`, recebem um cliente novo da fixture:
+O teste da regra fica no `testes/test_ginasio.py`, com a `PokemonSemVida` no import dos erros. O Bulbasaur nasce KO, com 0 de vida:
 
 ```python
-def test_um_combate_responde_201_e_fica_no_historico(cliente):
-    """POST /combates faz o combate, e GET /combates mostra-o no histórico."""
-    resposta = cliente.post("/combates")
+def test_um_pokemon_ko_nao_fica_em_primeiro():
+    """A recusa vem antes da mudança: a equipa fica pela mesma ordem."""
+    ash = Treinador.com_equipa("Ash", [PokemonFogo("Charmander", 90, 40), PokemonPlanta("Bulbasaur", 0, 25, 20)])
 
-    assert resposta.status_code == 201
-    assert resposta.json() == {"desafiante": "Ash", "pokemon_desafiante": "Charmander", "vencedor": "Misty"}
-    assert cliente.get("/combates").json() == [resposta.json()]
+    with pytest.raises(PokemonSemVida):
+        ash.por_a_frente(2)
 
-
-def test_sem_pokemon_com_vida_o_combate_responde_409(cliente):
-    """Depois de a Misty ficar sem Pokémon com vida, o combate seguinte responde 409."""
-    codigos = [cliente.post("/combates").status_code for _ in range(4)]
-
-    assert codigos == [201, 201, 201, 409]
+    assert [pokemon.nome for pokemon in ash] == ["Charmander", "Bulbasaur"]
 ```
 
-O primeiro confirma o contrato do `POST /combates` e a ligação ao `GET /combates`: o registo que voltou é o que ficou no histórico. O segundo é a tabela dos quatro combates, numa linha: uma list comprehension faz os quatro pedidos e guarda os códigos. Se a fixture desse o mesmo ginásio aos dois testes, o segundo começava depois do primeiro combate, e os códigos seriam `[201, 201, 409, 409]`.
+Os da rota ficam no `testes/test_api.py`:
 
-Com os 31 testes que o pacote já tinha e os 7 do `testes/test_api.py`, o `python -m pytest` diz `38 passed`. O menu e a janela continuam a correr como antes, sobre as mesmas classes.
+```python
+def test_o_escolhido_passa_a_ser_o_primeiro_e_luta(cliente):
+    """POST /equipa/2/frente põe o Bulbasaur à frente, e é ele que luta."""
+    resposta = cliente.post("/equipa/2/frente")
+
+    assert resposta.status_code == 200
+    assert [pokemon["nome"] for pokemon in resposta.json()] == ["Bulbasaur", "Charmander"]
+    assert cliente.post("/combates").json()["pokemon_desafiante"] == "Bulbasaur"
+
+
+def test_uma_posicao_sem_pokemon_responde_404(cliente):
+    """A equipa tem dois: a posição 3 não existe."""
+    assert cliente.post("/equipa/3/frente").status_code == 404
+
+
+def test_um_pokemon_ko_nao_passa_para_a_frente(cliente):
+    """Depois do primeiro combate, o Charmander está KO: 409, com a mensagem do treinador."""
+    cliente.post("/combates")
+
+    resposta = cliente.post("/equipa/1/frente")
+
+    assert resposta.status_code == 409
+    assert "Charmander está KO" in resposta.json()["detail"]
+```
+
+O 409 prepara-se pela própria API, com um combate. Com os 38 testes da versão 08 e estes quatro, o `python -m pytest` diz `42 passed`. O menu e a janela não mudaram, e podem usar o método novo quando quiserem.
 
 ## Erros frequentes
 
@@ -739,7 +818,7 @@ No `Try it out`, o texto do corpo não é JSON válido, e o `msg` diz `JSON deco
 
 ## O que vem a seguir
 
-Na UFCD de SQL, os dados passam a viver numa base de dados PostgreSQL, que os programas em Python consultam e mudam com SQL.
+Uma API a sério guarda os dados numa base de dados. Na [Integração com o Python](../../02-sql-fundamentos/05-integracao-com-o-python.md), dos temas de SQL, um programa em Python lê e muda uma base de dados PostgreSQL. Uma rota pode chamar essas funções, como aqui chama o `capturar`.
 
 ## Para saber mais
 
