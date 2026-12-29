@@ -33,17 +33,17 @@ pokemon-sql/
 
 ## Preparar o projeto
 
-1. Cria uma pasta nova, `pokemon-sql`, onde guardas os trabalhos da disciplina, fora da pasta do repositório dos alunos, se a tiveres no computador. Abre-a no VS Code, com a opção `Open Folder...` do menu File. Abre um terminal no menu Terminal, com a opção New Terminal, e escreve `pwd`. O que deves ver: o caminho da tua pasta, a acabar em `pokemon-sql`.
+1. Na pasta onde guardas os trabalhos da disciplina, cria uma pasta nova, `pokemon-sql`. Não a cries dentro da pasta do repositório dos alunos, se a tiveres no computador. Abre-a no VS Code, com a opção `Open Folder...` do menu File. Abre um terminal no menu Terminal, com a opção New Terminal, e escreve `pwd`. O que deves ver: o caminho da tua pasta, a acabar em `pokemon-sql`.
 
-2. Copia para a pasta o [`compose.yaml`](../../exemplos/sql-fundamentos/pokemon/01-modelo-relacional-e-postgresql/compose.yaml), o [`pokemon.sql`](../../exemplos/sql-fundamentos/pokemon/01-modelo-relacional-e-postgresql/pokemon.sql) e o [`.gitignore`](../../exemplos/sql-fundamentos/pokemon/01-modelo-relacional-e-postgresql/.gitignore) dos exemplos. Para cada um: abre-o, copia tudo, cria no painel Explorer do VS Code um ficheiro com o mesmo nome, cola e guarda. O `compose.yaml` diz ao Docker que servidor arrancar, o `pokemon.sql` cria as tabelas e os dados da base, e o `.gitignore` diz ao Git que ficheiros deixar de fora.
+2. Copia para a tua pasta três ficheiros da [versão 01 dos exemplos](../../exemplos/sql-fundamentos/pokemon/01-modelo-relacional-e-postgresql/): o `compose.yaml`, o `pokemon.sql` e o `.gitignore`. Se tens o repositório dos alunos no computador, copia-os de lá. Se não, abre cada um no GitHub e descarrega-o, com o botão Download raw file. Confirma os três nomes no painel Explorer. O do `.gitignore` começa por um ponto: se faltar, muda o nome do ficheiro. No Finder do macOS, os ficheiros que começam por um ponto estão escondidos, e o Cmd+Shift+ponto mostra-os. O `compose.yaml` diz ao Docker que servidor arrancar, o `pokemon.sql` cria as tabelas e os dados da base, e o `.gitignore` diz ao Git que ficheiros deixar de fora.
 
-3. Cria o ficheiro `.env`, que guarda a palavra-passe do servidor. No painel Explorer, cria um ficheiro chamado `.env`, com o ponto no início e sem mais nada no nome. Escreve nele esta linha, com uma palavra-passe tua no lugar de `escolhe-uma-palavra-passe`:
+3. Cria o ficheiro `.env`, que guarda a palavra-passe do servidor. Cria-o no painel Explorer. O nome é só `.env`, com o ponto no início. Escolhe uma palavra-passe só com letras e números, que não uses noutro sítio. Um `$`, por exemplo, faz o Docker cortá-la. Escreve esta linha, com a tua no lugar de `escolheUmaPalavraPasse`:
 
    ```text
-   POSTGRES_PASSWORD=escolhe-uma-palavra-passe
+   POSTGRES_PASSWORD=escolheUmaPalavraPasse
    ```
 
-   Guarda o ficheiro. A palavra-passe fica no `.env`, e não no `compose.yaml`, para poderes mostrar e partilhar o `compose.yaml` sem ela. O `.gitignore` que copiaste deixa o `.env` fora do Git. Escolhe uma que não uses noutro sítio e não leve espaços, e não a esqueças: vais precisar dela na fase 8.
+   Guarda o ficheiro. A palavra-passe fica no `.env`, e não no `compose.yaml`, para poderes mostrar e partilhar o `compose.yaml` sem ela. O `.gitignore` que copiaste deixa o `.env` fora do Git. Não a esqueças: vais precisar dela na fase 8.
 
 4. Confirma que o Docker Desktop está a funcionar:
 
@@ -88,17 +88,17 @@ Arrancas o servidor PostgreSQL dentro do Docker, e ele cria a base de dados `pok
 
    O que deves ver: muitas linhas, que começam por `db-1  |`. A meio, há cinco linhas `CREATE TABLE` e cinco linhas `INSERT`: são o `pokemon.sql` a criar as tabelas e os dados. A última linha acaba em `database system is ready to accept connections`, "o sistema de base de dados está pronto para aceitar ligações".
 
+Os dados ficam guardados no Docker deste computador. Na aula seguinte, o `docker compose up -d` arranca o mesmo servidor, com os mesmos dados. O `pokemon.sql` não volta a correr, porque a base já existe.
+
 ### Paragem 1
 
 O servidor está a correr e já tem a base de dados `pokemon`, com as tabelas e os dados do `pokemon.sql`. Confirmas com o `docker compose ps`, que mostra o `db` com `Up`.
-
-Pensa antes de continuares: se desligares o computador, perdes a base de dados? A resposta: não, se voltares a este computador. Os dados ficam guardados no Docker deste computador, e na aula seguinte o `docker compose up -d` arranca o mesmo servidor, com os mesmos dados. O `pokemon.sql` não volta a correr, porque a base já existe.
 
 ## Fase 2: O cliente faz as perguntas
 
 Entras na base de dados com o `psql`, o cliente do terminal, e usas os primeiros comandos do psql. Rever: [O cliente faz as perguntas](../01-modelo-relacional-e-postgresql.md#o-cliente-faz-as-perguntas).
 
-1. Entra no `psql`. O `exec db` corre um programa dentro do servidor `db`, e o programa é o `psql`, com o utilizador `postgres` e a base `pokemon`:
+1. Entra no `psql`. O `exec db` corre um programa no Docker, junto do servidor `db`, e o programa é o `psql`, com o utilizador `postgres` e a base `pokemon`:
 
    ```bash
    docker compose exec db psql -U postgres -d pokemon
@@ -136,8 +136,6 @@ Entras na base de dados com o `psql`, o cliente do terminal, e usas os primeiros
 ### Paragem 2
 
 Entras e sais do `psql`, e o `\dt` mostra as cinco tabelas da base `pokemon`.
-
-Pensa antes de continuares: o `\dt` é SQL? A resposta: não. É um comando do psql, porque começa por `\`, e só o `psql` o entende. Mostra que tabelas há, mas não mostra os dados que estão nelas.
 
 ## Fase 3: O SQL pergunta, e o SGBD responde
 
@@ -178,13 +176,11 @@ Escreves a primeira consulta em SQL e começas o `consultas.sql`, onde guardas a
    SELECT * FROM especies;
    ```
 
-   Copia a das espécies para o `psql` e corre-a. O que deves ver: sete linhas, do `Charmander` ao `Onix`, cada uma com um número na coluna `tipo_id`.
+   Copia a das espécies para o `psql` e corre-a. O que deves ver: sete linhas, do `Charmander` ao `Onix`, cada uma com um número na coluna `tipo_id`. São as colunas todas, porque a consulta tem o `*`.
 
 ### Paragem 3
 
 O `consultas.sql` tem três consultas, e cada uma corre no `psql` e mostra uma tabela inteira.
-
-Pensa antes de continuares: o que faz o `*` no `SELECT * FROM especies;`? A resposta: pede todas as colunas da tabela. Por isso, a resposta tem o `id`, o `nome` e o `tipo_id`.
 
 ## Fase 4: Escolher as colunas
 
@@ -193,37 +189,36 @@ Pedes só as colunas de que precisas, pelos seus nomes. Rever: [Escolher as colu
 1. Antes de correres, prevê: quantas linhas e quantas colunas tem a resposta desta consulta? Depois, corre-a no `psql`:
 
    ```sql
-   SELECT nome, cidade FROM treinadores;
+   SELECT cidade, data FROM combates;
    ```
 
    O que deves ver:
 
    ```text
-    nome  |  cidade
-   -------+----------
-    Ash   | Pallet
-    Misty | Cerulean
-    Brock | Pewter
-    Gary  | Pallet
-   (4 rows)
+     cidade  |    data
+   ----------+------------
+    Cerulean | 2026-11-03
+    Cerulean | 2026-11-03
+    Pewter   | 2026-11-10
+   (3 rows)
    ```
 
-   São quatro linhas e duas colunas. A consulta escolhe as colunas, mas continuam a aparecer todos os treinadores.
+   São três linhas e duas colunas. A consulta escolhe as colunas, mas continuam a aparecer todos os combates.
 
 2. Junta-a ao `consultas.sql`, no fim, com o seu comentário:
 
    ```sql
-   -- O nome e a cidade de cada treinador.
-   SELECT nome, cidade FROM treinadores;
+   -- A cidade e a data de cada combate.
+   SELECT cidade, data FROM combates;
    ```
 
-3. Experimenta um engano de propósito: corre a mesma consulta sem a vírgula, `SELECT nome cidade FROM treinadores;`. O que deves ver: uma só coluna, chamada `cidade`, com os nomes dos treinadores. Isto acontece porque, sem a vírgula, o PostgreSQL lê `cidade` como um nome novo para a coluna `nome`. Não dá erro, e por isso é fácil não reparar. Esta consulta não vai para o `consultas.sql`.
+3. Experimenta um engano de propósito: corre a mesma consulta sem a vírgula, `SELECT cidade data FROM combates;`. O que deves ver: uma só coluna, chamada `data`, com as cidades. É o engano do guia: sem a vírgula, `data` passa a ser um nome novo para a coluna `cidade`. Não dá erro, e por isso é fácil não reparar. Esta consulta não vai para o `consultas.sql`.
+
+4. Muda a consulta para mostrar a data antes da cidade, e corre-a. O que deves ver, na primeira linha: `2026-11-03 | Cerulean`. As colunas aparecem pela ordem em que as escreves. Esta também não vai para o ficheiro.
 
 ### Paragem 4
 
-O `consultas.sql` tem quatro consultas, e a última mostra só o nome e a cidade dos treinadores.
-
-Pensa antes de continuares: que consulta mostra a cidade antes do nome? A resposta: `SELECT cidade, nome FROM treinadores;`. As colunas aparecem pela ordem em que as escreves.
+O `consultas.sql` tem quatro consultas, e a última mostra só a cidade e a data dos combates.
 
 ## Fase 5: Cada coluna tem um tipo de dados
 
@@ -240,7 +235,7 @@ Vês o tipo de dados de cada coluna com o `\d`. Rever: [Cada coluna tem um tipo 
     cidade | character varying(30) |           | not null |
    ```
 
-   O `id` é um número inteiro, e o `nome` e a `cidade` são textos com 30 caracteres no máximo. O `not null`, nas três, quer dizer que nenhuma pode ficar sem valor. Por baixo, há mais linhas, com outras regras da tabela. Se o terminal mostrar `(END)` ou `:` na última linha, carrega em `q` para voltares ao `pokemon=#`.
+   O `id` é um número inteiro, e o `nome` e a `cidade` são textos com 30 caracteres no máximo. O `not null`, nas três, quer dizer que nenhuma pode ficar sem valor. Por baixo, há mais linhas, com outras regras da tabela. Se o terminal mostrar `(END)` ou `:` na última linha, a resposta não coube toda: carrega em espaço para veres o resto, e depois em `q` para voltares ao `pokemon=#`.
 
 2. Vê as colunas da tabela `combates`, com `\d combates`. O que deves ver, no início:
 
@@ -258,11 +253,17 @@ Vês o tipo de dados de cada coluna com o `\d`. Rever: [Cada coluna tem um tipo 
 
    A `data` é do tipo `date`, uma data; as outras colunas são números inteiros e texto.
 
+3. Pede ao servidor uma data que não existe, o dia 30 de fevereiro. O `DATE`, antes do texto, manda-o ler o texto como uma data. A consulta não tem `FROM`, porque não lê nenhuma tabela:
+
+   ```sql
+   SELECT DATE '2026-02-30';
+   ```
+
+   O que deves ver, na primeira linha: `ERROR:  date/time field value out of range: "2026-02-30"`, "valor fora dos limites". Numa coluna de texto, a data errada ficava guardada sem aviso. Experimenta com `'2026-02-28'`: essa existe, e a resposta é a data.
+
 ### Paragem 5
 
 Sabes ler, no `\d` de uma tabela, o nome de cada coluna e o tipo de dados dela.
-
-Pensa antes de continuares: porque é que a coluna `data` é do tipo de dados `date` e não um texto? A resposta: com o tipo `date`, o SGBD sabe que é uma data. Recusa uma data que não existe, como `'2026-02-30'`, que num texto ficava guardada sem aviso.
 
 ## Fase 6: O NULL quer dizer que não há valor
 
@@ -287,7 +288,7 @@ Encontras o NULL no combate sem vencedor e distingue-lo do zero e do texto vazio
 
    O combate 3 tem a `vencedor_id` vazia: é o NULL, porque o combate ainda não acabou.
 
-2. Antes de correres, prevê: na tabela `combates`, que colunas podem ficar sem valor? Depois, escreve outra vez `\d combates` e olha para a coluna `Nullable`. O que deves ver: só a `vencedor_id` tem a `Nullable` vazia, sem `not null`. É a única coluna dos combates que aceita o NULL, porque todas as outras se sabem quando o combate começa.
+2. No `\d combates` da fase 5, só a `vencedor_id` tinha a `Nullable` vazia, sem `not null`. É a única coluna dos combates que aceita o NULL, porque todas as outras se sabem quando o combate começa. Prevê: que coluna dos Pokémon capturados pode ficar sem valor? Depois, corre `\d pokemons`. O que deves ver: só a `alcunha` tem a `Nullable` vazia, porque nem todos os Pokémon têm uma.
 
 3. Pede ao `psql` que escreva o NULL, para não o confundires com um texto vazio. Escreve `\pset null '(nulo)'` e carrega em Enter. O que deves ver: `Null display is "(nulo)".`. Corre outra vez a consulta dos combates: no combate 3, aparece `(nulo)` na `vencedor_id`.
 
@@ -327,11 +328,9 @@ Encontras o NULL no combate sem vencedor e distingue-lo do zero e do texto vazio
 
 No `psql`, o NULL aparece como `(nulo)`, e distingue-lo do zero e do texto vazio.
 
-Pensa antes de continuares: que diferença há entre a alcunha do primeiro Pokémon e a do quinto? A resposta: o primeiro não tem alcunha, e a célula tem o NULL. O quinto tem uma alcunha, que é um texto vazio, `''`.
-
 ## Fase 7: A chave estrangeira aponta para outra tabela
 
-Encontras as chaves da tabela `pokemons` e segues as chaves estrangeiras à mão, para saber de quem é cada Pokémon. Rever: [A chave estrangeira aponta para outra tabela](../01-modelo-relacional-e-postgresql.md#a-chave-estrangeira-aponta-para-outra-tabela) e [A chave primária identifica cada linha](../01-modelo-relacional-e-postgresql.md#a-chave-primária-identifica-cada-linha).
+Encontras as chaves da tabela `pokemons` e segues as chaves estrangeiras à mão, com uma consulta de cada vez, para saber de quem é cada Pokémon. Rever: [A chave estrangeira aponta para outra tabela](../01-modelo-relacional-e-postgresql.md#a-chave-estrangeira-aponta-para-outra-tabela) e [A chave primária identifica cada linha](../01-modelo-relacional-e-postgresql.md#a-chave-primária-identifica-cada-linha).
 
 1. Escreve `\d pokemons` e lê as linhas de baixo. O que deves ver, depois das colunas:
 
@@ -392,8 +391,8 @@ SELECT * FROM tipos;
 -- As espécies, com o número do tipo de cada uma.
 SELECT * FROM especies;
 
--- O nome e a cidade de cada treinador.
-SELECT nome, cidade FROM treinadores;
+-- A cidade e a data de cada combate.
+SELECT cidade, data FROM combates;
 
 -- Os combates. O combate 3 ainda não tem vencedor.
 SELECT * FROM combates;
@@ -413,15 +412,13 @@ SELECT id, nome FROM treinadores;
 
 As consultas estão pela ordem das fases, cada uma com um comentário a dizer o que mostra. Só tem SQL: os comandos do psql, como o `\pset`, ficaram de fora.
 
-Pensa antes de continuares: porque é que a tabela `treinadores` não tem uma coluna com os Pokémon de cada treinador? A resposta: uma célula guarda um só valor, e um treinador pode ter muitos Pokémon. Por isso, a chave estrangeira fica do lado dos muitos, em cada Pokémon.
-
 ## Fase 8: A mesma consulta no pgAdmin
 
 Ligas o pgAdmin ao teu servidor e corres nele as consultas do `consultas.sql`. O pgAdmin é outro cliente, e o SQL é o mesmo. Rever: [A mesma consulta no pgAdmin](../01-modelo-relacional-e-postgresql.md#a-mesma-consulta-no-pgadmin).
 
 1. Abre o pgAdmin. Na árvore do lado esquerdo, clica com o botão direito em `Servers` e escolhe `Register`, depois `Server...`. Abre-se a janela `Register - Server`.
 
-2. No separador `General`, escreve `Pokémon` no campo `Name`. É só o nome com que o servidor aparece na árvore.
+2. No separador `General`, escreve `Ginásio` no campo `Name`. É só o nome com que o servidor aparece na árvore.
 
 3. No separador `Connection`, preenche estes campos e deixa os outros como estão:
 
@@ -431,13 +428,13 @@ Ligas o pgAdmin ao teu servidor e corres nele as consultas do `consultas.sql`. O
    - `Password`: a palavra-passe que escreveste no `.env`.
    - `Save password?`: ligado, para o pgAdmin não ta pedir de cada vez.
 
-   Carrega em `Save`. O que deves ver: o servidor `Pokémon` na árvore, debaixo de `Servers`. Se aparecer uma mensagem de erro, vê [Se alguma coisa falhar](#se-alguma-coisa-falhar).
+   Carrega em `Save`. O que deves ver: o servidor `Ginásio` na árvore, debaixo de `Servers`. Se aparecer uma mensagem de erro, vê [Se alguma coisa falhar](#se-alguma-coisa-falhar).
 
-4. Abre, na árvore, `Pokémon`, depois `Databases`. O que deves ver: duas bases, `pokemon` e `postgres`. A `postgres` é a que o PostgreSQL cria para uso próprio. Dentro de `pokemon`, as tabelas estão em `Schemas`, `public`, `Tables`.
+4. Abre, na árvore, `Ginásio`, depois `Databases`. O que deves ver: duas bases, `pokemon` e `postgres`. A `postgres` é a que o PostgreSQL cria para uso próprio. Dentro de `pokemon`, as tabelas estão em `Schemas`, `public`, `Tables`.
 
 5. Clica na base `pokemon` e escolhe a opção `Query Tool` do menu Tools. Abre-se um separador novo, com um espaço para escrever SQL. Copia para lá o conteúdo do `consultas.sql`.
 
-6. Seleciona, com o rato, a linha `SELECT * FROM pokemons;` e carrega em F5. O pgAdmin corre só o texto selecionado. O que deves ver: no separador `Data Output`, por baixo, uma grelha com os seis Pokémon. Por baixo do nome de cada coluna, aparece o tipo de dados dela, e a coluna `id` tem `[PK]`, a marca da chave primária. As alcunhas sem valor aparecem como `[null]`, e a alcunha vazia do quinto Pokémon aparece em branco. Se carregares em F5 sem selecionar nada, o pgAdmin corre todas as consultas, mas a grelha só mostra a resposta da última.
+6. Seleciona, com o rato, a linha `SELECT * FROM pokemons;` e carrega em F5. O pgAdmin corre só o texto selecionado. O que deves ver: no separador `Data Output`, por baixo, uma grelha com os seis Pokémon. Por baixo do nome de cada coluna, aparece o tipo de dados dela, e a coluna `id` tem `[PK]`, a marca da chave primária. As alcunhas sem valor aparecem como `[null]`, e a alcunha vazia do quinto Pokémon aparece em branco. Se carregares em F5 sem selecionar nada, o pgAdmin corre todas as consultas, mas a grelha só mostra a resposta da última. São os mesmos dados que viste no `psql`: os dois clientes falam com o mesmo servidor.
 
 7. Provoca um erro de propósito: numa linha nova da Query Tool, escreve `\dt`, seleciona-a e carrega em F5. O que deves ver, no separador `Messages`: `ERROR: syntax error at or near "\"`. Isto acontece porque o `\dt` é um comando do psql, e o pgAdmin envia o texto ao servidor como SQL, onde a barra não quer dizer nada. Apaga a linha.
 
@@ -446,8 +443,6 @@ Ligas o pgAdmin ao teu servidor e corres nele as consultas do `consultas.sql`. O
 ### Paragem 8
 
 O pgAdmin está ligado ao teu servidor, corre as consultas do `consultas.sql` e desenha o modelo da base.
-
-Pensa antes de continuares: o `psql` e o pgAdmin mostram os mesmos dados? A resposta: sim. São dois clientes ligados ao mesmo servidor e à mesma base de dados, e a mesma consulta dá a mesma resposta nos dois. Muda só a forma de a mostrar: texto no `psql`, uma grelha no pgAdmin.
 
 ## Se alguma coisa falhar
 
@@ -479,6 +474,10 @@ O `pokemon.sql` não estava na pasta, ou tinha outro nome, no primeiro `docker c
 ### `Did not find any relations.`, ou faltam tabelas
 
 A base `pokemon` existe, mas está vazia ou incompleta: o `pokemon.sql` estava vazio, ou a cópia ficou a meio, no primeiro `docker compose up -d`. O `docker compose logs db` mostra linhas com `ERROR` no sítio onde o ficheiro falhou. Sai do `psql`, apaga o servidor e os dados com `docker compose down -v`, copia outra vez o `pokemon.sql` inteiro e corre `docker compose up -d`.
+
+### O início da linha é `pokemon'#`, e nada responde
+
+Falta a plica que fecha um texto, e o `psql` acha que tudo o que escreves ainda é texto, também o `;` e o `\q`. Carrega em Ctrl+C, que deita fora o que estava escrito, e escreve o comando outra vez, com as duas plicas.
 
 ### O terminal mostra `(END)` ou `:` na última linha
 

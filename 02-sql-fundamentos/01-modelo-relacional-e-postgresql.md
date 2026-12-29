@@ -46,7 +46,7 @@ flowchart LR
 
 O diagrama mostra os dois clientes, à esquerda, a enviar perguntas ao mesmo servidor, que guarda a base de dados `pokemon`. A resposta faz o caminho contrário, do servidor para o cliente que perguntou.
 
-Entras no `psql` com um comando do Docker: o `docker compose exec db` corre o `psql` no Docker, junto do servidor, a que o `compose.yaml` chama `db`. O `-U postgres` diz o utilizador com que te ligas, e o `-d pokemon` diz a base de dados:
+Entras no `psql` com um comando do Docker: o `db` é o nome que o `compose.yaml` dá ao servidor, e o `docker compose exec db` corre o `psql` no Docker, junto dele. O `-U postgres` diz o utilizador com que te ligas, e o `-d pokemon` diz a base de dados:
 
 ```bash
 docker compose exec db psql -U postgres -d pokemon
@@ -76,7 +76,7 @@ pokemon=# \dt
 (5 rows)
 ```
 
-A resposta está em inglês. "List of relations" é a lista das tabelas, e a coluna `Name` tem o nome de cada uma: a base `pokemon` tem cinco. As colunas `Schema` e `Owner` dizem onde a tabela está arrumada e quem a criou, e neste tema são sempre `public` e `postgres`. O `(5 rows)`, "5 linhas", diz quantas linhas tem a resposta.
+A resposta está em inglês. "List of relations" é a lista das tabelas, e a coluna `Name` tem o nome de cada uma: a base `pokemon` tem cinco. As colunas `Schema` e `Owner` dizem onde a tabela está arrumada e quem a criou, e neste tema são sempre `public` e `postgres`. O `(5 rows)` diz quantas linhas tem a resposta.
 
 ## Parte 2: Tabelas e consultas
 
@@ -186,7 +186,7 @@ Numa lista do Python, a vida de um Pokémon pode ser `90` num dicionário e `"no
 | --- | --- | --- | --- |
 | `INTEGER` | Números inteiros | `90` | `int` |
 | `VARCHAR(30)` | Texto, com 30 caracteres no máximo | `'Misty'` | `str`, sem limite |
-| `DATE` | Uma data, no formato ano-mês-dia | `'2026-11-03'` | sem tipo básico |
+| `DATE` | Uma data, no formato ano-mês-dia | `'2026-11-03'` | `date`, do módulo `datetime` |
 
 Em SQL, um texto e uma data escrevem-se entre plicas, `'Misty'`, e não entre aspas. O número entre parênteses do `VARCHAR` é o limite: um nome com 31 letras não cabe numa coluna `VARCHAR(30)`, e o SGBD recusa-o.
 
@@ -223,31 +223,23 @@ for treinador in treinadores:
 
 A consulta `SELECT nome, cidade FROM treinadores;`, de [Escolher as colunas](#escolher-as-colunas), dá a mesma lista sem ciclo nenhum. Em SQL, dizes que resultado queres, as colunas e a tabela, e não como se chega lá. Quem decide como percorrer as linhas é o servidor.
 
-Quando a consulta chega ao servidor, passa por quatro passos:
+O caminho pode ser ler a tabela toda, linha a linha, como nas tabelas pequenas deste guia. Numa tabela com milhões de linhas, o servidor pode ir direito à linha que quer, como quem usa o índice de um livro. A consulta escreve-se da mesma maneira nos dois casos.
 
-```mermaid
-flowchart LR
-    consulta["Consulta, enviada pelo cliente"] --> ler["1. Lê o texto"]
-    ler --> nomes["2. Confirma os nomes"]
-    nomes --> caminho["3. Escolhe o caminho"]
-    caminho --> buscar["4. Vai buscar as linhas"]
-    buscar --> resposta["Resposta, com as linhas"]
-    ler -- mal escrito --> erro1["syntax error"]
-    nomes -- nome que não existe --> erro2["does not exist"]
-```
+Antes de responder, o servidor lê o texto, confirma os nomes das tabelas e das colunas, escolhe o caminho e vai buscar as linhas. Se um passo falha, para aí, e o cliente recebe só a mensagem de erro. Estas quatro consultas param em sítios diferentes:
 
-O diagrama mostra os quatro passos, da consulta à resposta. Um erro no passo 1 ou no passo 2 para tudo, e o cliente recebe só a mensagem de erro.
+| Consulta | 1. Lê o texto | 2. Confirma os nomes | 3 e 4. Escolhe o caminho e vai buscar as linhas |
+| --- | --- | --- | --- |
+| `SELECT nome, cidade FROM treinadores;` | está bem escrita | existem | a resposta, com quatro linhas |
+| `SELECT nome, FROM treinadores;` | `syntax error`: há uma vírgula a mais | não chega aqui | não chega aqui |
+| `SELECT idade FROM treinadores;` | está bem escrita | `does not exist`: não há coluna `idade` | não chega aqui |
+| `SELECT nome cidade FROM treinadores;` | está bem escrita | existem | uma resposta que não querias, com uma só coluna |
 
-No passo 1, o servidor lê o texto e confirma que está escrito como o SQL manda. Se não estiver, responde com `syntax error`, "erro de sintaxe". É o que acontece ao `\dt` na Query Tool do pgAdmin, porque não é SQL. No passo 2, confirma que as tabelas e as colunas da consulta existem na base. Se uma não existir, responde com `does not exist`, "não existe". Estas mensagens estão em [Erros frequentes](#erros-frequentes).
-
-Só uma consulta que passa estes dois passos chega ao passo 3, em que o servidor escolhe o caminho para ir buscar as linhas. Nas tabelas pequenas deste guia, o caminho é ler a tabela toda, linha a linha. No passo 4, o servidor vai buscar as linhas por esse caminho e envia a resposta ao cliente.
-
-Em que passo para a consulta sem a vírgula, `SELECT nome cidade FROM treinadores;`? Não para em nenhum, porque é SQL bem escrito e os nomes que usa existem. O servidor faz o que a consulta diz, mesmo quando não é o que querias.
+A última não para em nenhum passo, porque é SQL bem escrito e os nomes existem. O servidor faz o que a consulta diz, mesmo quando não é o que querias. As duas mensagens estão em [Erros frequentes](#erros-frequentes).
 
 <details>
 <summary>Para ires mais longe: os nomes dos passos no PostgreSQL</summary>
 
-A documentação do PostgreSQL, em inglês, dá nomes a estes passos. Os passos 1 e 2 são do parser, o analisador. O passo 3 é do planner, o planeador, que compara os caminhos possíveis, estima quanto custa cada um e escolhe o mais barato. O passo 4 é do executor. Entre o 2 e o 3, a documentação mostra ainda o rewrite system, que reescreve a consulta quando há regras guardadas na base. Nas consultas deste guia, não muda nada. Está tudo em [The Path of a Query](https://www.postgresql.org/docs/17/query-path.html).
+A documentação do PostgreSQL, em inglês, dá nomes a estes passos. Os passos 1 e 2 são do parser, o analisador. O passo 3 é do planner, o planeador, que compara os caminhos possíveis, estima quanto custa cada um e escolhe o mais barato. O passo 4 é do executor. Entre o 2 e o 3, a documentação mostra ainda o rewrite system, que reescreve a consulta quando alguém guardou na base regras para isso. Nas consultas deste guia, não muda nada. Está tudo em [The Path of a Query](https://www.postgresql.org/docs/17/query-path.html).
 
 </details>
 
@@ -305,7 +297,7 @@ Uma coluna pode aceitar o NULL ou recusá-lo. No `\d` de uma tabela, a coluna `N
 
 Imagina que a Misty muda de nome, ou que chega ao ginásio um segundo treinador chamado Ash. Se os Pokémon e os combates apontassem para o treinador pelo nome, ficavam a apontar para o treinador errado, ou para dois de uma vez. Para apontar para uma linha, e só para essa, é preciso uma coluna cujo valor nunca se repete e nunca muda.
 
-Essa coluna é a **chave primária**. Em inglês diz-se primary key, e por isso aparece muitas vezes como PK. Na base `pokemon`, todas as tabelas têm a chave primária `id`, um número que não quer dizer mais nada: só identifica a linha. O SGBD recusa duas linhas com o mesmo `id` e recusa uma linha sem `id`.
+Essa coluna é a **chave primária**. Em inglês diz-se primary key, e por isso aparece muitas vezes como PK. Não é a chave de um dicionário, que dá o nome a um dado: a chave primária identifica a linha inteira. Na base `pokemon`, todas as tabelas têm a chave primária `id`, um número que não quer dizer mais nada: só identifica a linha. O SGBD recusa duas linhas com o mesmo `id` e recusa uma linha sem `id`.
 
 No `\d treinadores`, por baixo das colunas, as linhas de `Indexes` dizem que a chave primária da tabela é a coluna `id`:
 
@@ -314,13 +306,13 @@ Indexes:
     "treinadores_pkey" PRIMARY KEY, btree (id)
 ```
 
-O `treinadores_pkey` é o nome que o PostgreSQL dá a esta regra. No pgAdmin, a mesma chave aparece como a marca `[PK]`, por cima da coluna `id`.
+O `treinadores_pkey` é o nome que o PostgreSQL dá a esta regra, e o `btree` diz como ele a guarda, o que por agora podes ignorar. No pgAdmin, a mesma chave aparece como a marca `[PK]`, por cima da coluna `id`.
 
 ### A chave estrangeira aponta para outra tabela
 
 Cada Pokémon capturado pertence a um treinador. Uma forma de o guardar era escrever o nome do treinador em cada linha da tabela `pokemons`. O nome da Misty ficava escrito em todos os Pokémon dela, e se mudasse, tinhas de o mudar em todas essas linhas. Um engano, como `Mistty`, criava um treinador que não existe.
 
-A forma da base de dados é outra: a tabela `pokemons` tem a coluna `treinador_id`, que guarda o `id` do treinador. Uma **chave estrangeira** é uma coluna cujos valores têm de existir na chave primária de outra tabela. Em inglês diz-se foreign key, FK. O SGBD recusa um Pokémon com o `treinador_id` 9, porque não há nenhum treinador com o `id` 9.
+A forma da base de dados é outra: a tabela `pokemons` tem a coluna `treinador_id`, que guarda o `id` do treinador. Uma **chave estrangeira** é uma coluna cujos valores têm de existir na chave primária de outra tabela. Em inglês diz-se foreign key, FK. Se a coluna aceitar o NULL, também pode ficar sem valor, como a `vencedor_id` do combate 3. O SGBD recusa um Pokémon com o `treinador_id` 9, porque não há nenhum treinador com o `id` 9.
 
 ```text
 pokemon=# SELECT * FROM pokemons;
@@ -344,7 +336,7 @@ Para saber quem é o Pokémon 3, segue-se cada chave estrangeira até à linha d
 
 O Pokémon 3 é o Pikachu do Ash.
 
-O `\d pokemons` mostra as duas chaves estrangeiras, nas linhas de `Foreign-key constraints`:
+O `\d pokemons` mostra as duas chaves estrangeiras, nas linhas de `Foreign-key constraints`, "regras de chave estrangeira":
 
 ```text
 Foreign-key constraints:
@@ -375,7 +367,7 @@ treinadores (id PK, nome, cidade)
 pokemons (id PK, especie_id FK -> especies, treinador_id FK -> treinadores, alcunha NULL, vida, ataque)
 ```
 
-Para saber em que tabela fica uma chave estrangeira, faz-se uma pergunta em dois sentidos. Um treinador tem quantos Pokémon? Muitos, ou nenhum. Um Pokémon tem quantos treinadores? Um só. É uma **relação de um para muitos**, e a chave estrangeira fica sempre do lado dos muitos: na tabela `pokemons`, e não na `treinadores`.
+Para saber em que tabela fica uma chave estrangeira, faz-se uma pergunta em dois sentidos. Um treinador tem quantos Pokémon? Muitos, ou nenhum. Um Pokémon tem quantos treinadores? Um só. É uma **relação de um para muitos**, e a chave estrangeira fica sempre do lado dos muitos: na tabela `pokemons`, e não na `treinadores`. Nestes materiais, o nome dela é o da outra tabela, no singular, com `_id` no fim: `treinador_id`.
 
 A chave estrangeira não pode ficar do lado do um, porque uma célula de uma tabela guarda um só valor. O Ash tem três Pokémon, e a tabela `treinadores` precisava de uma lista numa célula, como a lista `equipa` do `Treinador` do guia 03. As tabelas não guardam listas: guardam uma linha por Pokémon, e cada linha aponta para o seu treinador.
 
@@ -401,6 +393,31 @@ erDiagram
 
 Cada caixa é uma tabela, com uma coluna por linha, as marcas `PK` e `FK` e a nota das colunas que aceitam o NULL. A linha entre as caixas é a ligação. O lado com três pontas, como um pé de galinha, é o lado dos muitos, e o círculo diz que pode não haver nenhum. Os dois riscos, do lado dos treinadores, querem dizer exatamente um. Lê-se: cada treinador tem zero ou mais Pokémon, e cada Pokémon tem exatamente um treinador.
 
+<details>
+<summary>Para ires mais longe: a relação de muitos para muitos</summary>
+
+Há ligações com muitos dos dois lados. Um Pokémon aprende muitos golpes, e o mesmo golpe, como o Choque do Trovão, é aprendido por muitos Pokémon. A chave estrangeira não cabe em nenhuma das duas tabelas, porque de cada lado seria preciso uma lista. A solução é uma terceira tabela, com uma linha por cada golpe aprendido e uma chave estrangeira para cada lado:
+
+```text
+pokemons (id PK, especie_id FK -> especies, treinador_id FK -> treinadores, alcunha NULL, vida, ataque)
+golpes (id PK, nome)
+golpes_aprendidos (id PK, pokemon_id FK -> pokemons, golpe_id FK -> golpes, data)
+```
+
+Três linhas da tabela do meio, em que o golpe 1 é o Choque do Trovão:
+
+| id | pokemon_id | golpe_id | data |
+| ---: | ---: | ---: | --- |
+| 1 | 3 | 1 | 2026-11-04 |
+| 2 | 3 | 2 | 2026-11-12 |
+| 3 | 4 | 1 | 2026-11-12 |
+
+O Pokémon 3 tem dois golpes, nas linhas 1 e 2. O golpe 1 é de dois Pokémon, nas linhas 1 e 3.
+
+A relação de muitos para muitos passa a ser duas de um para muitos. A tabela do meio guarda também o que é só da ligação, como a data em que o Pokémon aprendeu o golpe.
+
+</details>
+
 ## Exemplo guiado: o modelo do ginásio
 
 Este exemplo desenha, do princípio ao fim, o modelo da base `pokemon` que usas no laboratório.
@@ -417,15 +434,17 @@ As espécies e os Pokémon capturados parecem a mesma coisa, mas não são. O Pi
 
 Os tipos ficam numa tabela à parte porque se repetem: há três espécies de Água. Com a tabela `tipos`, o nome `Água` escreve-se uma só vez. E uma espécie não pode ficar com um tipo que não existe, como `Agua`, sem acento.
 
+A cidade também se repete, e podia ser uma tabela pela mesma razão. Aqui fica como texto, porque o ginásio só precisa de a mostrar. Quem desenha o modelo decide: um nome que vem sempre da mesma lista curta, como o tipo, ganha em ser uma tabela.
+
 ### As colunas e os tipos de dados
 
-Cada tabela recebe as colunas que o enunciado lhe dá, com um tipo de dados para cada uma:
+Cada tabela recebe as colunas que o enunciado lhe dá, com um tipo de dados para cada uma. O que aponta para outra tabela, como a espécie de um Pokémon, é uma chave estrangeira, e tem o tipo do `id` para onde aponta, `INTEGER`:
 
 - `treinadores`: o nome e a cidade, os dois em `VARCHAR(30)`.
 - `especies`: o nome, em `VARCHAR(30)`, e o tipo de Pokémon da espécie, como o Fogo.
 - `tipos`: o nome, em `VARCHAR(20)`, porque o nome de um tipo é curto.
 - `pokemons`: a espécie, o treinador, a alcunha, em `VARCHAR(30)`, e a vida e o ataque, em `INTEGER`.
-- `combates`: a data, em `DATE`, a cidade, em `VARCHAR(30)`, e os três treinadores do combate.
+- `combates`: a data, em `DATE`, a cidade, em `VARCHAR(30)`, o desafiante, o líder e o vencedor.
 
 A vida e o ataque ficam nos Pokémon capturados, e não nas espécies, porque cada Pokémon tem os seus. O Starmie da Misty está KO, com a vida 0, e outro Starmie pode ter a vida 120.
 
@@ -444,7 +463,7 @@ Cada par de tabelas ligadas leva a pergunta nos dois sentidos, e a chave estrang
 | Treinadores e Pokémon | Um treinador, muitos Pokémon | `pokemons.treinador_id` |
 | Treinadores e combates | Um treinador, muitos combates | `combates.desafiante_id`, `combates.lider_id` e `combates.vencedor_id` |
 
-Os combates ligam-se aos treinadores três vezes, porque um combate tem três treinadores, cada um no seu papel. Cada chave estrangeira tem um nome que diz o papel: quem desafiou, quem é o líder e quem venceu. As três apontam para a mesma coluna, `treinadores.id`.
+Os combates ligam-se aos treinadores três vezes. Um combate tem dois treinadores e três papéis: quem desafia, quem é o líder e quem vence, que é um dos outros dois. A pergunta faz-se para cada papel: um combate tem um só desafiante, um só líder e, no máximo, um vencedor. O nome de cada chave estrangeira diz o papel. As três apontam para a mesma coluna, `treinadores.id`.
 
 ### O combate sem vencedor
 
@@ -512,7 +531,7 @@ Escreveste uma consulta e carregaste em Enter, mas não apareceu resposta, e o i
 
 ### `relation "treinador" does not exist`
 
-O nome da tabela está errado: aqui, `treinador` no lugar de `treinadores`. "Relation" é uma tabela, e a mensagem diz que não existe nenhuma com esse nome. A linha `LINE 1:` repete a consulta, com um `^` debaixo do sítio do erro. Confirma os nomes com o `\dt`.
+O nome da tabela está errado: aqui, `treinador` no lugar de `treinadores`. Nas mensagens, "relation" é uma tabela, e não a relação de um para muitos: não existe nenhuma tabela com esse nome. A linha `LINE 1:` repete a consulta, com um `^` debaixo do sítio do erro. Confirma os nomes com o `\dt`.
 
 ### `column "idade" does not exist`
 
@@ -539,7 +558,7 @@ O nome da tabela está entre plicas, como em `SELECT * FROM 'treinadores';`. As 
 - Tipo de dados: o que uma coluna aceita, como números inteiros, texto ou datas.
 - NULL: a marca de que não há valor numa célula; não é zero nem texto vazio.
 - Chave primária: a coluna cujo valor identifica cada linha de uma tabela, nunca se repete e nunca muda.
-- Chave estrangeira: a coluna cujos valores têm de existir na chave primária de outra tabela.
+- Chave estrangeira: a coluna cujos valores, quando os há, têm de existir na chave primária de outra tabela.
 - Modelo relacional: o desenho das tabelas de uma base de dados, com as colunas e as chaves de cada uma.
 - Relação de um para muitos: uma ligação em que uma linha de uma tabela corresponde a muitas linhas de outra.
 
