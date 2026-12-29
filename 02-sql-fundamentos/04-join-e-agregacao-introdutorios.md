@@ -2,7 +2,7 @@
 
 # JOIN e agregação introdutórios
 
-No tema 03, a tabela dos Pokémon só tinha o número do treinador, e o nome da Misty pedia uma consulta à parte. Neste guia, juntas numa só consulta as linhas de duas ou mais tabelas, pelas chaves estrangeiras que as ligam. Depois, resumes o que encontras: contas, somas e médias, para a tabela inteira ou para cada treinador.
+No tema 03, a tabela dos Pokémon só tinha o número do treinador, e o nome da Misty pedia uma consulta à parte. Neste guia, juntas numa só consulta as linhas de duas ou mais tabelas, pelas chaves estrangeiras que as ligam. Depois, resumes o que encontras com contagens, somas e médias, para a tabela inteira ou para cada treinador.
 
 Usa, do tema 01, a chave estrangeira e, do tema 03, o `WHERE`, o `IS NULL` e o `ORDER BY`. Rever, do tema 01: [A chave estrangeira aponta para outra tabela](01-modelo-relacional-e-postgresql.md#a-chave-estrangeira-aponta-para-outra-tabela). Do tema 03: [O WHERE escolhe as linhas](03-dml-e-consultas-com-contexto.md#o-where-escolhe-as-linhas), [O IS NULL encontra o que não tem valor](03-dml-e-consultas-com-contexto.md#o-is-null-encontra-o-que-não-tem-valor) e [O ORDER BY ordena o resultado](03-dml-e-consultas-com-contexto.md#o-order-by-ordena-o-resultado). Para praticar: [laboratório](laboratorios/04-join-e-agregacao-introdutorios-laboratorio.md) e [ficha de exercícios](exercicios/04-join-e-agregacao-introdutorios-exercicios.md).
 
@@ -42,7 +42,25 @@ ORDER BY pokemons.id;
 (8 rows)
 ```
 
-A consulta ocupa três linhas, uma por parte. Enquanto o ponto e vírgula não chega, o `psql` espera pelo resto, e o início da linha passa a `ginasio-#`. A condição do `ON` é a chave estrangeira do tema 01, escrita como uma comparação: o `treinador_id` de cada Pokémon é igual ao `id` de um treinador. O servidor junta cada linha dos Pokémon à linha dos treinadores que cumpre a condição, e cada par passa a ser uma linha da resposta. Uma consulta assim chama-se **junção**.
+A consulta ocupa quatro linhas, uma por parte. A condição do `ON` é a chave estrangeira do tema 01, escrita como uma comparação: o `treinador_id` de cada Pokémon é igual ao `id` de um treinador. O servidor junta cada linha dos Pokémon à linha dos treinadores que cumpre a condição, e cada par passa a ser uma linha da resposta. Uma consulta assim chama-se **junção**. O Pokémon 4 tem o `treinador_id` 2, e o `ON` compara-o com cada treinador:
+
+| Pokémon 4, com o treinador | `pokemons.treinador_id = treinadores.id` | Na resposta |
+| --- | --- | --- |
+| 1, o Ash | `2 = 1`, falso | não há linha |
+| 2, a Misty | `2 = 2`, verdadeiro | uma linha, com os dois |
+| 3, o Brock | `2 = 3`, falso | não há linha |
+| 4, o Gary | `2 = 4`, falso | não há linha |
+
+Em Python, com as duas tabelas em listas de dicionários, eram dois ciclos, um dentro do outro, e um `if` com a mesma condição. A tabela de cima é o ciclo de dentro, com o Pokémon 4:
+
+```python
+for pokemon in pokemons:
+    for treinador in treinadores:
+        if pokemon["treinador_id"] == treinador["id"]:
+            print(pokemon["id"], treinador["nome"], pokemon["vida"])
+```
+
+O servidor pode fazer o trabalho por outro caminho, mas a resposta é a destes dois ciclos.
 
 As duas tabelas têm colunas com o mesmo nome, como o `id`. Por isso, cada coluna escreve-se com o nome da tabela à frente, separado por um ponto. O `pokemons.id` é o `id` dos Pokémon, e o `treinadores.nome` é o nome do treinador.
 
@@ -84,7 +102,6 @@ LINE 1: SELECT id, nome, vida
 
 A mensagem diz que a referência à coluna `id` é ambígua: há um `id` nos Pokémon e outro nos treinadores. A `vida` só existe nos Pokémon, e não daria erro. Mesmo assim, escreve sempre o nome curto à frente de cada coluna de uma junção, para quem lê não ter de ir ver a que tabela pertence.
 
-
 ### Três tabelas numa consulta
 
 Cada Pokémon aponta para uma espécie e para um treinador. Para a lista com os dois nomes, junta-se uma terceira tabela, com outro `JOIN`. Cada `JOIN` tem o seu `ON`. Com o `p.id`, o `e.nome` e o `t.nome` no `SELECT`, a resposta tem duas colunas com o mesmo nome no cabeçalho. São estas as duas primeiras linhas:
@@ -120,7 +137,7 @@ ORDER BY p.id;
 (8 rows)
 ```
 
-É a tabela que o guia do tema 03 escrevia à mão, a partir do `dados.sql`, sem a vida: agora é a base que a faz. O primeiro `JOIN` junta a cada Pokémon a sua espécie, e o segundo junta a esse par o treinador. As ligações seguem as setas do modelo: dos Pokémon para as espécies e dos Pokémon para os treinadores.
+No guia do tema 03, esta tabela estava escrita à mão. Agora é a base que a faz. O primeiro `JOIN` junta a cada Pokémon a sua espécie, e o segundo junta a esse par o treinador. As ligações seguem as setas do modelo: dos Pokémon para as espécies e dos Pokémon para os treinadores.
 
 ### O JOIN com o WHERE e o ORDER BY
 
@@ -174,7 +191,7 @@ O `d` é a tabela dos treinadores vista como desafiantes, e o `l` a mesma tabela
 
 ### O JOIN deixa de fora as linhas sem par
 
-Antes de correr uma junção, vale a pena prever quantas linhas vai ter. Na junção dos treinadores com os Pokémon, cada Pokémon tem exatamente um treinador, e cada treinador pode ter vários Pokémon. Como viste em [O modelo desenha-se antes das tabelas](01-modelo-relacional-e-postgresql.md#o-modelo-desenha-se-antes-das-tabelas), no tema 01, é uma relação de um para muitos. Quantas linhas de uma tabela correspondem a cada linha da outra chama-se a **cardinalidade** da ligação, e é ela que diz quantas linhas tem a junção.
+Antes de correr uma junção, vale a pena prever quantas linhas vai ter. Na junção dos treinadores com os Pokémon, cada Pokémon tem exatamente um treinador, e cada treinador pode ter vários Pokémon. Como viste em [O modelo desenha-se antes das tabelas](01-modelo-relacional-e-postgresql.md#o-modelo-desenha-se-antes-das-tabelas), no tema 01, é uma relação de um para muitos. Quantas linhas de uma tabela correspondem a cada linha da outra é a **cardinalidade** da ligação. Numa ligação de um para muitos, o `JOIN` tem uma linha por cada linha do lado dos muitos que tem par.
 
 Antes de leres a resposta: quantas linhas tem esta junção, e quantas vezes aparece cada treinador?
 
@@ -250,9 +267,17 @@ LEFT JOIN pokemons AS p ON p.especie_id = e.id
 WHERE p.id IS NULL;
 ```
 
-A resposta é o Squirtle, a única espécie sem nenhum Pokémon na base. A coluna do `IS NULL` é o `p.id` porque é a chave primária dos Pokémon: nunca é NULL num Pokémon que existe, e só fica NULL na linha sem par. Com o `p.alcunha IS NULL`, entravam também as espécies de Pokémon sem alcunha, e a resposta tinha sete.
+A resposta é o Squirtle, a única espécie sem nenhum Pokémon na base. Em três das nove linhas da junção, antes do `WHERE`:
 
-O mesmo acontece com uma chave estrangeira que fica a NULL. O combate 3 ainda não tem vencedor. Num `JOIN` dos combates com os treinadores, pelo `vencedor_id`, o combate 3 desaparece, porque o NULL não é igual a nenhum `id`. Com o `LEFT JOIN`, fica, com o vencedor em branco:
+| `e.nome` | `p.id` | `p.id IS NULL` | Na resposta |
+| --- | --- | --- | --- |
+| Charmander | 1 | falso | fica de fora |
+| Squirtle | NULL | verdadeiro | entra |
+| Pikachu | 3 | falso | fica de fora |
+
+A coluna do `IS NULL` é o `p.id` porque é a chave primária dos Pokémon: nunca é NULL num Pokémon que existe, e só fica NULL na linha sem par. Com o `p.alcunha IS NULL`, entravam também as espécies de Pokémon sem alcunha, e a resposta tinha sete.
+
+O mesmo acontece com uma chave estrangeira que fica a NULL. O combate 3 ainda não tem vencedor. Num `JOIN` dos combates com os treinadores, pelo `vencedor_id`, o combate 3 desaparece, porque o NULL não é igual a nenhum `id`. Com o `LEFT JOIN`, fica, com o vencedor a NULL:
 
 ```sql
 SELECT c.id, v.nome AS vencedor
@@ -266,7 +291,7 @@ ORDER BY c.id;
 ----+----------
   1 | Misty
   2 | Ash
-  3 |
+  3 | (nulo)
   4 | Brock
 (4 rows)
 ```
@@ -286,7 +311,7 @@ O `RIGHT JOIN` guarda as linhas da tabela da direita, e o `FULL JOIN` guarda as 
 
 Queres saber quantos Pokémon há, a vida que têm ao todo e o ataque médio. Com o `SELECT * FROM pokemons;`, contavas e somavas as oito linhas à mão.
 
-Uma **função de agregação** resume as linhas de uma coluna num só valor. O `COUNT(*)` conta as linhas, o `SUM` soma, o `AVG`, de average, faz a média, o `MIN` dá o menor e o `MAX` o maior:
+Uma **função de agregação** resume as linhas de uma coluna num só valor. Não tem que ver com a agregação do Python, em que um objeto reúne outros. O `COUNT(*)` conta as linhas, o `SUM` soma, o `AVG`, de average, faz a média, o `MIN` dá o menor e o `MAX` o maior:
 
 ```sql
 SELECT COUNT(*), SUM(vida), AVG(ataque), MIN(vida), MAX(vida)
@@ -309,16 +334,46 @@ SELECT COUNT(*), COUNT(alcunha)
 FROM pokemons;
 ```
 
-Dá 8 e 2. Só o Pikachu, o Pika, e o Psyduck têm alcunha. A do Psyduck é um texto vazio, mas é um valor, e conta. Os outros seis têm o NULL, que não conta. O `SUM`, o `AVG`, o `MIN` e o `MAX` também saltam os NULL: a média de uma coluna com NULL é a média dos valores que lá estão.
+Dá 8 e 2. Só dois têm alcunha: o Pikachu, que se chama Pika, e o Psyduck. A do Psyduck é um texto vazio, mas é um valor, e conta. Os outros seis têm o NULL, que não conta. O `SUM`, o `AVG`, o `MIN` e o `MAX` também saltam os NULL: a média de uma coluna com NULL é a média dos valores que lá estão. Quando não há nenhum valor, estas quatro dão NULL, e não 0. Só o `COUNT` dá 0.
+
+O `MIN` e o `MAX` servem também para datas e para textos. Numa data, o `MIN` é a mais antiga. Num texto, é o primeiro por ordem alfabética: o `MIN(nome)` dos treinadores é o Ash.
 
 ### O GROUP BY faz um resumo por grupo
 
 Queres saber quantos Pokémon tem cada treinador. O `COUNT(*)` da secção anterior dá o total, 8, e não um número por treinador.
 
-O `GROUP BY`, "agrupado por", separa as linhas em **grupos**, um por cada combinação de valores das colunas que lhe dás, e as funções de agregação dão um valor por grupo:
+O `GROUP BY`, "agrupado por", separa as linhas em **grupos**, um por cada valor da coluna que lhe dás, e as funções de agregação dão um valor por grupo. Na tabela dos Pokémon, o treinador é o `treinador_id`:
 
 ```sql
-SELECT t.nome, COUNT(*) AS pokemons
+SELECT treinador_id, COUNT(*) AS num_pokemons
+FROM pokemons
+GROUP BY treinador_id
+ORDER BY treinador_id;
+```
+
+```text
+ treinador_id | num_pokemons
+--------------+--------------
+            1 |            3
+            2 |            3
+            3 |            2
+(3 rows)
+```
+
+A tabela segue as oito linhas até aos três grupos:
+
+| Grupo, pelo `treinador_id` | Linhas do grupo | `COUNT(*)` |
+| --- | --- | --- |
+| 1, o Ash | Pokémon 1, 2 e 3 | 3 |
+| 2, a Misty | Pokémon 4, 5 e 8 | 3 |
+| 3, o Brock | Pokémon 6 e 7 | 2 |
+
+Cada grupo dá uma só linha da resposta. O Gary, o treinador 4, não aparece: nenhuma linha dos Pokémon tem o 4, e sem linhas não há grupo.
+
+Para a resposta ter o nome em vez do número, junta-se a tabela dos treinadores e agrupa-se também pelo nome. Com duas colunas, há um grupo por cada combinação dos valores delas:
+
+```sql
+SELECT t.nome, COUNT(*) AS num_pokemons
 FROM pokemons AS p
 JOIN treinadores AS t ON p.treinador_id = t.id
 GROUP BY t.id, t.nome
@@ -326,15 +381,15 @@ ORDER BY t.id;
 ```
 
 ```text
- nome  | pokemons
--------+----------
- Ash   |        3
- Misty |        3
- Brock |        2
+ nome  | num_pokemons
+-------+--------------
+ Ash   |            3
+ Misty |            3
+ Brock |            2
 (3 rows)
 ```
 
-A junção dá as oito linhas, uma por Pokémon. O `GROUP BY` junta-as num grupo por treinador, e o `COUNT(*)` conta as linhas de cada grupo. Numa consulta com `GROUP BY`, cada coluna do `SELECT` tem de estar no `GROUP BY` ou dentro de uma função de agregação. Por isso o `t.nome`, que a resposta mostra, está no `GROUP BY`. O `t.id` também, porque o tema 01 disse que pode haver dois treinadores com o mesmo nome: com o `id`, dois Ash ficavam em grupos diferentes.
+A junção dá as oito linhas, uma por Pokémon, e os grupos são os mesmos. Numa consulta com `GROUP BY`, cada coluna do `SELECT` tem de estar no `GROUP BY` ou dentro de uma função de agregação. Por isso o `t.nome`, que a resposta mostra, está no `GROUP BY`. O `t.id` também, porque o tema 01 disse que pode haver dois treinadores com o mesmo nome: com o `id`, dois Ash ficavam em grupos diferentes.
 
 ```mermaid
 flowchart LR
@@ -344,9 +399,9 @@ flowchart LR
     grupos --> brock["Brock: 2 linhas, COUNT 2"]
 ```
 
-O diagrama mostra as oito linhas da junção a passar a três grupos. Cada grupo dá uma linha da resposta, com o valor que a função de agregação calcula nas linhas dele.
+As oito linhas da junção passam a três grupos, e cada grupo dá uma linha da resposta, com o valor que a função de agregação calcula nas linhas dele.
 
-A vida de "cada treinador" não existe: o Ash tem três vidas, uma por Pokémon. Por isso, o `SELECT t.nome, p.vida, COUNT(*)`, com o mesmo `GROUP BY`, é recusado:
+A vida de "cada treinador" não existe: o Ash tem três Pokémon, cada um com a sua vida. Por isso, o `SELECT t.nome, p.vida, COUNT(*)`, com o mesmo `GROUP BY`, é recusado:
 
 ```text
 ERROR:  column "p.vida" must appear in the GROUP BY clause or be used in an aggregate function
@@ -368,7 +423,7 @@ Queres os treinadores com pelo menos três Pokémon. O `WHERE` não serve: escol
 O `HAVING`, "tendo", escolhe os grupos depois do `GROUP BY`, com uma condição que pode usar as funções de agregação:
 
 ```sql
-SELECT t.nome, COUNT(*) AS pokemons
+SELECT t.nome, COUNT(*) AS num_pokemons
 FROM treinadores AS t
 JOIN pokemons AS p ON p.treinador_id = t.id
 GROUP BY t.id, t.nome
@@ -378,7 +433,7 @@ ORDER BY t.nome;
 
 A resposta tem o Ash e a Misty, com 3 cada. O grupo do Brock, com 2, fica de fora.
 
-O `WHERE` e o `HAVING` podem estar na mesma consulta, cada um no seu momento. Os treinadores com pelo menos dois Pokémon que não estão KO pedem os dois:
+O `WHERE` e o `HAVING` podem estar na mesma consulta, cada um no seu momento. Para os treinadores com pelo menos dois Pokémon que não estão KO, são precisos o `WHERE` e o `HAVING`:
 
 ```sql
 SELECT t.nome, COUNT(*) AS com_vida
@@ -389,7 +444,13 @@ GROUP BY t.id, t.nome
 HAVING COUNT(*) >= 2;
 ```
 
-O `WHERE` tira primeiro as linhas dos Pokémon KO. Ficam três do Ash, uma da Misty, o Psyduck, e uma do Brock, o Onix. Depois, o `HAVING` deixa só os grupos com 2 ou mais, e a resposta é o Ash, com 3.
+O `WHERE` tira primeiro as linhas dos Pokémon KO, uma a uma. Depois, o `HAVING` tira grupos inteiros:
+
+| Treinador | Linhas da junção | Depois do `WHERE p.vida > 0` | `COUNT(*) >= 2` | Na resposta |
+| --- | --- | --- | --- | --- |
+| Ash | 3 | 3 | `3 >= 2`, verdadeiro | entra, com 3 |
+| Misty | 3 | 1, o Psyduck | `1 >= 2`, falso | fica de fora |
+| Brock | 2 | 1, o Onix | `1 >= 2`, falso | fica de fora |
 
 ```mermaid
 flowchart LR
@@ -399,14 +460,14 @@ flowchart LR
     having --> select["SELECT: a resposta, o Ash com 3"]
 ```
 
-O diagrama mostra a ordem em que o servidor faz o trabalho, com o número de linhas em cada passo. A ordem em que a consulta se escreve é outra, e é fixa. Primeiro o `SELECT` e o `FROM` com os `JOIN`, depois o `WHERE`, o `GROUP BY` e o `HAVING`, e por fim o `ORDER BY` e o `LIMIT`.
+É esta a ordem em que o servidor faz o trabalho, com o número de linhas em cada passo. A ordem em que a consulta se escreve é outra, e é fixa. Primeiro o `SELECT` e o `FROM` com os `JOIN`, depois o `WHERE`, o `GROUP BY` e o `HAVING`, e por fim o `ORDER BY` e o `LIMIT`.
 
 ### Uma junção a mais pode multiplicar as contagens
 
 Queres, para cada treinador, o número de Pokémon e o número de combates em que foi o desafiante. As duas tabelas ligam-se aos treinadores, e parece natural juntá-las às duas na mesma consulta:
 
 ```sql
-SELECT t.nome, COUNT(p.id) AS pokemons, COUNT(c.id) AS combates
+SELECT t.nome, COUNT(p.id) AS num_pokemons, COUNT(c.id) AS num_combates
 FROM treinadores AS t
 LEFT JOIN pokemons AS p ON p.treinador_id = t.id
 LEFT JOIN combates AS c ON c.desafiante_id = t.id
@@ -415,12 +476,12 @@ ORDER BY t.id;
 ```
 
 ```text
- nome  | pokemons | combates
--------+----------+----------
- Ash   |        9 |        9
- Misty |        3 |        3
- Brock |        2 |        0
- Gary  |        0 |        0
+ nome  | num_pokemons | num_combates
+-------+--------------+--------------
+ Ash   |            9 |            9
+ Misty |            3 |            3
+ Brock |            2 |            0
+ Gary  |            0 |            0
 (4 rows)
 ```
 
@@ -435,12 +496,12 @@ A causa vê-se nas linhas antes do `GROUP BY`. Para o Ash, o primeiro `LEFT JOIN
 | 3, o Pikachu | 1, 2 e 3 | 3 |
 | Ao todo | | 9 |
 
-Cada Pokémon aparece três vezes e cada combate também, e o `COUNT` conta as repetições. Quando duas tabelas do lado dos muitos se juntam à mesma tabela, as linhas de uma multiplicam-se pelas da outra. É a cardinalidade das duas ligações que o explica: três Pokémon e três combates para o mesmo treinador dão nove pares.
+Cada Pokémon aparece três vezes e cada combate também, e o `COUNT` conta as repetições. Quando duas tabelas do lado dos muitos se juntam à mesma tabela, as linhas de uma multiplicam-se pelas da outra. É a cardinalidade das duas ligações que o explica: três Pokémon e três combates para o mesmo treinador dão nove pares. O Brock, que nunca desafiou, ficou certo: sem combates, o `LEFT JOIN` deixa uma linha por Pokémon, com o combate a NULL.
 
 O `COUNT(DISTINCT p.id)` conta os valores diferentes da coluna, e cada Pokémon repetido conta uma só vez:
 
 ```sql
-SELECT t.nome, COUNT(DISTINCT p.id) AS pokemons, COUNT(DISTINCT c.id) AS combates
+SELECT t.nome, COUNT(DISTINCT p.id) AS num_pokemons, COUNT(DISTINCT c.id) AS num_combates
 FROM treinadores AS t
 LEFT JOIN pokemons AS p ON p.treinador_id = t.id
 LEFT JOIN combates AS c ON c.desafiante_id = t.id
@@ -478,7 +539,7 @@ Há quatro treinadores, e a lista tem uma linha por treinador: são quatro linha
 A primeira tentativa é a junção dos treinadores com os Pokémon, agrupada:
 
 ```sql
-SELECT t.nome, COUNT(*) AS pokemons
+SELECT t.nome, COUNT(*) AS num_pokemons
 FROM treinadores AS t
 JOIN pokemons AS p ON p.treinador_id = t.id
 GROUP BY t.id, t.nome
@@ -492,7 +553,7 @@ Dá três linhas, o Ash, a Misty e o Brock, e não as quatro esperadas. O Gary n
 A segunda tentativa guarda o Gary, com o `LEFT JOIN`:
 
 ```sql
-SELECT t.nome, COUNT(*) AS pokemons
+SELECT t.nome, COUNT(*) AS num_pokemons
 FROM treinadores AS t
 LEFT JOIN pokemons AS p ON p.treinador_id = t.id
 GROUP BY t.id, t.nome
@@ -500,12 +561,12 @@ ORDER BY t.id;
 ```
 
 ```text
- nome  | pokemons
--------+----------
- Ash   |        3
- Misty |        3
- Brock |        2
- Gary  |        1
+ nome  | num_pokemons
+-------+--------------
+ Ash   |            3
+ Misty |            3
+ Brock |            2
+ Gary  |            1
 (4 rows)
 ```
 
@@ -516,24 +577,24 @@ São quatro linhas, mas o Gary aparece com 1. O `LEFT JOIN` deu-lhe uma linha, c
 O que se quer contar não são as linhas, são os Pokémon. O `COUNT(p.id)` conta só as linhas em que há um Pokémon, e a linha do Gary, com o `p.id` a NULL, não conta. Com a ordem pedida, do que tem mais para o que tem menos, e o nome a desempatar:
 
 ```sql
-SELECT t.nome, COUNT(p.id) AS pokemons
+SELECT t.nome, COUNT(p.id) AS num_pokemons
 FROM treinadores AS t
 LEFT JOIN pokemons AS p ON p.treinador_id = t.id
 GROUP BY t.id, t.nome
-ORDER BY pokemons DESC, t.nome;
+ORDER BY num_pokemons DESC, t.nome;
 ```
 
 ```text
- nome  | pokemons
--------+----------
- Ash   |        3
- Misty |        3
- Brock |        2
- Gary  |        0
+ nome  | num_pokemons
+-------+--------------
+ Ash   |            3
+ Misty |            3
+ Brock |            2
+ Gary  |            0
 (4 rows)
 ```
 
-São as quatro linhas esperadas, e o Gary tem 0. O Ash e a Misty empatam com 3, e o nome põe o Ash primeiro. O `ORDER BY` pode usar o nome da coluna da resposta, `pokemons`, dado pelo `AS`. O `WHERE` e o `HAVING` não podem: são feitos antes de a resposta ter as colunas com os nomes novos, e o `HAVING pokemons >= 3` dá `column "pokemons" does not exist`. Aí, repete-se a função, como em `HAVING COUNT(p.id) >= 3`.
+São as quatro linhas esperadas, e o Gary tem 0. O Ash e a Misty empatam com 3, e o nome põe o Ash primeiro. O `ORDER BY` pode usar o nome da coluna da resposta, `num_pokemons`, dado pelo `AS`. O `WHERE` e o `HAVING` não podem: são feitos antes de a resposta ter as colunas com os nomes novos, e o `HAVING num_pokemons >= 3` dá `column "num_pokemons" does not exist`. Aí, repete-se a função, como em `HAVING COUNT(p.id) >= 3`.
 
 ### As decisões
 
@@ -552,7 +613,7 @@ Falta o `ON` no `JOIN`, como em `FROM pokemons AS p JOIN treinadores AS t WHERE 
 
 ### A resposta tem os nomes errados, e não dá erro
 
-O `ON` liga as colunas erradas, como em `ON p.id = t.id`. A consulta corre e dá só quatro linhas: o Pokémon 1 com o Ash, o 2 com a Misty, o 3 com o Brock e o 4 com o Gary. Os Pokémon 5 a 8 desaparecem, porque não há treinadores com esses números. Menos linhas do que as esperadas é o sinal do engano. O `ON` liga sempre a chave estrangeira de uma tabela à chave primária da outra, como o `p.treinador_id` ao `t.id`.
+O `ON` liga as colunas erradas, como em `ON p.id = t.id`. A consulta corre e dá só quatro linhas: o Pokémon 1 com o Ash, o 2 com a Misty, o 3 com o Brock e o 4 com o Gary. Os Pokémon 5 a 8 desaparecem, porque não há treinadores com esses números. Menos linhas do que as esperadas é um sinal a investigar. O `ON` liga quase sempre a chave estrangeira de uma tabela à chave primária da outra, como o `p.treinador_id` ao `t.id`.
 
 ### `invalid reference to FROM-clause entry for table "pokemons"`
 
