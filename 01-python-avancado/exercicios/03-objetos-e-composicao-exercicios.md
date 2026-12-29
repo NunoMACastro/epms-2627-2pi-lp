@@ -2,11 +2,11 @@
 
 # Ficha de exercícios: Objetos, composição e comportamento
 
-Praticas as classes, as propriedades, a herança, a agregação e a composição, os três tipos de método, o duck typing, as dataclasses e a arroba dos decoradores. Os exercícios 1 a 20 são obrigatórios. Cada exercício fica num ficheiro com o número dele no nome, na pasta da ficha. As respostas que um exercício pedir por escrito ficam em comentários. Quando descobres, sem executar, o que um programa mostra, explica num comentário cada linha em que falhaste. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
+Praticas as classes, as propriedades, a herança, a agregação e a composição, os três tipos de método, o duck typing, as dataclasses e a arroba dos decoradores. Os exercícios 1 a 21 são obrigatórios. Cada programa fica num ficheiro com o número do exercício no nome, e as respostas por palavras num só ficheiro, o `respostas.md`. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
 
 ## O cenário
 
-Os exercícios usam os Pokémon das aulas e uma classe nova, a `Baga`: nos jogos, as bagas são frutos que curam os Pokémon. Cria uma pasta para a ficha e copia para lá o [pokemon.py](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/pokemon.py) e o [ginasio.py](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/ginasio.py) dos exemplos. Os exercícios que começam por `from pokemon import` ou `from ginasio import` só correm nessa pasta. Os exercícios 17 a 19 usam só funções.
+Os exercícios usam os Pokémon das aulas e uma classe nova, a `Baga`: nos jogos, as bagas são frutos que curam os Pokémon. Cria uma pasta para a ficha e copia para lá o [pokemon.py](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/pokemon.py) e o [ginasio.py](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/ginasio.py) dos exemplos. Os exercícios que começam por `from pokemon import` ou `from ginasio import` só correm nessa pasta. Os exercícios 17 a 19 usam só funções. No fim, o exercício 21 junta várias partes num só programa.
 
 ## Classes e objetos
 
@@ -42,7 +42,7 @@ Se aparece uma linha `None` a seguir a cada descrição, olha para o que o teu m
 
 ### Exercício 2: Um método que recebe um Pokémon
 
-Copia a classe `Baga` do exercício 1 para um ficheiro novo, com a importação `from pokemon import Pokemon` no início. Acrescenta-lhe o método `dar_a(pokemon)`: o Pokémon come a baga, e a vida dele sobe tanto quanto a cura.
+Copia a classe `Baga` do exercício 1 para um ficheiro novo, com a importação `from pokemon import Pokemon` no início. Acrescenta-lhe o método `dar_a(pokemon)`: o Pokémon come a baga, e a vida dele sobe tanto quanto a cura. O `Pokemon` do `pokemon.py` é o da parte 3 do guia: mostra a vida como `110/150` e não a deixa passar de 150.
 
 Linhas de teste, no fim do ficheiro:
 
@@ -81,7 +81,7 @@ A classe `Baga` do exercício 1 vai ter mais três métodos:
 - `cura_mais_do_que(outra)` recebe outra baga e devolve `True` se esta baga cura mais do que a outra;
 - `e_forte()` devolve `True` se esta baga cura 30 ou mais.
 
-Escreve os três numa cópia da classe, num ficheiro novo. Ao lado de cada `def`, um comentário diz se é um método estático ou um método do objeto, e porquê.
+Escreve os três numa cópia da classe, num ficheiro novo. No `respostas.md`, diz se cada um é um método estático ou um método do objeto, e porquê.
 
 Linhas de teste, no fim do ficheiro:
 
@@ -92,6 +92,7 @@ sitrus = Baga("Baga Sitrus", 30)
 print(Baga.cura_valida(1), Baga.cura_valida(0), Baga.cura_valida(50), Baga.cura_valida(51))
 print(sitrus.cura_mais_do_que(oran), oran.cura_mais_do_que(sitrus), oran.cura_mais_do_que(pecha))
 print(oran.e_forte(), sitrus.e_forte())
+print(oran.cura_valida(30))
 ```
 
 O teste deve mostrar:
@@ -100,6 +101,7 @@ O teste deve mostrar:
 True False True False
 True False False
 False True
+True
 ```
 
 Rever: [Métodos estáticos: funções que vivem na classe](../03-objetos-e-composicao.md#métodos-estáticos-funções-que-vivem-na-classe).
@@ -148,11 +150,32 @@ Fora da classe, `oran.__cura` é um atributo novo, que não tem nada a ver com o
 
 </details>
 
-### Exercício 5: Uma propriedade para um texto
+### Exercício 5: Duas propriedades com regras
 
-Na classe `Baga` do exercício 1, o nome não pode ficar vazio. Transforma o atributo `nome` numa propriedade, com get e set. Se alguém der à baga o texto vazio, `""`, ela fica com o nome `"Baga sem nome"`, também quando é criada. Qualquer outro texto é guardado tal como vem.
+**a)** Na classe `Baga` do exercício 1, a cura tem de ficar sempre entre 1 e 50. Transforma o atributo `cura` numa propriedade, com get e set. Um valor abaixo de 1 fica 1, e um valor acima de 50 fica 50, também quando a baga é criada.
 
 Linhas de teste, no fim do ficheiro:
+
+```python
+oran = Baga("Baga Oran", 10)
+oran.cura = oran.cura + 15
+print(oran.cura)
+oran.cura = -5
+print(oran.cura)
+print(Baga("Baga Sitrus", 80).cura)
+```
+
+O teste deve mostrar:
+
+```text
+25
+1
+50
+```
+
+**b)** Na mesma classe, o nome não pode ficar vazio. Transforma também o atributo `nome` numa propriedade. Se alguém der à baga o texto vazio, `""`, ela fica com o nome `"Baga sem nome"`, também quando é criada. Qualquer outro texto é guardado tal como vem. A cura continua a ser uma propriedade.
+
+Mais linhas de teste, por baixo das outras:
 
 ```python
 misteriosa = Baga("", 20)
@@ -165,7 +188,7 @@ oran.nome = "Baga Pecha"
 print(oran.nome)
 ```
 
-O teste deve mostrar:
+Estas linhas devem mostrar:
 
 ```text
 Baga sem nome
@@ -185,9 +208,29 @@ Segue o molde da vida do `Pokemon`. O valor não pode ficar guardado no próprio
 
 ## Herança
 
-### Exercício 6: Um Pokémon elétrico
+### Exercício 6: Duas classes-filhas
 
-Escreve a classe `PokemonEletrico`, filha de `Pokemon`. Um `PokemonEletrico` é sempre do tipo `"Elétrico"`, e por isso o construtor pede só o nome, a vida e o ataque. Reescreve o método `calcular_dano(alvo)`, que devolve o dano, com estas regras:
+**a)** Há bagas com um sabor. Copia a `Baga` do exercício 1 para um ficheiro novo e escreve a classe `BagaComSabor`, filha dela. O construtor recebe o nome, a cura e o sabor. A `descricao` devolve a da classe-mãe, com o sabor no fim. O construtor da filha não repete as linhas `self.nome` e `self.cura`.
+
+Linhas de teste, no fim do ficheiro:
+
+```python
+tamato = BagaComSabor("Baga Tamato", 20, "picante")
+print(tamato.descricao())
+tamato.cura = 25
+print(tamato.descricao())
+print(tamato.nome, tamato.sabor)
+```
+
+O teste deve mostrar:
+
+```text
+Baga Tamato (cura 20), sabor picante
+Baga Tamato (cura 25), sabor picante
+Baga Tamato picante
+```
+
+**b)** Num ficheiro novo, escreve a classe `PokemonEletrico`, filha de `Pokemon`. Um `PokemonEletrico` é sempre do tipo `"Elétrico"`, e por isso o construtor pede só o nome, a vida e o ataque. Reescreve o método `calcular_dano(alvo)`, que devolve o dano, com estas regras:
 
 - contra um Pokémon do tipo `"Água"`, o dano é o dobro do dano base, e antes do ataque aparece "É super eficaz!";
 - contra um Pokémon do tipo `"Planta"`, o dano é metade do dano base, arredondada para baixo, e antes do ataque aparece "Não é muito eficaz...";
@@ -202,7 +245,7 @@ from pokemon import Pokemon, PokemonAgua, PokemonFogo, PokemonPlanta
 Linhas de teste, no fim do ficheiro:
 
 ```python
-pikachu = PokemonEletrico("Pikachu", 100, 25)
+pikachu = PokemonEletrico("Pikachu", 100, 27)
 squirtle = PokemonAgua("Squirtle", 100, 20)
 bulbasaur = PokemonPlanta("Bulbasaur", 100, 20, 10)
 charmander = PokemonFogo("Charmander", 100, 30)
@@ -215,13 +258,13 @@ O teste deve mostrar:
 
 ```text
 É super eficaz!
-Pikachu ataca Squirtle e tira 50 de vida.
-Squirtle tem 50/150 de vida.
+Pikachu ataca Squirtle e tira 54 de vida.
+Squirtle tem 46/150 de vida.
 Não é muito eficaz...
-Pikachu ataca Bulbasaur e tira 12 de vida.
-Bulbasaur tem 88/150 de vida.
-Pikachu ataca Charmander e tira 25 de vida.
-Charmander tem 75/150 de vida.
+Pikachu ataca Bulbasaur e tira 13 de vida.
+Bulbasaur tem 87/150 de vida.
+Pikachu ataca Charmander e tira 27 de vida.
+Charmander tem 73/150 de vida.
 ```
 
 Rever: [O construtor da filha chama o da mãe](../03-objetos-e-composicao.md#o-construtor-da-filha-chama-o-da-mãe) e [Reescrever um método](../03-objetos-e-composicao.md#reescrever-um-método).
@@ -229,7 +272,7 @@ Rever: [O construtor da filha chama o da mãe](../03-objetos-e-composicao.md#o-c
 <details>
 <summary>Pista</summary>
 
-Começa pelo dano que a mãe calcula, e só depois aplica a regra do tipo do alvo. Para a metade arredondada para baixo, há um operador do 10.º ano.
+Nas duas alíneas, o `super()` dá-te o que a mãe já faz. Na b), começa pelo dano que a mãe calcula, e só depois aplica a regra do tipo do alvo. Para a metade arredondada para baixo, há um operador do 10.º ano.
 
 </details>
 
@@ -237,7 +280,7 @@ Começa pelo dano que a mãe calcula, e só depois aplica a regra do tipo do alv
 
 ### Exercício 7: Herança, agregação ou composição
 
-Para cada uma das quatro relações da tabela, decide se é herança, agregação ou composição, num ficheiro só com comentários. Justifica cada uma com a frase "é um" ou "tem". Nas relações "tem", responde às duas perguntas do guia e diz de que lado fica o losango do diagrama de classes, e se é vazio ou cheio.
+Para cada uma das quatro relações da tabela, decide se é herança, agregação ou composição, e escreve-o no `respostas.md`. Justifica cada uma com a frase "é um" ou "tem". Nas relações "tem", responde às duas perguntas do guia e diz de que lado fica o losango do diagrama de classes, e se é vazio ou cheio.
 
 | | Relação |
 | --- | --- |
@@ -306,14 +349,45 @@ charmander.verificar_vida()
 bulbasaur.verificar_vida()
 ```
 
-Dos atributos `pacientes` e `fichas`, um é uma agregação e o outro uma composição. Diz qual é qual num comentário, com a linha do código que o mostra.
+**a)** Dos atributos `pacientes` e `fichas`, um é uma agregação e o outro uma composição. No `respostas.md`, diz qual é qual, com a linha do código que o mostra.
 
-Rever: [Agregação: o todo reúne partes que existem por si](../03-objetos-e-composicao.md#agregação-o-todo-reúne-partes-que-existem-por-si) e [Composição: o todo cria e guarda as suas partes](../03-objetos-e-composicao.md#composição-o-todo-cria-e-guarda-as-suas-partes).
+**b)** Este é o diagrama de classes do programa, por acabar. As ligações 1, 2 e 3 estão sem símbolo:
+
+```mermaid
+classDiagram
+    direction LR
+    class CentroPokemon {
+        cidade
+        pacientes
+        fichas
+        receber(pokemon)
+        tratar_todos()
+    }
+    class Ficha {
+        nome_pokemon
+        vida_antes
+        resumo()
+    }
+    class Pokemon {
+        nome
+        vida
+    }
+    class PokemonFogo {
+        calcular_dano(alvo)
+    }
+    CentroPokemon -- Pokemon : ligação 1
+    CentroPokemon -- Ficha : ligação 2
+    Pokemon -- PokemonFogo : ligação 3
+```
+
+Para cada ligação, diz que símbolo lhe falta, um losango vazio, um losango cheio ou um triângulo vazio, e do lado de que classe fica. Um `PokemonFogo` também tem nome e vida: porque é que não aparecem no retângulo dele?
+
+Rever: [Agregação: o todo reúne partes que existem por si](../03-objetos-e-composicao.md#agregação-o-todo-reúne-partes-que-existem-por-si), [Composição: o todo cria e guarda as suas partes](../03-objetos-e-composicao.md#composição-o-todo-cria-e-guarda-as-suas-partes) e [O diagrama de classes: losango vazio e losango cheio](../03-objetos-e-composicao.md#o-diagrama-de-classes-losango-vazio-e-losango-cheio).
 
 <details>
 <summary>Pista</summary>
 
-Procura em cada método o sítio onde o objeto é criado e o sítio onde fica guardado.
+Na a), procura no programa inteiro a linha que cria cada objeto e a linha que o guarda. Na b), as respostas da a) dizem-te os dois losangos.
 
 </details>
 
@@ -339,7 +413,7 @@ class Pokedex:
         return len(self.registados)
 ```
 
-Num ficheiro novo, com a importação `from pokemon import PokemonAgua, PokemonFogo, PokemonPlanta` no início, escreve a classe `Pokedex` e uma cópia da classe `Treinador` da secção [Um objeto que guarda outros objetos](../03-objetos-e-composicao.md#um-objeto-que-guarda-outros-objetos) do guia.
+Num ficheiro novo, com a importação `from pokemon import PokemonAgua, PokemonFogo, PokemonPlanta` no início, copia a classe `Pokedex` e a classe `Treinador` da secção [Um objeto que guarda outros objetos](../03-objetos-e-composicao.md#um-objeto-que-guarda-outros-objetos) do guia.
 
 **a)** Muda o `Treinador` de forma que cada treinador crie a sua Pokédex, num atributo `pokedex`, e que o `capturar` registe nela cada Pokémon que junta à equipa. Linhas de teste, no fim do ficheiro:
 
@@ -348,21 +422,22 @@ ash = Treinador("Ash")
 misty = Treinador("Misty")
 ash.capturar(PokemonFogo("Charmander", 90, 40))
 ash.capturar(PokemonPlanta("Bulbasaur", 110, 25, 20))
+ash.capturar(PokemonFogo("Charmander", 60, 30))
 misty.capturar(PokemonAgua("Starmie", 120, 35))
-print(ash.nome, ash.pokedex.total())
-print(misty.nome, misty.pokedex.total())
+print(ash.nome, len(ash.equipa), ash.pokedex.total())
+print(misty.nome, len(misty.equipa), misty.pokedex.total())
 print(ash.pokedex is misty.pokedex)
 ```
 
 O teste deve mostrar:
 
 ```text
-Ash 2
-Misty 1
+Ash 3 2
+Misty 1 1
 False
 ```
 
-**b)** Explica num comentário porque é que a Pokédex é criada dentro do `Treinador`, e não recebida por parâmetro como os Pokémon do `capturar`, e que relação isso faz dela.
+**b)** No `respostas.md`, explica porque é que a Pokédex é criada dentro do `Treinador`, e não recebida por parâmetro como os Pokémon do `capturar`, e que relação isso faz dela.
 
 Rever: [Composição: o todo cria e guarda as suas partes](../03-objetos-e-composicao.md#composição-o-todo-cria-e-guarda-as-suas-partes).
 
@@ -375,7 +450,7 @@ Compara com a linha do `combater` que cria um `Combate`.
 
 ### Exercício 10: Tirar um Pokémon da equipa
 
-Num ficheiro novo, com a importação `from pokemon import PokemonFogo, PokemonPlanta` no início, copia outra vez a classe `Treinador` do guia, sem a Pokédex do exercício 9. Acrescenta-lhe o método `libertar(pokemon)`. Se o Pokémon estiver na equipa, o método tira-o de lá e escreve "Ash liberta Charmander.", com o nome do treinador e o do Pokémon. Se não estiver, não tira nada e escreve "Charmander não está na equipa de Ash.".
+Num ficheiro novo, com a importação `from pokemon import PokemonFogo, PokemonPlanta` no início, copia outra vez a classe `Treinador` da parte 4 do guia, sem a Pokédex do exercício 9. Acrescenta-lhe o método `libertar(pokemon)`. Se o Pokémon estiver na equipa, o método tira-o de lá e escreve "Ash liberta Charmander.", com o nome do treinador e o do Pokémon. Se não estiver, não tira nada e escreve "Charmander não está na equipa de Ash.". O que conta é o próprio Pokémon, e não o nome: outro Charmander não está na equipa.
 
 Linhas de teste, no fim do ficheiro:
 
@@ -385,6 +460,7 @@ bulbasaur = PokemonPlanta("Bulbasaur", 110, 25, 20)
 ash = Treinador("Ash")
 ash.capturar(charmander)
 ash.capturar(bulbasaur)
+ash.libertar(PokemonFogo("Charmander", 90, 40))
 ash.libertar(charmander)
 ash.libertar(charmander)
 print(len(ash.equipa))
@@ -394,13 +470,14 @@ charmander.verificar_vida()
 O teste deve mostrar:
 
 ```text
+Charmander não está na equipa de Ash.
 Ash liberta Charmander.
 Charmander não está na equipa de Ash.
 1
 Charmander tem 90/150 de vida.
 ```
 
-Rever: [Agregação: o todo reúne partes que existem por si](../03-objetos-e-composicao.md#agregação-o-todo-reúne-partes-que-existem-por-si).
+Rever: [Agregação: o todo reúne partes que existem por si](../03-objetos-e-composicao.md#agregação-o-todo-reúne-partes-que-existem-por-si) e [Uma variável guarda uma referência, não uma cópia](../03-objetos-e-composicao.md#uma-variável-guarda-uma-referência-não-uma-cópia).
 
 <details>
 <summary>Pista</summary>
@@ -554,9 +631,9 @@ Segue as três chamadas pela ordem, item a item. Em que momento é que o Python 
 
 ### Exercício 14: Um líder que não é um treinador
 
-O ginásio de Pallet não tem líder: tem uma máquina de treino. A máquina não é um treinador, e a classe dela não herda de `Treinador`. O nome dela, que aparece no combate, é "Máquina de treino". Tem sempre um só Pokémon, que ela própria cria quando é criada: um `PokemonAgua` chamado "Robô de água", com 60 de vida e 20 de ataque. Quando o Robô de água já não tiver vida, a máquina não tem Pokémon para lutar.
+No lugar do líder, o ginásio de Pallet tem uma máquina de treino. A máquina não é um treinador, e a classe dela não herda de `Treinador`. O nome dela, que aparece no combate, é "Máquina de treino". Tem sempre um só Pokémon, que ela própria cria quando é criada: um `PokemonAgua` chamado "Robô de água", com 60 de vida e 20 de ataque. Quando o Robô de água já não tiver vida, a máquina não tem Pokémon para lutar.
 
-Num ficheiro novo, escreve a classe `MaquinaDeTreino`, só com o que o `combater` do `ginasio.py` usa do líder. No início do ficheiro, um comentário diz o que é isso: que atributos o `combater` lê do líder e que métodos lhe chama. As importações são estas:
+Num ficheiro novo, escreve a classe `MaquinaDeTreino`, só com o que o `combater` do `ginasio.py` usa do líder. Antes de a escreveres, faz a lista no `respostas.md`: que atributos o `combater` lê do líder, e que métodos lhe chama. As importações são estas:
 
 ```python
 from pokemon import PokemonAgua, PokemonPlanta
@@ -638,7 +715,7 @@ O `recuperou` é um método como os das classes normais: faz uma conta com dois 
 
 ### Exercício 16: Dataclass ou classe normal
 
-Para cada uma destas quatro classes, decide se faria sentido escrevê-la como dataclass. Justifica cada resposta num comentário, com o que a classe guarda e com as regras que tem.
+Para cada uma destas quatro classes, decide se faria sentido escrevê-la como dataclass. No `respostas.md`, justifica cada resposta com o que a classe guarda e com as regras que tem.
 
 | | Classe |
 | --- | --- |
@@ -658,9 +735,9 @@ Para cada classe, pergunta-te se só guarda dados ou se também tem regras.
 
 ## Decoradores
 
-### Exercício 17: Uma tabela de conversões
+### Exercício 17: Funções guardadas e entregues
 
-Um dicionário também pode guardar funções:
+**a)** Um dicionário também pode guardar funções:
 
 ```python
 def km_para_metros(valor):
@@ -685,14 +762,45 @@ Escreve a função `euros_para_centimos` e junta-a ao dicionário, com a chave `
 250.0
 ```
 
-Explica num comentário de onde vem o `.0` da última linha.
+**b)** Escreve, num ficheiro novo, a função `aplicar(funcao, valores)`, que recebe uma função e uma lista de números. Devolve uma lista nova, com o resultado da função para cada número, e a lista recebida não muda. Experimenta-a com estas duas funções:
 
-Rever: [Uma função é um valor](../03-objetos-e-composicao.md#uma-função-é-um-valor).
+```python
+def dobro(numero):
+    return numero * 2
+
+
+def triplo(numero):
+    return numero * 3
+```
+
+Linhas de teste, no fim do ficheiro:
+
+```python
+print(aplicar(dobro, [1, 2, 3]))
+print(aplicar(triplo, [10]))
+print(aplicar(dobro, []))
+operacao = triplo
+print(aplicar(operacao, [1, 2]))
+numeros = [4, 5]
+print(aplicar(dobro, numeros), numeros)
+```
+
+O teste deve mostrar:
+
+```text
+[2, 4, 6]
+[30]
+[]
+[3, 6]
+[8, 10] [4, 5]
+```
+
+Rever: [Uma função é um valor](../03-objetos-e-composicao.md#uma-função-é-um-valor) e [Entregar uma função a outra função](../03-objetos-e-composicao.md#entregar-uma-função-a-outra-função).
 
 <details>
 <summary>Pista</summary>
 
-O que dá `conversoes["km"]` sozinho, sem o `(3)`?
+Na a), o que dá `conversoes["km"]` sozinho, sem o `(3)`? Na b), compara com o `para_todos` do guia: o que faz o `aplicar` de diferente com o que a função devolve?
 
 </details>
 
@@ -796,6 +904,7 @@ class Baga:
 
 
 print(Baga.cura_valida(30), Baga.cura_valida(80))
+print(Baga.oran().cura_valida(30))
 print(Baga.oran().descricao)
 ```
 
@@ -803,6 +912,7 @@ O programa mostra:
 
 ```text
 True False
+True
 Baga Oran (cura 10)
 ```
 
@@ -829,19 +939,99 @@ class Baga:
 
 
 print(Baga.cura_valida(30), Baga.cura_valida(80))
+print(Baga.oran().cura_valida(30))
 print(Baga.oran().descricao)
 ```
 
-**a)** Encontra o erro e corrige-o, sem voltares a pôr arrobas. As duas linhas de teste têm de mostrar o mesmo que a versão com arrobas.
+**a)** Encontra o erro e corrige-o, sem voltares a pôr arrobas. As três linhas de teste têm de mostrar o mesmo que a versão com arrobas. No fim do ficheiro, escreve o relatório do erro:
 
-**b)** Na tua versão corrigida, tira a linha que substitui o `@property`. O que mostra agora a última linha do teste? Experimenta, explica num comentário o que viste e volta a pôr a linha.
+```python
+# Caso: o que devia aparecer e o que apareceu.
+# Causa: porque é que acontece.
+# Mudei: que linhas mudaram de sítio, e para onde.
+```
+
+**b)** Na tua versão corrigida, tira a linha que substitui o `@property`. O que mostra agora a última linha do teste? Aparece um `bound method`, um método preso a um objeto. Explica no `respostas.md` porque é que não aparece a descrição, e volta a pôr a linha.
 
 Rever: [O que faz a arroba](../03-objetos-e-composicao.md#o-que-faz-a-arroba).
 
 <details>
 <summary>Pista</summary>
 
-Lê a mensagem: que nome é que o Python ainda não conhecia quando chegou a essa linha? Na alínea b), pensa no que fica no nome `descricao` quando ele não é uma propriedade.
+Na a), lê a mensagem e a ordem das linhas da classe. Na alínea b), pensa no que fica no nome `descricao` quando ele não é uma propriedade.
+
+</details>
+
+## Juntar as partes
+
+### Exercício 21: A caixa dos Pokémon a mais
+
+Nos jogos, a equipa de um treinador tem um limite, e os Pokémon a mais vão para uma caixa. As duas alíneas ficam no mesmo ficheiro, com a importação `from pokemon import PokemonFogo` no início.
+
+**a)** Escreve a classe `Caixa`, que:
+
+- tem um número de lugares, de 1 a 30, e a lista `guardados`, que começa vazia;
+- verifica os lugares num método estático, `lugares_validos(valor)`, que devolve `True` ou `False`. A verificação escreve-se só aí;
+- quando alguém muda os lugares para um valor que não cumpre a regra, fica com os que tinha. Se for criada com um valor que não cumpre a regra, fica com 1 lugar;
+- tem o método `guardar(pokemon)`: se ainda houver lugar, guarda o Pokémon e devolve `True`; se não, devolve `False`.
+
+Linhas de teste, no fim do ficheiro:
+
+```python
+print(Caixa.lugares_validos(30), Caixa.lugares_validos(31), Caixa.lugares_validos(0))
+caixa = Caixa(3)
+caixa.lugares = 0
+print(caixa.lugares, caixa.lugares_validos(5))
+caixa.lugares = 30
+print(caixa.lugares, Caixa(100).lugares)
+pequena = Caixa(1)
+print(pequena.guardar(PokemonFogo("Vulpix", 90, 30)), pequena.guardar(PokemonFogo("Ponyta", 90, 30)))
+print(len(pequena.guardados))
+```
+
+O teste deve mostrar:
+
+```text
+True False False
+3 True
+30 1
+True False
+1
+```
+
+**b)** Copia a classe `Treinador` da parte 4 do guia, sem a mudares, e escreve a classe `Colecionador`, que:
+
+- é um treinador, e cria-se com o nome e o número de lugares da caixa;
+- tem uma caixa só dele, que nasce com ele;
+- quando captura um Pokémon, junta-o à equipa se ela tiver menos de dois. Com a equipa cheia, guarda-o na caixa. Com a caixa também cheia, escreve "Não há lugar para Growlithe.", com o nome do Pokémon.
+
+Mais linhas de teste, por baixo das outras:
+
+```python
+ash = Colecionador("Ash", 1)
+for nome in ["Charmander", "Vulpix", "Ponyta", "Growlithe"]:
+    ash.capturar(PokemonFogo(nome, 90, 30))
+print(ash.nome, len(ash.equipa), len(ash.caixa.guardados), ash.escolher_pokemon().nome)
+misty = Colecionador("Misty", 5)
+print(ash.caixa is misty.caixa, misty.caixa.lugares)
+```
+
+Estas linhas devem mostrar:
+
+```text
+Não há lugar para Growlithe.
+Ash 2 1 Charmander
+False 5
+```
+
+No `respostas.md`, diz que relação há entre o `Colecionador` e o `Treinador`, entre o `Colecionador` e a caixa, e entre a caixa e os Pokémon guardados.
+
+Rever: [Propriedades: o get e o set com cara de atributo](../03-objetos-e-composicao.md#propriedades-o-get-e-o-set-com-cara-de-atributo) e [Métodos estáticos: funções que vivem na classe](../03-objetos-e-composicao.md#métodos-estáticos-funções-que-vivem-na-classe). Para a b): [O construtor da filha chama o da mãe](../03-objetos-e-composicao.md#o-construtor-da-filha-chama-o-da-mãe), [Reescrever um método](../03-objetos-e-composicao.md#reescrever-um-método) e [As perguntas que decidem](../03-objetos-e-composicao.md#as-perguntas-que-decidem).
+
+<details>
+<summary>Pista</summary>
+
+Na a), um set que recusa deixa os lugares como estavam. No construtor, que valor válido podes dar aos lugares antes de lhes dares o que foi pedido? Na b), o `capturar` da mãe já sabe juntar um Pokémon à equipa.
 
 </details>
 
@@ -945,7 +1135,7 @@ Histórico do ginásio de Cerulean:
  - Ash com Charmander: venceu Ash
 ```
 
-**a)** Explica num comentário porque é que o histórico mudou, se o programa principal nunca mexeu na lista `combates`, e que característica da composição deixou de ser verdade.
+**a)** Explica porque é que o histórico mudou, se o programa principal nunca mexeu na lista `combates`, e que característica da composição deixou de ser verdade.
 
 **b)** Muda o `ultimo_combate` de forma que quem o chama fique a saber o resultado do último combate, sem conseguir estragar o histórico do ginásio. Está certo quando, com o mesmo programa principal, a linha `registo.vencedor = "Ash"` já não muda o histórico: o segundo histórico, se o programa chegar a escrevê-lo, fica igual ao primeiro.
 
@@ -956,54 +1146,10 @@ Depois de o `ultimo_combate` devolver o registo, quantos caminhos levam a esse o
 
 </details>
 
-### Desafio 3: Uma função que recebe outra função
-
-Estas duas funções fazem contas com um número:
-
-```python
-def dobro(numero):
-    return numero * 2
-
-
-def triplo(numero):
-    return numero * 3
-```
-
-Escreve a função `aplicar(funcao, valores)`, que recebe uma função e uma lista de números e devolve uma lista nova, com o resultado da função para cada número. A lista recebida não muda.
-
-Linhas de teste, no fim do ficheiro:
-
-```python
-print(aplicar(dobro, [1, 2, 3]))
-print(aplicar(triplo, [10]))
-print(aplicar(dobro, []))
-operacao = triplo
-print(aplicar(operacao, [1, 2]))
-numeros = [4, 5]
-print(aplicar(dobro, numeros), numeros)
-```
-
-O teste deve mostrar:
-
-```text
-[2, 4, 6]
-[30]
-[]
-[3, 6]
-[8, 10] [4, 5]
-```
-
-<details>
-<summary>Pista</summary>
-
-Compara com o `para_todos` do guia: o que é que o `aplicar` tem de fazer de diferente com o que a função devolve?
-
-</details>
-
 ## Critérios de conclusão
 
-- Os exercícios 1, 2, 3, 4, 5, 6, 9, 10, 12, 13, 14, 15, 17, 19 e 20 correm e mostram exatamente o que o enunciado diz.
-- As escolhas dos exercícios 3, 7 e 16, e as explicações dos exercícios 8, 9, 14, 17 e 20, estão em comentários, no ficheiro de cada exercício.
-- Nos exercícios 11, 13 e 18, cada linha que falhaste tem um comentário com a razão.
+- Os programas com linhas de teste mostram exatamente o que o enunciado diz.
+- O `respostas.md` tem as respostas dos exercícios 3, 7, 8, 9, 14, 16, 20 e 21, e o ficheiro do 20 acaba com o relatório em três linhas.
+- Cada regra está escrita num só sítio do programa.
 
 ![Rodapé](../../imagens/rodape.png)

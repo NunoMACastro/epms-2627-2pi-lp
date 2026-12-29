@@ -18,6 +18,8 @@ Usa o Python do 10.º ano, sobretudo as listas e os dicionários, as funções c
 8. [Parte 8: Decoradores](#parte-8-decoradores)
 9. [Exemplo guiado: o ginásio Pokémon](#exemplo-guiado-o-ginásio-pokémon)
 
+As partes 1 a 4 são a base das outras. Quando acabares uma parte, faz na ficha o grupo de exercícios com o mesmo nome.
+
 ## Parte 1: Classes e objetos
 
 ### Num dicionário, os dados e as regras ficam separados
@@ -87,7 +89,7 @@ print(bulbasaur.nome, bulbasaur.vida)
 print(charmander.nome, charmander.vida)
 ```
 
-No `__init__`, o primeiro parâmetro, `self`, é o objeto que está a ser criado. A linha `self.nome = nome` guarda o nome dentro dele, e as três seguintes fazem o mesmo com o tipo, a vida e o ataque. Depois do ataque, que vida tem o Charmander?
+No `__init__`, o `self` é o objeto que está a ser criado, e é o Python que o entrega. Os quatro valores vão para os outros parâmetros, e a linha `self.nome = nome` guarda o nome no objeto. Segue as vidas: depois do ataque, que vida tem o Charmander?
 
 ```text
 Bulbasaur 70
@@ -208,13 +210,23 @@ Charmander ataca Bulbasaur e tira 40 de vida.
 Bulbasaur tem -10 de vida.
 ```
 
-Em `charmander.atacar(bulbasaur)`, o `self` é o Charmander e o `alvo` é o Bulbasaur. Na segunda chamada, os papéis trocam. O método é o mesmo, e quem decide quem é quem é a posição de cada objeto na chamada: antes do ponto ou entre parênteses. No fim, o Bulbasaur fica com -10 de vida, o mesmo problema do dicionário. Ter uma classe não chega: falta a classe proteger a regra da vida.
+As quatro chamadas, uma a uma:
+
+| Chamada | `self` | `alvo` | Vida do Charmander | Vida do Bulbasaur |
+| --- | --- | --- | ---: | ---: |
+| antes da primeira | | | 90 | 110 |
+| `charmander.atacar(bulbasaur)` | Charmander | Bulbasaur | 90 | 70 |
+| `bulbasaur.atacar(charmander)` | Bulbasaur | Charmander | 65 | 70 |
+| `charmander.atacar(bulbasaur)` | Charmander | Bulbasaur | 65 | 30 |
+| `charmander.atacar(bulbasaur)` | Charmander | Bulbasaur | 65 | -10 |
+
+O método é o mesmo, e quem decide quem é quem é a posição de cada objeto na chamada: antes do ponto ou entre parênteses. No fim, o Bulbasaur fica com -10 de vida, o mesmo problema do dicionário. Ter uma classe não chega: falta a classe proteger a regra da vida.
 
 ### Métodos estáticos: funções que vivem na classe
 
 Há contas que pertencem às regras dos Pokémon, mas não precisam de nenhum Pokémon. Prender um valor entre um mínimo e um máximo é uma delas: com 200, dá 150; com -30, dá 0; com 75, dá 75. Tudo o que a conta precisa chega pelos parâmetros.
 
-Um método assim é um **método estático**. Escreve-se dentro da classe, com a linha `@staticmethod` por cima do `def`, e não recebe `self`. O `staticmethod` é um **decorador**: um nome que se escreve com uma arroba por cima de um método e que muda a forma como ele funciona. Este diz ao Python que não passe o objeto ao método. Um método estático chama-se pelo nome da classe, como em `Pokemon.limitar(200, 0, 150)`.
+Um método assim é um **método estático**. Escreve-se dentro da classe, com a linha `@staticmethod` por cima do `def`, e não recebe `self`. O `staticmethod` é um **decorador**: um nome que se escreve com uma arroba por cima de um método e que muda a forma como ele funciona. Este diz ao Python que não passe o objeto ao método. Um método estático chama-se pelo nome da classe, como em `Pokemon.limitar(200, 0, 150)`. Também se pode chamar por um objeto, como em `mew.limitar(200, 0, 150)`. É aí que a arroba faz falta: sem ela, o Python punha o Mew no lugar do `valor`, e dava erro.
 
 ```python
 # estatico.py: a vida inicial fica entre 0 e 150, com um método estático.
@@ -332,7 +344,18 @@ A linha `pikachu.vida = pikachu.vida - 130` faz três coisas, por esta ordem:
 2. Calcula 100 - 130, que dá -30.
 3. Guarda -30 em `pikachu.vida`, o que chama o set, que corrige para 0 e guarda 0 no `_vida`.
 
-O set não dá erro com um valor fora dos limites: corrige-o para o limite mais próximo, e por isso o 500 ficou 150. Este set, como os do `pokemon.py` das aulas, escreve a comparação lá dentro, em vez de chamar o `limitar` da parte 1. Podia chamá-lo, mas não precisa: o set já é o único sítio por onde a vida muda, e assim a regra lê-se toda num só método.
+O set não dá erro com um valor fora dos limites: corrige-o para o limite mais próximo. O que chega ao set e o que fica guardado:
+
+| O que escreves | O set recebe | Fica no `_vida` |
+| --- | ---: | ---: |
+| `pikachu = Pokemon("Pikachu", 100)` | 100 | 100 |
+| `pikachu.vida = pikachu.vida - 130` | -30 | 0 |
+| `pikachu.vida = 500` | 500 | 150 |
+| `pikachu.vida = 150` | 150 | 150, porque 150 ainda é permitido |
+
+Um set também pode recusar, em vez de corrigir: se o valor não cumprir a regra, não escreve nada no `_vida`, e o objeto fica com o que tinha. Nesse caso, o construtor tem de lhe dar primeiro um valor válido, para haver alguma coisa para manter.
+
+Este set, como os do `pokemon.py` das aulas, escreve a comparação lá dentro, em vez de chamar o `limitar` da parte 1. Podia chamá-lo, mas não precisa: o set já é o único sítio por onde a vida muda, e assim a regra lê-se toda num só método.
 
 <details>
 <summary>Para ires mais longe: o get e o set como dois métodos</summary>
@@ -865,13 +888,22 @@ charmander.recuperar()
 AttributeError: 'PokemonFogo' object has no attribute 'recuperar'
 ```
 
-O Python procurou o `recuperar` na `PokemonFogo` e depois na `Pokemon`, e não o encontrou em nenhuma. Que exista na `PokemonPlanta` não interessa, porque o Python nunca procura numa classe irmã.
+Quatro procuras, lado a lado:
+
+| Chamada | Onde procura, por ordem | Onde encontra |
+| --- | --- | --- |
+| `charmander.atacar(...)` | `PokemonFogo`, `Pokemon` | na `Pokemon` |
+| `charmander.calcular_dano(...)` | `PokemonFogo` | na `PokemonFogo`, e a procura acaba aí; é o `super()`, lá dentro, que depois chama a da mãe |
+| `rattata.calcular_dano(...)`, de um `Pokemon` | `Pokemon` | na `Pokemon` |
+| `charmander.recuperar()` | `PokemonFogo`, `Pokemon` | em nenhuma, e dá o `AttributeError` |
+
+Que o `recuperar` exista na `PokemonPlanta` não interessa, porque o Python nunca procura numa classe irmã.
 
 ## Parte 4: Composição e agregação
 
 ### Um objeto que guarda outros objetos
 
-Até aqui, os atributos guardavam números e textos. Um atributo também pode guardar outro objeto, ou uma lista de objetos: um treinador tem uma equipa de Pokémon. Ao objeto que guarda chama-se o **todo**, e a cada objeto guardado chama-se uma **parte**. É uma relação "tem", diferente da herança, que é "é um": um treinador não é um Pokémon, tem Pokémon. Quando o todo recebe partes que já existiam antes dele, como os Pokémon que um treinador captura, a relação chama-se agregação. É isso que diz o comentário `# AGREGAÇÃO` da classe.
+Até aqui, os atributos guardavam números e textos. Um atributo também pode guardar outro objeto, ou uma lista de objetos: um treinador tem uma equipa de Pokémon. Ao objeto que guarda chama-se o **todo**, e a cada objeto guardado chama-se uma **parte**. É uma relação "tem", diferente da herança, que é "é um": um treinador não é um Pokémon, tem Pokémon. O comentário `# AGREGAÇÃO`, na classe, dá o nome a esta relação, que se explica mais abaixo.
 
 Esta é a classe `Treinador`, do ficheiro [ginasio.py](../exemplos/python-avancado/pokemon/03-objetos-e-composicao/ginasio.py), sem o método `com_equipa`:
 
@@ -962,7 +994,13 @@ True
 75
 ```
 
-Só há um Charmander. Mudou-se a vida pela variável, e a equipa viu 10; mudou-se pela equipa, e a variável viu 75.
+Só há um Charmander, e as duas referências veem sempre a mesma vida:
+
+| Depois da linha | `charmander.vida` | `ash.equipa[0].vida` |
+| --- | ---: | ---: |
+| `ash.capturar(charmander)` | 90 | 90 |
+| `charmander.vida = 10` | 10 | 10 |
+| `ash.equipa[0].vida = 75` | 75 | 75 |
 
 Dois objetos criados com os mesmos valores são outra coisa:
 
@@ -1010,7 +1048,7 @@ Charmander tem 90/150 de vida.
 
 O `del ash` apagou a única referência para o treinador, e o Python libertou-o, com a sua lista. O Charmander não foi com ele, porque a variável `charmander` ainda aponta para ele: existia antes do treinador e continua a existir depois.
 
-Fora da programação, uma playlist e as músicas são uma agregação: a mesma música pode estar em várias playlists, e apagar uma playlist não apaga as músicas. Num ginásio, o líder e os desafiantes também são agregação. São treinadores que já existem antes do ginásio, que ele recebe de fora e que continuam a existir se ele fechar.
+Fora da programação, uma playlist e as músicas são uma agregação: a mesma música pode estar em várias playlists, e apagar uma playlist não apaga as músicas.
 
 ### Um registo guarda nomes, e não objetos
 
@@ -1065,7 +1103,7 @@ class Ginasio:
             print(" -", combate.resumo())
 ```
 
-O construtor recebe a cidade e o líder, que é um `Treinador` criado fora. Os três atributos escrevem-se da mesma maneira, com uma referência ou uma lista de referências, e só os comentários dizem qual é agregação e qual é composição. O `mostrar_historico` escreve o resumo de cada registo, com o `\n` a deixar uma linha em branco antes do título, e não entrega os registos a ninguém.
+O construtor recebe a cidade e o líder, que é um `Treinador` criado fora. Os três atributos escrevem-se da mesma maneira, com uma referência ou uma lista de referências, e só os comentários dizem qual é agregação e qual é composição. O `mostrar_historico` escreve o resumo de cada registo, com o `\n` a deixar uma linha em branco antes do título.
 
 O ginásio tem também o método `combater`, que recebe o treinador que vem desafiar o líder. Põe a lutar o primeiro Pokémon com vida de cada um, à vez, a começar pelo do desafiante, até um deles ficar KO, e escreve o combate no ecrã. O método acaba com esta linha, que cria o registo do combate:
 
@@ -1074,13 +1112,13 @@ O ginásio tem também o método `combater`, que recebe o treinador que vem desa
 self.combates.append(Combate(desafiante.nome, atacante.nome, vencedor.nome))
 ```
 
-O `desafiante` é o treinador que desafia, o `atacante` é o Pokémon dele e o `vencedor` é o treinador que ganha. As três características da composição estão lá. O `Combate(...)` está escrito dentro de um método do ginásio, e ninguém de fora cria registos para lhe entregar. O registo fica só na lista `combates`, e o ginásio não o entrega a mais ninguém. Quando o ginásio desaparece, a lista vai com ele, e os registos, que só ela apontava, vão também. O método inteiro está no [exemplo guiado](#o-ginásio-organiza-um-combate).
+Aqui, o `desafiante` é o treinador que desafia, e o registo fica só com o nome dele. O `atacante` é o Pokémon dele e o `vencedor` é o treinador que ganha. As três características da composição estão lá. O `Combate(...)` está escrito dentro de um método do ginásio, e ninguém de fora cria registos para lhe entregar. O registo fica guardado só na lista `combates`. Quando o ginásio desaparece, a lista vai com ele, e os registos, que só ela apontava, vão também. O método inteiro está no [exemplo guiado](#o-ginásio-organiza-um-combate).
 
 Fora da programação, uma casa e as suas divisões são uma composição. A cozinha foi construída com a casa, não é partilhada com a casa do lado e não fica a existir sozinha se a casa for demolida.
 
 ### As perguntas que decidem
 
-Para decidir se uma relação entre um todo e uma parte é agregação ou composição, fazem-se duas perguntas: a parte faz sentido sem o todo, e quem cria a parte? Um Pokémon faz sentido sem treinador, e é criado fora dele. Um registo de um combate de Cerulean não faz sentido sem o ginásio, e é o ginásio que o cria. As duas últimas linhas da tabela são o que daí resulta: se a parte pode estar em vários todos e o que lhe acontece quando o todo desaparece.
+Para decidir se uma relação entre um todo e uma parte é agregação ou composição, fazem-se duas perguntas: a parte faz sentido sem o todo, e quem cria a parte? As duas últimas linhas da tabela são o que daí resulta: se a parte pode estar em vários todos e o que lhe acontece quando o todo desaparece.
 
 | Pergunta | Agregação | Composição |
 | --- | --- | --- |
@@ -1144,7 +1182,7 @@ classDiagram
 
 O diagrama mostra o ginásio. Entre o `Ginasio` e o `Treinador` há um losango vazio junto ao `Ginasio`: o líder e os desafiantes são agregação. Entre o `Ginasio` e o `Combate` há um losango cheio junto ao `Ginasio`: os registos são composição. Entre o `Treinador` e o `Pokemon` há outro losango vazio, porque a equipa é agregação. E das três filhas sai um triângulo vazio que aponta para a `Pokemon`: é a herança.
 
-Para te lembrares de qual é qual, pensa em quem é dono da parte. No losango cheio, o todo é dono da parte do princípio ao fim, porque a cria e a leva consigo. No losango vazio, o todo tem a parte, mas ela veio de fora e pode ir para outro lado.
+Para te lembrares de qual é qual: no losango cheio, o todo é dono da parte do princípio ao fim.
 
 ### É um ou tem um: herança, agregação ou composição
 
@@ -1302,7 +1340,15 @@ Starmie
 Staryu
 ```
 
-A Misty criada com `Lider.com_equipa` é um `Lider`, e o Ash, criado pela mesma linha de código chamada em `Treinador`, é um `Treinador`. A Misty líder escolhe o Starmie, que tem 90 de vida, mais do que os 60 do Staryu. A outra Misty, criada como treinadora, escolhe o Staryu, o primeiro da lista. Com o método estático, as duas teriam escolhido o Staryu.
+O `com_equipa` é o mesmo nas três chamadas, e o que muda é o `cls`:
+
+| Chamada | `cls` | `cls(nome)` cria | O Pokémon que escolhe |
+| --- | --- | --- | --- |
+| `Lider.com_equipa("Misty", ...)` | `Lider` | um `Lider` | o Starmie, com mais vida |
+| `Treinador.com_equipa("Ash", ...)` | `Treinador` | um `Treinador` | o Charmander, o primeiro |
+| `Treinador.com_equipa("Misty", ...)` | `Treinador` | um `Treinador` | o Staryu, o primeiro |
+
+Com o método estático, as duas Mistys teriam escolhido o Staryu.
 
 O Python também deixa chamar um método de classe a partir de um objeto, como em `ash.com_equipa(...)`. Mas quem lê fica a pensar que o método faz alguma coisa ao Ash, e não faz. Chama-o sempre pela classe.
 
@@ -1429,7 +1475,7 @@ class Ginasio:
             anunciador.anunciar(combate)
 ```
 
-O método não diz de que classe tem de ser o anunciador, nem confirma nada: só a docstring diz o que um anunciador tem de ter. A isto chama-se o **contrato** do método, o que a docstring diz que o objeto recebido tem de ter e de fazer.
+O método não diz de que classe tem de ser o anunciador, nem confirma nada: só a docstring diz o que um anunciador tem de ter. A isto chama-se o **contrato** do método, o que a docstring diz que o objeto recebido tem de ter e de fazer. O anunciador lê cada registo e não o guarda nem o muda: os registos continuam a ser só do ginásio.
 
 Os anunciadores estão noutro ficheiro, o [anunciadores.py](../exemplos/python-avancado/pokemon/03-objetos-e-composicao/anunciadores.py):
 
@@ -2040,7 +2086,7 @@ A frase aparece uma vez, antes de tudo o resto. O decorador correu quando o Pyth
 
 ### As classes e as relações
 
-Os substantivos do problema dão as classes candidatas: ginásio, cidade, líder, treinador, Pokémon e combate. A cidade é só um nome, e fica como atributo de texto do ginásio. O líder é um treinador. O Pokémon já tem as suas classes. Ficam três classes: o `Treinador`, o `Ginasio` e o `Combate`, que é o registo de um combate.
+Os substantivos do problema dão as classes candidatas: ginásio, cidade, líder, treinador, Pokémon e combate. A cidade é só um nome, e fica como atributo de texto do ginásio. O líder é um treinador: aqui basta um `Treinador`, e o `Lider` da parte 5 também servia. O Pokémon já tem as suas classes. Ficam três classes: o `Treinador`, o `Ginasio` e o `Combate`, que é o registo de um combate.
 
 As relações saem das duas perguntas da parte 4. A equipa, o líder e os desafiantes são agregação, e os registos dos combates são composição, como mostra o [diagrama de classes](#o-diagrama-de-classes-losango-vazio-e-losango-cheio).
 
@@ -2153,7 +2199,7 @@ if __name__ == "__main__":
     print(f"\n{ash.nome} continua com {len(ash.equipa)} Pokémon; {misty.nome} continua com {len(misty.equipa)}.")
 ```
 
-A Misty tem um Starmie, de água, com 120 de vida e 35 de ataque. O Ash luta primeiro com o Charmander, de fogo, com 90 de vida e 40 de ataque, e a água tira o dobro ao fogo. Segue o primeiro combate de cabeça: quem fica KO, e ao fim de quantos ataques?
+A Misty tem um Starmie, de água, com 120 de vida e 35 de ataque. O Ash põe primeiro a lutar o Charmander, de fogo, com 90 de vida e 40 de ataque, e a água tira o dobro ao fogo. Segue o primeiro combate de cabeça: quem fica KO, e ao fim de quantos ataques?
 
 ```text
 

@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Objetos, composição e comportamento em cinco temas de treino
 
-Praticas, em cinco exercícios, o que o [livro de receitas](03-objetos-e-composicao-exercicios-receitas.md) pede: um registo, uma variante com um dado a mais e a coleção que os reúne. Nenhum exercício é obrigatório nem conta para a nota: fazes em casa os que quiseres. Cada exercício faz-se num só ficheiro, e não há entrega. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
+Praticas, em cinco exercícios, o que o [livro de receitas](03-objetos-e-composicao-exercicios-receitas.md) pede: um registo, uma variante com um dado a mais e a coleção que os reúne. São cinco versões do mesmo programa: escolhe o tema de que gostas mais, e fazer um chega. Nenhum é obrigatório nem conta para a nota. Cada exercício faz-se num só ficheiro, e não há entrega. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
 
 ## O cenário
 

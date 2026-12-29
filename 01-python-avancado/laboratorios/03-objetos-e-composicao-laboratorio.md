@@ -32,9 +32,9 @@ ginasio-pokemon/
 
 ## Preparar o projeto
 
-1. Cria uma pasta nova, `ginasio-pokemon`, onde guardas os trabalhos da disciplina, e abre-a no VS Code, com a opção `Open Folder...` do menu File. Abre o terminal no menu Terminal, com a opção New Terminal, e escreve `pwd`. O que deves ver: o caminho da pasta, a acabar em `ginasio-pokemon`. Isto quer dizer que o terminal está a trabalhar na pasta do projeto.
+1. Na pasta dos trabalhos da disciplina, cria uma pasta nova, `ginasio-pokemon`. Abre-a no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `ginasio-pokemon`.
 
-2. O teu `ginasio.py` vai importar as classes dos Pokémon do `pokemon.py`, e por isso os dois ficheiros ficam na mesma pasta. Abre o [`pokemon.py` dos exemplos](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/pokemon.py) e copia o conteúdo todo. No painel Explorer do VS Code, cria um ficheiro novo, com o nome `pokemon.py`, cola o conteúdo e guarda com Ctrl+S (Cmd+S no Mac).
+2. Copia para a pasta o [`pokemon.py` dos exemplos](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/pokemon.py). O teu `ginasio.py` vai importar as classes dos Pokémon desse ficheiro, e por isso os dois ficam na mesma pasta. Guarda cada ficheiro antes de o correres: o Python corre o que está no disco.
 
 3. Corre o ficheiro, para confirmares que funciona:
 
@@ -112,13 +112,11 @@ Crias o `ginasio.py` com a classe `Treinador`, que guarda a sua equipa de Pokém
    Primeiro a lutar: Charmander
    ```
 
-   Isto quer dizer que a equipa guardou os dois Pokémon e que o Charmander, o primeiro a ser capturado, é o primeiro com vida. Se aparecer outra coisa, vê [Se alguma coisa falhar](#se-alguma-coisa-falhar).
+   Isto quer dizer que a equipa guardou os dois Pokémon e que o Charmander, o primeiro a ser capturado, é o primeiro com vida. Foram as linhas de teste que criaram os Pokémon: o `capturar` só os recebeu, já criados. Se aparecer outra coisa, vê [Se alguma coisa falhar](#se-alguma-coisa-falhar).
 
 ### Paragem 1
 
 O `ginasio.py` tem um treinador com uma equipa, e o `escolher_pokemon` devolve o primeiro Pokémon com vida.
-
-Pensa antes de continuares: quem criou o Charmander, o treinador ou as linhas de teste? A resposta: as linhas de teste, com `PokemonFogo("Charmander", 90, 40)`. O `capturar` só recebe o Pokémon, já criado, e junta-o à lista.
 
 ## Fase 2: Uma variável guarda uma referência, não uma cópia
 
@@ -144,11 +142,18 @@ Entregas ao Ash um Pokémon guardado numa variável e mudas-lhe a vida pela vari
 
    O `True` quer dizer que há um só Charmander, com duas referências para ele: a vida mudou pela variável, e o Ash ficou sem nenhum Pokémon com vida.
 
+3. Experimenta ao contrário. Troca as duas últimas linhas do teste por estas, que mudam a vida pela equipa e a leem pela variável:
+
+   ```python
+   ash.equipa[0].vida = 0
+   print(charmander.vida)
+   ```
+
+   Corre outra vez. O que deves ver: `True` e `0`. Tanto faz por onde mudas a vida, porque o Charmander é o mesmo.
+
 ### Paragem 2
 
 A equipa do Ash guarda o mesmo Charmander que a variável `charmander`, e não uma cópia.
-
-Pensa antes de continuares: se a linha `charmander.vida = 0` fosse `ash.equipa[0].vida = 0`, o que escrevia `print(charmander.vida)`? A resposta: `0`. A vida mudava por outra referência, mas o Charmander era o mesmo.
 
 ## Fase 3: Um registo guarda nomes, e não objetos
 
@@ -184,13 +189,11 @@ Escreves a classe `Combate`, que guarda o registo de um combate. O registo guard
    Ash com Bulbasaur: venceu Ash
    ```
 
-   Isto quer dizer que o `resumo` junta os três nomes numa linha, a que vai aparecer no histórico do ginásio.
+   Isto quer dizer que o `resumo` junta os três nomes numa linha, a que vai aparecer no histórico do ginásio. O registo guarda o nome do Bulbasaur, e não o objeto, porque o objeto continua a perder vida noutros combates, e um registo antigo não pode mudar.
 
 ### Paragem 3
 
 A classe `Combate` cria um registo e descreve-o numa linha.
-
-Pensa antes de continuares: porque é que o registo guarda o nome do Pokémon, e não o próprio objeto? A resposta: o objeto continua a mudar depois do combate, porque perde vida noutros combates. O nome não muda, e o registo de um combate antigo fica como estava.
 
 ## Fase 4: Agregação: o todo reúne partes que existem por si
 
@@ -242,8 +245,6 @@ Escreves a classe `Ginasio`, que recebe no construtor o treinador que é o seu l
 ### Paragem 4
 
 O ginásio existe, com o líder e as duas listas vazias.
-
-Pensa antes de continuares: a Misty já existia antes do ginásio de Cerulean? A resposta: sim. Foi criada nas linhas de teste, com `Treinador("Misty")`, e o ginásio só a recebeu no construtor. É uma parte que existe por si, como os Pokémon da equipa de um treinador.
 
 ## Fase 5: Composição: o todo cria e guarda as suas partes
 
@@ -336,9 +337,17 @@ Escreves o método `combater`, que põe a lutar um Pokémon de cada treinador e,
    | 3 | Charmander | 40 | 20 | 40 |
    | 4 | Starmie, super eficaz | 70 | 0 | 40 |
 
-   No quarto ataque, o Charmander fica KO, e a Misty vence. Em `80/150`, o 150 é a vida máxima de qualquer Pokémon, e não a vida com que começou. No segundo combate, o Ash luta com o Bulbasaur. O Starmie começa com os 40 de vida com que ficou, porque o ginásio usa os Pokémon das equipas, e não cópias. A planta tira o dobro à água, e o Bulbasaur vence logo no primeiro ataque. O "É super eficaz!" sai antes da linha do ataque, porque o `pokemon.py` o escreve ao calcular o dano.
+   Em `80/150`, o 150 é a vida máxima de qualquer Pokémon, e não a vida com que começou. No segundo combate, o Ash põe a lutar o Bulbasaur. O Starmie começa com os 40 de vida com que ficou, porque o ginásio usa os Pokémon das equipas, e não cópias.
 
    Se o programa não parar, ou parar com um `TypeError` sobre o `Ginasio`, vê [O programa não para](#o-programa-não-para) ou [`TypeError: Ginasio() takes no arguments`](#typeerror-ginasio-takes-no-arguments).
+
+5. Experimenta um terceiro combate: no programa principal, por cima do `cerulean.mostrar_historico()`, acrescenta mais uma linha `cerulean.combater(ash)`, e corre outra vez. O que deves ver, a seguir aos dois combates:
+
+   ```text
+   Não há combate: um dos treinadores não tem Pokémon com vida.
+   ```
+
+   O histórico continua com dois combates. O Starmie é o mesmo objeto que ficou KO no segundo, e a Misty não tem outro Pokémon. Apaga a linha que acrescentaste.
 
 ### Paragem 5
 
@@ -449,8 +458,6 @@ if __name__ == "__main__":
 
 O `Ginasio` recebe os treinadores, pede-lhes os Pokémon com o `escolher_pokemon` e cria os objetos `Combate` dentro do `combater`. O programa principal fica no fim, depois de todas as classes.
 
-Pensa antes de continuares: se o programa principal tivesse um terceiro `cerulean.combater(ash)`, logo a seguir aos outros dois, o que escrevia? A resposta: `Não há combate: um dos treinadores não tem Pokémon com vida.`, e o histórico continuava com dois combates. O Starmie é o mesmo objeto que ficou KO no segundo combate, e o `escolher_pokemon` da Misty devolve `None`.
-
 ## Fase 6: O que sobrevive quando o ginásio desaparece
 
 O Ash desafia dois ginásios, e depois apagas o de Cerulean com `del`. Vês o que desaparece com o ginásio, os registos dos combates, e o que sobrevive, os treinadores e os Pokémon. Rever: [O que sobrevive quando o ginásio desaparece](../03-objetos-e-composicao.md#o-que-sobrevive-quando-o-ginásio-desaparece).
@@ -508,13 +515,11 @@ O Ash desafia dois ginásios, e depois apagas o de Cerulean com `del`. Vês o qu
    NameError: name 'cerulean' is not defined
    ```
 
-   O erro fala da variável, e não do ginásio. Depois do `del`, o programa já não tem nenhuma maneira de chegar ao ginásio de Cerulean, nem de lhe pedir o histórico. Apaga a linha que acrescentaste.
+   O erro fala da variável, e não do ginásio. Depois do `del`, o programa já não tem nenhuma maneira de chegar ao ginásio de Cerulean, nem de lhe pedir o histórico. Os registos dos dois combates foram com ele, porque só a lista `combates` desse ginásio os tinha. Apaga a linha que acrescentaste.
 
 ### Paragem 6
 
 O programa mostra o que sobrevive ao `del cerulean`: os treinadores, os Pokémon e o ginásio de Celadon.
-
-Pensa antes de continuares: depois do `del cerulean`, ainda há alguma forma de chegar aos registos dos dois combates de Cerulean? A resposta: não. Só a lista `combates` do ginásio de Cerulean tinha referências para eles, e essa lista desapareceu com o ginásio. Na composição, as partes desaparecem com o todo.
 
 ## Fase 7: O método de classe recebe a classe
 
@@ -604,25 +609,25 @@ Acrescentas ao `Treinador` o `com_equipa`, que cria um treinador já com a equip
     - Ash com Charmander: venceu Ash
    ```
 
-   A Erika é um `Lider` e escolhe o Gloom, que tem mais vida. O Ash é um `Treinador` e escolhe o Squirtle, o primeiro da equipa. No segundo combate, a Erika luta com a Tangela, porque o Gloom ficou com 20 de vida, e ela tem 50.
+   A Erika é um `Lider` e escolhe o Gloom, que tem mais vida. O Ash é um `Treinador` e escolhe o Squirtle, o primeiro da equipa. No segundo combate, a Erika põe a lutar a Tangela, que tem 50 de vida, porque o Gloom ficou com 20.
 
    Se aparecer um `TypeError` sobre o `com_equipa`, ou se a primeira linha disser `Treinador 2`, vê [o erro do `com_equipa`](#typeerror-treinadorcom_equipa-missing-1-required-positional-argument-pokemons) ou [a primeira linha errada](#a-primeira-linha-da-fase-7-diz-treinador-2-e-não-lider-2).
 
+5. Experimenta o que acontece sem o `cls`: no `com_equipa`, troca `cls(nome)` por `Treinador(nome)`, e corre outra vez. O que deves ver, nas três primeiras linhas:
+
+   ```text
+   Treinador 2
+   Treinador 2
+   Tangela Squirtle
+   ```
+
+   A Erika passou a ser uma treinadora normal e escolhe a Tangela, a primeira da equipa. Os dois combates acabam de outra maneira, e não aparece nenhuma mensagem de erro. Volta a pôr `cls(nome)`, corre e confirma o `Lider 2`.
+
 ### Paragem 7
 
-Os treinadores e os líderes criam-se numa só linha, já com a equipa. Confere o teu `ginasio.py` com este, completo:
+Os treinadores e os líderes criam-se numa só linha, já com a equipa. Desde a paragem 5, mudaram o `Treinador`, o `Lider`, que é novo, e o programa principal. O resto do `ginasio.py` está igual. Confere estas duas classes:
 
 ```python
-"""ginasio.py: o ginásio Pokémon, construído passo a passo no laboratório.
-
-O treinador guarda uma equipa de Pokémon, e o ginásio recebe treinadores e guarda
-o registo de cada combate. As classes de Pokémon vêm do ficheiro pokemon.py, que
-tem de estar na mesma pasta que este.
-"""
-
-from pokemon import PokemonAgua, PokemonFogo, PokemonPlanta
-
-
 class Treinador:
     """Um treinador tem uma equipa de Pokémon (agregação)."""
 
@@ -674,67 +679,11 @@ class Lider(Treinador):
                 if escolhido is None or pokemon.vida > escolhido.vida:
                     escolhido = pokemon
         return escolhido
+```
 
+E o programa principal:
 
-class Combate:
-    """Registo de um combate: quem desafiou, com que Pokémon e quem venceu."""
-
-    def __init__(self, desafiante, pokemon_desafiante, vencedor):
-        """Guarda os nomes do desafiante, do seu Pokémon e do vencedor."""
-        self.desafiante = desafiante
-        self.pokemon_desafiante = pokemon_desafiante
-        self.vencedor = vencedor
-
-    def resumo(self):
-        """Devolve uma linha de texto que descreve o combate."""
-        return f"{self.desafiante} com {self.pokemon_desafiante}: venceu {self.vencedor}"
-
-
-class Ginasio:
-    """Um ginásio tem um líder e recebe desafiantes (agregação)
-    e guarda o registo dos seus combates (composição)."""
-
-    def __init__(self, cidade, lider):
-        """Cria um ginásio com a cidade e o líder, e as duas listas vazias."""
-        self.cidade = cidade
-        self.lider = lider              # AGREGAÇÃO: Treinador criado fora
-        self.desafiantes = []           # AGREGAÇÃO: existem sem o ginásio
-        self.combates = []              # COMPOSIÇÃO: só o ginásio os cria
-
-    def combater(self, desafiante):
-        """Um combate entre o primeiro Pokémon com vida de cada treinador."""
-        # O not in evita que o mesmo treinador fique duas vezes na lista.
-        if desafiante not in self.desafiantes:
-            self.desafiantes.append(desafiante)
-        # Cada treinador escolhe o seu Pokémon. O do desafiante ataca primeiro.
-        atacante = desafiante.escolher_pokemon()
-        defensor = self.lider.escolher_pokemon()
-        # Sem este if, o ciclo punha o None a atacar e parava com um erro.
-        if atacante is None or defensor is None:
-            print("Não há combate: um dos treinadores não tem Pokémon com vida.")
-            return
-        print(f"\n=== {desafiante.nome} desafia {self.lider.nome} no ginásio de {self.cidade} ===")
-        # O while True só acaba num break. Acaba sempre, porque o ataque
-        # nunca é menor do que 1, e cada ataque tira vida a um dos dois.
-        while True:
-            atacante.atacar(defensor)
-            if defensor.vida == 0:
-                vencedor = desafiante
-                break
-            defensor.atacar(atacante)
-            if atacante.vida == 0:
-                vencedor = self.lider
-                break
-        # O registo nasce aqui dentro: é o ginásio que o cria e o guarda.
-        self.combates.append(Combate(desafiante.nome, atacante.nome, vencedor.nome))
-
-    def mostrar_historico(self):
-        """Mostra o resumo de todos os combates deste ginásio."""
-        print(f"\nHistórico do ginásio de {self.cidade}:")
-        for combate in self.combates:
-            print(" -", combate.resumo())
-
-
+```python
 if __name__ == "__main__":
     erika = Lider.com_equipa("Erika", [PokemonPlanta("Tangela", 50, 20, 10), PokemonPlanta("Gloom", 80, 25, 5)])
     ash = Treinador.com_equipa("Ash", [PokemonAgua("Squirtle", 100, 30), PokemonFogo("Charmander", 90, 40)])
@@ -750,11 +699,9 @@ if __name__ == "__main__":
 
 O `com_equipa` está escrito uma só vez, no `Treinador`, e o `Lider` herda-o, como herda o construtor, e só reescreve o `escolher_pokemon`.
 
-Pensa antes de continuares: o que mudava na saída se o `com_equipa` criasse o treinador com `Treinador(nome)`, em vez de `cls(nome)`? A resposta: a Erika passava a ser uma treinadora normal, e a primeira linha dizia `Treinador 2`. Escolhia a Tangela, a primeira da equipa, e os dois combates acabavam ao contrário, sem nenhuma mensagem de erro.
-
 ## Fase 8: O contrato de um método fica na docstring
 
-O ginásio passa a anunciar os seus combates, com dois anunciadores sem nenhuma classe-mãe em comum, o `Narrador` e o `Placard`. Usa-os por duck typing, pelo método `anunciar(combate)` que os dois têm, e esse contrato fica escrito na docstring do método do ginásio. Rever: [O contrato de um método fica na docstring](../03-objetos-e-composicao.md#o-contrato-de-um-método-fica-na-docstring).
+O ginásio passa a anunciar os seus combates, com dois anunciadores sem nenhuma classe-mãe em comum, o `Narrador` e o `Placard`. O ginásio usa-os por duck typing, pelo método `anunciar(combate)` que os dois têm, e esse contrato fica escrito na docstring do método do ginásio. Rever: [O contrato de um método fica na docstring](../03-objetos-e-composicao.md#o-contrato-de-um-método-fica-na-docstring).
 
 1. No fim da classe `Ginasio`, depois do `mostrar_historico` e antes do programa principal, acrescenta o método `anunciar_combates`:
 
@@ -883,8 +830,6 @@ O ginásio passa a anunciar os seus combates, com dois anunciadores sem nenhuma 
 
 O mesmo `anunciar_combates` anunciou os combates de duas maneiras, conforme o anunciador que recebeu, sem mudar uma linha do ginásio.
 
-Pensa antes de continuares: o `ginasio.py` não tem nenhuma linha com `Narrador` ou `Placard`. Como é que o `anunciar_combates` consegue usar os dois? A resposta: chama `anunciador.anunciar(combate)` sem perguntar a classe do objeto, e os dois objetos, criados no `anunciar.py`, têm esse método. É o duck typing.
-
 ## Fase 9: Uma dataclass escreve o construtor por ti
 
 Vês o que o `print` e o `==` fazem com dois registos de combate, e depois escreves o `Combate` como dataclass. Rever: [Uma dataclass escreve o construtor por ti](../03-objetos-e-composicao.md#uma-dataclass-escreve-o-construtor-por-ti).
@@ -947,7 +892,7 @@ Vês o que o `print` e o `==` fazem com dois registos de combate, e depois escre
    False
    ```
 
-   O `print` mostra os três campos, o `==` compara-os e diz que os registos são iguais, e o `is` continua a dizer que são dois objetos.
+   O `print` mostra os três campos, o `==` compara-os e diz que os registos são iguais, e o `is` continua a dizer que são dois objetos. O registo só guarda três nomes, iguais nos dois combates, e por isso o `==` não os distingue, embora a Erika tenha posto a lutar Pokémon diferentes.
 
    Se o programa parar com um `TypeError` sobre o `Combate`, vê [`Combate() takes no arguments`](#typeerror-combate-takes-no-arguments) ou [`__init__() takes 3 positional arguments`](#typeerror-combate__init__-takes-3-positional-arguments-but-4-were-given).
 
@@ -1107,16 +1052,14 @@ if __name__ == "__main__":
     celadon.mostrar_historico()
 ```
 
-O `Ginasio` cria os registos `Combate` no `combater`, guarda-os na lista `combates` e entrega-os, um a um, ao anunciador no `anunciar_combates`. O programa principal continua o da fase 7, e o `anunciar.py` importa as classes sem o correr.
-
-Pensa antes de continuares: o primeiro e o terceiro combates aconteceram em alturas diferentes, e a Erika lutou com Pokémon diferentes. Porque é que o `==` diz que os registos são iguais? A resposta: o registo só guarda três nomes, e são os mesmos nos dois. Não guarda quando foi o combate nem com que Pokémon lutou o líder, e por isso não os distingue.
+O `Ginasio` cria os registos `Combate` no `combater`, guarda-os na lista `combates` e mostra-os, um a um, ao anunciador no `anunciar_combates`. O programa principal continua o da fase 7, e o `anunciar.py` importa as classes sem o correr.
 
 ## Se alguma coisa falhar
 
 1. Estás na pasta certa? Escreve `pwd` no terminal: o caminho tem de acabar em `ginasio-pokemon`. No Windows, na linha de comandos clássica, o comando é `cd`. Para mudar de pasta, abre a pasta no VS Code e abre lá um terminal novo.
-2. Guardaste o ficheiro? O Python corre o que está guardado no disco, e não o que vês no ecrã.
+2. Guardaste o ficheiro? Um ficheiro por guardar tem um círculo no separador do VS Code, em vez do `X`.
 3. Os ficheiros estão todos na mesma pasta, com os nomes certos? São `pokemon.py`, `ginasio.py`, `anunciadores.py` e `anunciar.py`, em minúsculas e sem acentos.
-4. A saída é diferente da do texto? Compara o teu `ginasio.py` com o ficheiro completo da paragem seguinte, a [5](#paragem-5), a [7](#paragem-7) ou a [9](#paragem-9), linha a linha, a começar pela indentação e pelos `\n`. Se te perderes antes da paragem 5, copia o ficheiro dela e continua na fase 6. Entre as paragens 5 e 7, copia o da paragem 7 e continua na fase 8.
+4. A saída é diferente da do texto? Compara o teu `ginasio.py` com o código da paragem seguinte, a [5](#paragem-5), a [7](#paragem-7) ou a [9](#paragem-9), linha a linha, a começar pela indentação e pelos `\n`. Se te perderes antes da paragem 5, copia o ficheiro dela e continua na fase 6. Se te perderes na fase 6, copia outra vez o ficheiro da paragem 5 e recomeça-a. Na fase 7, parte do ficheiro da paragem 5: troca a classe `Treinador` pelas duas classes da paragem 7, e o programa principal pelo dela, e continua na fase 8.
 5. No Python 3.9, as mensagens de `TypeError` mostram só o nome do método, sem a classe: `capturar()` em vez de `Treinador.capturar()`.
 
 ### `can't open file '...ginasio.py': [Errno 2] No such file or directory`
