@@ -20,6 +20,8 @@ ginasio-com-erros/
 └── teste_erros.py
 ```
 
+Aparece também uma pasta `__pycache__`, que o Python cria sozinho.
+
 1. [Fase 1: As exceções do ginásio](#fase-1-as-exceções-do-ginásio)
 2. [Fase 2: A recusa vem antes da mudança](#fase-2-a-recusa-vem-antes-da-mudança)
 3. [Fase 3: finally: o que corre sempre](#fase-3-finally-o-que-corre-sempre)
@@ -30,15 +32,15 @@ ginasio-com-erros/
 
 ## O que precisas
 
-- O Python 3.9 ou mais recente. O comando `python3 --version` deve mostrar `Python 3.9.6` ou uma versão maior. No Windows, se o `python3` não existir, usa `python` ou `py` em todos os comandos.
+- O Python 3.9 ou mais recente. O comando `python3 --version` deve mostrar `Python 3.9` ou uma versão maior. No Windows, se o `python3` não existir, usa `python` ou `py` em todos os comandos.
 - O VS Code com a extensão Python, da Microsoft, que traz o depurador. No painel Extensions, à esquerda, escreve `Python` na pesquisa: a extensão da Microsoft deve aparecer como instalada.
 - O `pokemon.py` e o `ginasio.py` da [pasta 03 dos exemplos](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/), que copias em [Preparar o projeto](#preparar-o-projeto).
 
 ## Preparar o projeto
 
-1. Cria uma pasta nova, `ginasio-com-erros`, onde guardas os trabalhos da disciplina, e abre-a no VS Code, com a opção `Open Folder...` do menu File. No menu Terminal, escolhe New Terminal e escreve `pwd`. O que deves ver: o caminho da pasta, a acabar em `ginasio-com-erros`.
+1. Na pasta dos trabalhos da disciplina, cria uma pasta nova, `ginasio-com-erros`. Abre-a no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `ginasio-com-erros`.
 
-2. Copia para a pasta o [`pokemon.py`](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/pokemon.py) e o [`ginasio.py`](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/ginasio.py) dos exemplos. Abre cada um e copia o conteúdo todo; no painel Explorer, cria um ficheiro com o mesmo nome, cola e guarda. Copia os dos exemplos, e não os teus do laboratório 03, para as saídas e os números das linhas serem os deste laboratório.
+2. Copia para a pasta o [`pokemon.py`](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/pokemon.py) e o [`ginasio.py`](../../exemplos/python-avancado/pokemon/03-objetos-e-composicao/ginasio.py) dos exemplos. Copia os dos exemplos, e não os teus do laboratório 03, para as saídas e os números das linhas serem os deste laboratório.
 
 3. Corre o ginásio, para confirmares o ponto de partida:
 
@@ -96,7 +98,7 @@ Crias o `erros.py`, com as três exceções do ginásio, e confirmas com o `isin
    A equipa está cheia.
    ```
 
-   O `print` de uma exceção escreve a mensagem dela. Se aparecer um `ModuleNotFoundError` ou um `TypeError`, vê [`No module named 'erros'`](#modulenotfounderror-no-module-named-erros) ou [`EquipaCheia() takes no arguments`](#typeerror-equipacheia-takes-no-arguments).
+   O `print` de uma exceção escreve a mensagem dela. As três classes só têm a docstring: a forma de guardar e de mostrar a mensagem herda-se da `Exception`. Se aparecer um `ModuleNotFoundError` ou um `TypeError`, vê [`No module named 'erros'`](#modulenotfounderror-no-module-named-erros) ou [`EquipaCheia() takes no arguments`](#typeerror-equipacheia-takes-no-arguments).
 
 3. Tira, de propósito, a `EquipaCheia` da família: no `erros.py`, muda a linha `class EquipaCheia(ErroDoGinasio):` para `class EquipaCheia(Exception):`. Antes de correres, prevê o que muda nas três linhas. Corre outra vez o `teste_erros.py`. O que deves ver:
 
@@ -111,8 +113,6 @@ Crias o `erros.py`, com as três exceções do ginásio, e confirmas com o `isin
 ### Paragem 1
 
 O `erros.py` tem as três exceções, e o `teste_erros.py` confirma a família.
-
-Pensa antes de continuares: a `EquipaCheia` só tem a docstring. De onde vem o que o `print(erro)` usou para escrever a mensagem? A resposta: da `Exception`, através do `ErroDoGinasio`. A classe herda tudo o que uma exceção precisa, e a forma de guardar e mostrar a mensagem vem com isso.
 
 ## Fase 2: A recusa vem antes da mudança
 
@@ -179,7 +179,7 @@ Pões um limite de seis Pokémon na equipa, e o `capturar` passa a recusar o sé
    6
    ```
 
-   A última linha diz 6: as duas recusas pararam o `capturar` antes do `append`, e o ciclo continuou porque o `except` as apanhou. Se aparecer um `NameError`, vê [`name 'EquipaCheia' is not defined`](#nameerror-name-equipacheia-is-not-defined).
+   A última linha diz 6: as duas recusas pararam o `capturar` antes do `append`, e o ciclo continuou porque o `except` as apanhou. Com um `print` e um `return` no lugar do `raise`, o `capturar` acabava sem exceção, o `else` corria, e o programa dizia `Kabuto capturado.`. Se aparecer um `NameError`, vê [`name 'EquipaCheia' is not defined`](#nameerror-name-equipacheia-is-not-defined).
 
 5. Põe, de propósito, a mudança antes da recusa: no `capturar`, passa a linha `self.equipa.append(pokemon)` para logo a seguir ao comentário, por cima do `if`. Corre outra vez o `capturas.py`. O que deves ver:
 
@@ -200,8 +200,6 @@ Pões um limite de seis Pokémon na equipa, e o `capturar` passa a recusar o sé
 ### Paragem 2
 
 O `Treinador` recusa o sétimo Pokémon com a `EquipaCheia`, e a equipa fica com seis.
-
-Pensa antes de continuares: se o `capturar` recusasse com um `print` e um `return`, como o `combater` do tema 03, o que escrevia o `capturas.py` para o Kabuto? A resposta: `Kabuto capturado.` O `capturar` acabava sem exceção, e o `else` corria. A última linha dizia 6 na mesma, e o programa contradizia-se sem dar por isso.
 
 ## Fase 3: finally: o que corre sempre
 
@@ -287,7 +285,7 @@ O `combater` passa a recusar com a `SemPokemonComVida`, e um programa com três 
    erros.SemPokemonComVida: Não há combate em Cerulean: um dos treinadores não tem Pokémon com vida.
    ```
 
-   A linha dos desafiantes aparece duas vezes, a segunda já com a exceção a subir. O `finally` correu antes de a exceção parar o programa, e o terceiro desafio nunca aconteceu. Tira os dois `#` e corre outra vez: a saída volta à do passo 4.
+   A linha dos desafiantes aparece duas vezes, a segunda já com a exceção a subir. O `finally` correu antes de a exceção parar o programa, e o terceiro desafio nunca aconteceu. Um `print` a seguir ao `try`, no lugar do `finally`, já não corria. Tira os dois `#` e corre outra vez: a saída volta à do passo 4.
 
 ### Paragem 3
 
@@ -476,8 +474,6 @@ if __name__ == "__main__":
 
 As duas recusas, a do `capturar` e a do `combater`, verificam primeiro e lançam a exceção antes de mexerem no estado. O resto do ficheiro, com o texto do início e o programa principal, é o da pasta 03.
 
-Pensa antes de continuares: no passo 4, um `print` a seguir ao `try`, sem `finally`, escrevia o mesmo. Então, quando é que o `finally` faz diferença? A resposta: quando há uma exceção que nenhum `except` apanha, como no passo 5, ou quando o `try` sai da função com `return`. No passo 5, o `finally` correu na mesma, e um `print` a seguir ao `try` nunca chegava a correr.
-
 ## Fase 4: O depurador para num ponto de paragem
 
 Investigas um ataque que tira metade do que devia, um erro de lógica, com a rotina dos cinco passos e o depurador do VS Code. O depurador para num ponto de paragem, antes de a linha correr, e mostra-te os valores das variáveis. Rever: [O depurador para num ponto de paragem](../04-excecoes-depuracao-e-logging.md#o-depurador-para-num-ponto-de-paragem).
@@ -541,7 +537,7 @@ Investigas um ataque que tira metade do que devia, um erro de lógica, com a rot
 
    Na primeira vez, o VS Code pode perguntar que depurador usar: escolhe Python Debugger e, a seguir, Python File. Num portátil ou num Mac, as teclas F5 e F10 podem precisar da tecla Fn.
 
-   O que deves ver: a linha 14 marcada a amarelo, que ainda não correu, e o terminal ainda sem nenhuma linha do ataque. O programa parou no primeiro ataque, o do Charmander. No painel Variáveis (Variables), abre o `alvo` com a seta: o `tipo` vale `'Fogo'`. Se o programa correr até ao fim sem parar, vê [O depurador não para no ponto de paragem](#o-depurador-não-para-no-ponto-de-paragem).
+   O que deves ver: a linha 14 marcada a amarelo, que ainda não correu, e o terminal ainda sem nenhuma linha do ataque. O ponto está nesta linha, e não no `print("É super eficaz!")`, porque o `print` nunca corre enquanto houver o erro. O programa parou no primeiro ataque, o do Charmander. No painel Variáveis (Variables), abre o `alvo` com a seta: o `tipo` vale `'Fogo'`. Se o programa correr até ao fim sem parar, vê [O depurador não para no ponto de paragem](#o-depurador-não-para-no-ponto-de-paragem).
 
 5. Verifica a condição no painel Vigiar (Watch). Na barra lateral da depuração, por baixo das Variáveis, passa o rato pelo título Vigiar (Watch) e clica no `+`. Escreve `alvo.tipo == "fogo"` e carrega em Enter. O que deves ver: `False`. A comparação é com `"fogo"`, em minúsculas, e o tipo está guardado com maiúscula. Rever: [Verificar a hipótese](../04-excecoes-depuracao-e-logging.md#verificar-a-hipótese).
 
@@ -555,7 +551,7 @@ Investigas um ataque que tira metade do que devia, um erro de lógica, com a rot
 
    O depurador saltou do `if` para o `return`, e as duas linhas do bloco do `if` não correram: a hipótese confirma-se. Se passares à frente do `return`, ou se a linha marcada aparecer no `pokemon.py`, para com Shift+F5, volta ao separador do `investigar.py` e carrega em F5. O programa volta a parar na linha 14.
 
-7. Para a depuração com Shift+F5, ou com o quadrado vermelho (Stop) da barra de depuração, antes de mudares o ficheiro. Depois, acrescenta ao comentário o que o depurador mostrou:
+7. Acaba a depuração com Shift+F5, ou com o quadrado vermelho (Stop) da barra de depuração, antes de mudares o ficheiro. Depois, acrescenta ao comentário o que o depurador mostrou:
 
    ```python
    # Verificação: parado na linha 14, o Vigiar mostrou alvo.tipo == "fogo" como False.
@@ -632,8 +628,6 @@ squirtle.atacar(bulbasaur)
 
 O código só mudou numa palavra, e o comentário, no fim, não mudou nenhuma linha de sítio. A tua hipótese pode ter sido outra: o que conta é estar escrita antes do depurador e dizer o que esperavas ver.
 
-Pensa antes de continuares: porque é que o ponto de paragem ficou no `dano = super().calcular_dano(alvo)`, e não no `print("É super eficaz!")`? A resposta: com o erro, o `print` nunca corre, porque a condição dá `False`. O depurador nunca parava nele, e o programa corria até ao fim.
-
 ## Fase 5: Um erro que rebenta longe da causa
 
 Segues um erro de execução com o traceback e com a pilha de chamadas do depurador. A causa está numa linha que já acabou quando o erro rebenta. Rever: [Um erro que rebenta longe da causa](../04-excecoes-depuracao-e-logging.md#um-erro-que-rebenta-longe-da-causa).
@@ -678,17 +672,19 @@ Segues um erro de execução com o traceback e com a pilha de chamadas do depura
 
 3. Lê o traceback de baixo para cima e encontra três coisas: o que falhou, onde rebentou e por onde passou o programa até lá. Rever: [Ler um traceback com três andares](../04-excecoes-depuracao-e-logging.md#ler-um-traceback-com-três-andares). A resposta: a última linha diz que se tentou ler a `vida` de um texto, um `str`. O andar de baixo diz que rebentou na linha 75 do `ginasio.py`, no `escolher_pokemon`. Os andares de cima dizem que a linha 9 do `pilha.py` chamou o `combater`, e que o `combater` chamou o `escolher_pokemon`.
 
-4. Vê a pilha de chamadas no depurador: com o separador do `pilha.py` à frente, carrega em F5, sem nenhum ponto de paragem. O programa para na linha onde a exceção rebentou, o `if pokemon.vida > 0:` do `ginasio.py`, com a exceção descrita numa caixa junto da linha. Rever: [A pilha de chamadas no depurador](../04-excecoes-depuracao-e-logging.md#a-pilha-de-chamadas-no-depurador).
+4. Experimenta mudar o sítio onde o erro rebenta, sem mudares a causa. Na linha 6 do `pilha.py`, troca a ordem da equipa, para o texto ficar primeiro: `["Squirtle", PokemonFogo("Charmander", 30, 40)]`. Corre outra vez. O que deves ver: o programa rebenta logo no primeiro combate, e o andar de cima do traceback diz `line 8`, em vez de `line 9`. A causa é a mesma, na linha 6. Volta a pôr a equipa como estava.
+
+5. Vê a pilha de chamadas no depurador: com o separador do `pilha.py` à frente, carrega em F5, sem nenhum ponto de paragem. O programa para na linha onde a exceção rebentou, o `if pokemon.vida > 0:` do `ginasio.py`, com a exceção descrita numa caixa junto da linha. Rever: [A pilha de chamadas no depurador](../04-excecoes-depuracao-e-logging.md#a-pilha-de-chamadas-no-depurador).
 
    O que deves ver no painel Pilha de chamadas (Call Stack): três andares, pela ordem contrária à do traceback: `escolher_pokemon` em cima, `combater` e `<module>`. No `escolher_pokemon`, o painel Variáveis mostra o `pokemon` a valer `'Squirtle'`. Clica no andar `combater` e abre o `desafiante`: a `equipa` tem dois elementos, o Charmander, um objeto `PokemonFogo`, e o texto `'Squirtle'`. Clica no andar `<module>`: estás no `pilha.py`, onde o `ash` foi criado.
 
-5. Corrige a causa: carrega em Shift+F5, para parar a depuração. A causa não está em nenhum andar do traceback, mas na linha 6 do `pilha.py`, onde a equipa do Ash foi criada com um texto. Substitui essa linha por esta, com um Squirtle a sério:
+6. Corrige a causa: carrega em Shift+F5, para parar a depuração. A causa não está em nenhum andar do traceback, mas na linha 6 do `pilha.py`, onde a equipa do Ash foi criada com um texto. Substitui essa linha por esta, com um Squirtle a sério:
 
    ```python
    ash = Treinador.com_equipa("Ash", [PokemonFogo("Charmander", 30, 40), PokemonAgua("Squirtle", 100, 30)])
    ```
 
-6. Volta a testar: corre `python3 pilha.py`. O que deves ver:
+7. Volta a testar: corre `python3 pilha.py`. O que deves ver:
 
    ```text
 
@@ -714,48 +710,25 @@ Segues um erro de execução com o traceback e com a pilha de chamadas do depura
 
 O `pilha.py` corrigido faz os dois combates, e o `escolher_pokemon`, onde o erro rebentava, não mudou.
 
-Pensa antes de continuares: com o erro, se a equipa do Ash fosse `["Squirtle", PokemonFogo("Charmander", 30, 40)]`, com o texto primeiro, que linha do `pilha.py` aparecia no andar de cima do traceback? A resposta: a linha 8, o primeiro `cerulean.combater(ash)`. O `escolher_pokemon` lia logo o texto, e o erro rebentava no primeiro combate, com a mesma causa na linha 6.
-
 ## Fase 6: O ginásio escreve no registo
 
 O ginásio passa a escrever no registo, com um logger e uma mensagem com o nível certo para cada acontecimento, e um programa novo escolhe que níveis se veem. Rever: [O ginásio escreve no registo](../04-excecoes-depuracao-e-logging.md#o-ginásio-escreve-no-registo).
 
-1. No `ginasio.py`, substitui tudo desde o início do ficheiro até à linha `TAMANHO_MAXIMO_DA_EQUIPA = 6` pelas linhas seguintes. O texto do início passa a dizer o que o ficheiro faz neste tema, e chama histórico aos combates guardados, porque daqui em diante o registo é o do logger. São novos também o `import logging` e as duas últimas linhas, com o logger:
+1. No `ginasio.py`, por cima da linha `from dataclasses import dataclass`, acrescenta a importação do módulo:
 
    ```python
-   """ginasio.py: o ginásio Pokémon, com exceções para as recusas e um registo.
-
-   - Treinador tem uma equipa de Pokémon e recusa a captura com a equipa cheia,
-     com a exceção EquipaCheia. Lider É UM Treinador que escolhe sempre o
-     Pokémon com mais vida.
-   - Ginasio tem um líder, recebe desafiantes e guarda o histórico dos seus
-     combates, um objeto Combate por combate. Recusa um combate sem Pokémon com
-     vida, com a exceção SemPokemonComVida.
-   - O ginásio escreve no registo, com o logger deste ficheiro, cada combate e
-     cada recusa. Quem configura o registo é o programa que usa o ginásio.
-
-   As exceções vêm do ficheiro erros.py, e as classes de Pokémon do pokemon.py,
-   que têm de estar na mesma pasta que este.
-   """
-
    import logging
-   from dataclasses import dataclass
+   ```
 
-   from erros import EquipaCheia, SemPokemonComVida
-   from pokemon import PokemonAgua, PokemonFogo, PokemonPlanta
+   Por baixo da linha `TAMANHO_MAXIMO_DA_EQUIPA = 6`, acrescenta o logger:
 
-   # O limite da equipa, num só sítio: a condição e a mensagem do capturar usam-no.
-   TAMANHO_MAXIMO_DA_EQUIPA = 6
+   ```python
 
    # O logger deste ficheiro. O __name__ dá-lhe o nome do módulo, "ginasio".
    logger = logging.getLogger(__name__)
    ```
 
-   Troca também, mais abaixo, as três linhas que ainda chamam registo aos combates:
-
-   - na docstring da `Combate`, a primeira linha passa a `"""Um combate do histórico. Só o ginásio cria combates (composição).`;
-   - na docstring do `Ginasio`, a segunda linha passa a `e guarda o histórico dos seus combates (composição)."""`;
-   - no programa principal, o primeiro comentário passa a dizer "o histórico dos combates", em vez de "os registos dos combates".
+   Os comentários que vêm do tema 03 chamam registo a um combate guardado na lista `combates`. Daqui em diante, o registo é o que o logger escreve, e à lista chama-se histórico.
 
 2. No método `combater`, acrescenta as quatro mensagens do registo, em três sítios. Dentro do `if` que recusa o combate, por cima do `raise`, acrescenta o aviso, com doze espaços, como o `raise`:
 
@@ -833,28 +806,13 @@ O ginásio passa a escrever no registo, com um logger e uma mensagem com o níve
    [DEBUG] ginasio: Vida no início: Psyduck 60, Tangela 50.
    ```
 
-   A mensagem de `DEBUG` estava no ginásio desde o passo 2, e aparece porque a configuração passou a pedi-la.
+   A mensagem de `DEBUG` estava no ginásio desde o passo 2, e aparece porque a configuração passou a pedi-la. Não mudaste nenhuma linha do ginásio, nem tens `print` para apagar no fim.
 
 ### Paragem 6
 
-O ginásio escreve no registo quatro mensagens, em três níveis, e o `registo.py` escolhe quais se veem. O `ginasio.py` inteiro, para conferires o teu:
+O ginásio escreve no registo quatro mensagens, em três níveis, e o `registo.py` escolhe quais se veem. No `ginasio.py`, mudaram as linhas do início, por baixo do texto que explica o ficheiro:
 
 ```python
-"""ginasio.py: o ginásio Pokémon, com exceções para as recusas e um registo.
-
-- Treinador tem uma equipa de Pokémon e recusa a captura com a equipa cheia,
-  com a exceção EquipaCheia. Lider É UM Treinador que escolhe sempre o
-  Pokémon com mais vida.
-- Ginasio tem um líder, recebe desafiantes e guarda o histórico dos seus
-  combates, um objeto Combate por combate. Recusa um combate sem Pokémon com
-  vida, com a exceção SemPokemonComVida.
-- O ginásio escreve no registo, com o logger deste ficheiro, cada combate e
-  cada recusa. Quem configura o registo é o programa que usa o ginásio.
-
-As exceções vêm do ficheiro erros.py, e as classes de Pokémon do pokemon.py,
-que têm de estar na mesma pasta que este.
-"""
-
 import logging
 from dataclasses import dataclass
 
@@ -866,92 +824,11 @@ TAMANHO_MAXIMO_DA_EQUIPA = 6
 
 # O logger deste ficheiro. O __name__ dá-lhe o nome do módulo, "ginasio".
 logger = logging.getLogger(__name__)
+```
 
+E o `combater`, com as quatro mensagens. O resto do ficheiro é o da [paragem 3](#paragem-3):
 
-class Treinador:
-    """Um treinador tem uma equipa de Pokémon (agregação)."""
-
-    def __init__(self, nome):
-        """Cria um treinador com um nome e a equipa vazia."""
-        self.nome = nome
-        # AGREGAÇÃO: a equipa começa vazia e recebe Pokémon que já existiam.
-        self.equipa = []
-
-    @classmethod
-    def com_equipa(cls, nome, pokemons):
-        """Cria um treinador da classe cls, já com os Pokémon da lista na equipa.
-
-        É um construtor alternativo. Em Treinador.com_equipa(...), cls é
-        Treinador; em Lider.com_equipa(...), cls é Lider, e o objeto criado
-        é um Lider.
-        """
-        treinador = cls(nome)
-        for pokemon in pokemons:
-            treinador.capturar(pokemon)
-        return treinador
-
-    def capturar(self, pokemon):
-        """Junta à equipa um Pokémon que foi criado fora do treinador.
-
-        Se a equipa já tem TAMANHO_MAXIMO_DA_EQUIPA Pokémon, não junta nada e
-        lança EquipaCheia.
-        """
-        # A verificação vem antes do append: com a equipa cheia, o raise para o
-        # método aqui, e o Pokémon recusado nunca entra na equipa.
-        if len(self.equipa) >= TAMANHO_MAXIMO_DA_EQUIPA:
-            raise EquipaCheia(f"{self.nome} já tem {TAMANHO_MAXIMO_DA_EQUIPA} Pokémon e não pode capturar {pokemon.nome}.")
-        self.equipa.append(pokemon)
-
-    def escolher_pokemon(self):
-        """Devolve o primeiro Pokémon da equipa que ainda pode lutar, ou None."""
-        for pokemon in self.equipa:
-            if pokemon.vida > 0:
-                return pokemon
-        return None
-
-
-class Lider(Treinador):
-    """Um Lider É UM Treinador que escolhe sempre o Pokémon com mais vida."""
-
-    def escolher_pokemon(self):
-        """Devolve o Pokémon da equipa com mais vida, ou None se estão todos KO."""
-        escolhido = None
-        for pokemon in self.equipa:
-            if pokemon.vida > 0:
-                if escolhido is None or pokemon.vida > escolhido.vida:
-                    escolhido = pokemon
-        return escolhido
-
-
-@dataclass
-class Combate:
-    """Um combate do histórico. Só o ginásio cria combates (composição).
-
-    É uma dataclass: guarda os nomes do desafiante, do seu Pokémon e do
-    vencedor, e o @dataclass escreve sozinho o construtor, a forma de o
-    mostrar com print e a comparação com ==.
-    """
-
-    desafiante: str
-    pokemon_desafiante: str
-    vencedor: str
-
-    def resumo(self):
-        """Devolve uma linha de texto que descreve o combate."""
-        return f"{self.desafiante} com {self.pokemon_desafiante}: venceu {self.vencedor}"
-
-
-class Ginasio:
-    """Um ginásio tem um líder e recebe desafiantes (agregação)
-    e guarda o histórico dos seus combates (composição)."""
-
-    def __init__(self, cidade, lider):
-        """Cria um ginásio com a cidade e o líder, e as duas listas vazias."""
-        self.cidade = cidade
-        self.lider = lider              # AGREGAÇÃO: Treinador criado fora
-        self.desafiantes = []           # AGREGAÇÃO: existem sem o ginásio
-        self.combates = []              # COMPOSIÇÃO: só o ginásio os cria
-
+```python
     def combater(self, desafiante):
         """Um combate entre o Pokémon escolhido por cada treinador.
 
@@ -983,42 +860,7 @@ class Ginasio:
         # O combate entra no histórico, que só o ginásio guarda (composição).
         self.combates.append(Combate(desafiante.nome, atacante.nome, vencedor.nome))
         logger.info(f"Fim do combate em {self.cidade}: venceu {vencedor.nome}.")
-
-    def mostrar_historico(self):
-        """Mostra o resumo de todos os combates deste ginásio."""
-        print(f"\nHistórico do ginásio de {self.cidade}:")
-        for combate in self.combates:
-            print(" -", combate.resumo())
-
-    def anunciar_combates(self, anunciador):
-        """Entrega cada combate ao anunciador, para ele o anunciar.
-
-        O anunciador pode ser um objeto de qualquer classe, desde que tenha o
-        método anunciar(combate). O ginásio não quer saber de que classe é.
-        """
-        for combate in self.combates:
-            anunciador.anunciar(combate)
-
-
-if __name__ == "__main__":
-    misty = Treinador("Misty")
-    misty.capturar(PokemonAgua("Starmie", 120, 35))
-    ash = Treinador("Ash")
-    ash.capturar(PokemonFogo("Charmander", 90, 40))
-    ash.capturar(PokemonPlanta("Bulbasaur", 110, 25, 20))
-    cerulean = Ginasio("Cerulean", misty)
-    cerulean.combater(ash)
-    cerulean.combater(ash)
-    cerulean.mostrar_historico()
-    # Apagar o ginásio apaga o histórico dos combates, que só ele guardava.
-    # Os treinadores e os seus Pokémon continuam a existir.
-    del cerulean
-    print(f"\n{ash.nome} continua com {len(ash.equipa)} Pokémon; {misty.nome} continua com {len(misty.equipa)}.")
 ```
-
-As quatro mensagens do registo estão todas no `combater`, à volta do combate e da recusa. O resto do ficheiro é o da paragem 3, com o texto do início novo e o histórico no lugar do registo dos combates.
-
-Pensa antes de continuares: para ver a mensagem de `DEBUG`, mudaste uma palavra no `registo.py` e nenhuma no `ginasio.py`. Que vantagem tem isto sobre acrescentar e apagar `print` no ginásio? A resposta: as mensagens ficam no código, e a configuração decide o que se vê. Não é preciso escrever `print` para investigar, apagá-los depois, nem lembrar onde estavam quando o erro volta.
 
 ## Fase 7: O registo num ficheiro
 
@@ -1064,19 +906,19 @@ O registo passa do ecrã para o ficheiro `ginasio.log`, com a data e a hora de c
 
    Cada execução acrescentou as suas três linhas ao fim do ficheiro, sem apagar as anteriores. Se o `ginasio.log` não aparecer na pasta, vê [O `ginasio.log` não aparece](#o-ginasiolog-não-aparece).
 
+4. No `registo.py`, muda o nível para `logging.WARNING` e corre mais uma vez. O que deves ver no `ginasio.log`: mais uma linha, a do aviso, e sete ao todo. As duas de `INFO` ficaram abaixo do nível mínimo. Volta a pôr `logging.INFO`.
+
 ### Paragem 7
 
 O registo do ginásio vai para o `ginasio.log`, com a hora de cada mensagem, e o terminal mostra só o jogo.
 
-Pensa antes de terminares: se mudares o nível do `basicConfig` para `logging.WARNING` e correres o `registo.py` mais uma vez, quantas linhas ganha o `ginasio.log`? A resposta: uma, a do aviso do combate recusado. As duas de `INFO` ficam abaixo do nível mínimo, e o ficheiro passa de seis para sete linhas.
-
 ## Se alguma coisa falhar
 
 1. Estás na pasta certa? Escreve `pwd` no terminal, ou `cd` na linha de comandos clássica do Windows: o caminho tem de acabar em `ginasio-com-erros`.
-2. Guardaste o ficheiro? O Python corre o que está guardado no disco, e não o que vês no editor.
+2. Guardaste o ficheiro? Um ficheiro por guardar tem um círculo no separador do VS Code, em vez do `X`.
 3. Os ficheiros estão todos na mesma pasta, com os nomes certos, em minúsculas e sem acentos?
-4. A saída é diferente da do texto? Compara o teu `ginasio.py` com o da [paragem 3](#paragem-3) ou o da [paragem 6](#paragem-6), linha a linha.
-5. Faltaste a uma aula, ou perdeste-te a meio? Faz [Preparar o projeto](#preparar-o-projeto) e cria o `erros.py` do passo 1 da fase 1. Para continuares na fase 3, faz também os passos 1 e 2 da fase 2. Para continuares na fase 4, 5 ou 6, copia o `ginasio.py` da paragem 3. Para continuares na fase 7, copia o da paragem 6 e cria o `registo.py` do passo 3 da fase 6.
+4. A saída é diferente da do texto? Compara o teu `ginasio.py` com o da [paragem 3](#paragem-3) ou com as partes da [paragem 6](#paragem-6), linha a linha.
+5. Faltaste a uma aula, ou perdeste-te a meio? Faz [Preparar o projeto](#preparar-o-projeto) e cria o `erros.py` do passo 1 da fase 1. Para continuares na fase 3, faz também os passos 1 e 2 da fase 2. Para continuares na fase 4, 5 ou 6, copia o `ginasio.py` da paragem 3. Para continuares na fase 7, copia o [`ginasio.py` da pasta 04 dos exemplos](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/ginasio.py), que tem as mesmas mensagens, e cria o `registo.py` do passo 3 da fase 6.
 
 ### `can't open file '...': [Errno 2] No such file or directory`
 

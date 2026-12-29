@@ -4,7 +4,7 @@
 
 Neste guia, o ginásio Pokémon passa a recusar com exceções os pedidos que não pode cumprir, e quem o chama já não pode ignorar a recusa. Depois, aprendes a encontrar a causa de um erro, com a mensagem de erro completa e com o depurador do VS Code. Por fim, o ginásio passa a deixar um registo do que faz, para quem o mantém.
 
-Usa o `try` com `except` do 10.º ano e, do guia 03, a herança e o ginásio. Rever: [Uma classe-filha herda tudo da classe-mãe](03-objetos-e-composicao.md#uma-classe-filha-herda-tudo-da-classe-mãe), [O construtor da filha chama o da mãe](03-objetos-e-composicao.md#o-construtor-da-filha-chama-o-da-mãe), [Um só método cria treinadores e líderes](03-objetos-e-composicao.md#um-só-método-cria-treinadores-e-líderes) e [Exemplo guiado: o ginásio Pokémon](03-objetos-e-composicao.md#exemplo-guiado-o-ginásio-pokémon). Para praticar: [laboratório](laboratorios/04-excecoes-depuracao-e-logging-laboratorio.md) e [ficha de exercícios](exercicios/04-excecoes-depuracao-e-logging-exercicios.md).
+Este guia usa o `try` com `except` do 10.º ano e, do guia 03, a herança e o ginásio. Rever: [Uma classe-filha herda tudo da classe-mãe](03-objetos-e-composicao.md#uma-classe-filha-herda-tudo-da-classe-mãe), [O construtor da filha chama o da mãe](03-objetos-e-composicao.md#o-construtor-da-filha-chama-o-da-mãe), [Um só método cria treinadores e líderes](03-objetos-e-composicao.md#um-só-método-cria-treinadores-e-líderes) e [Exemplo guiado: o ginásio Pokémon](03-objetos-e-composicao.md#exemplo-guiado-o-ginásio-pokémon). Para praticar: [laboratório](laboratorios/04-excecoes-depuracao-e-logging-laboratorio.md) e [ficha de exercícios](exercicios/04-excecoes-depuracao-e-logging-exercicios.md).
 
 ## Neste guia
 
@@ -115,6 +115,8 @@ flowchart TB
 As setas cheias são as chamadas, e as tracejadas o caminho da exceção. O `ValueError` nasce no `capturar`, sai dele e sai também do `capturar_todos`, que não tem `try`. Chega ao programa principal, que também não o apanha, e o programa para: o `print` da terceira volta e o da lista do fim já não correm.
 
 A linha errada desapareceu, e a mensagem diz o que aconteceu. Mas um programa que para de vez também não serve. Quem chama o `capturar` tem de poder decidir o que fazer com a recusa.
+
+O `raise` também pode estar num construtor, no `__init__`. Nesse caso, o objeto não chega a ser criado.
 
 ### Apanhar a recusa: try, except e else
 
@@ -349,7 +351,12 @@ class Treinador:
         self.equipa.append(pokemon)
 ```
 
-O `raise` está antes do `append`. Quando a equipa está cheia, o método para no `raise`, e o `append` nunca corre: a equipa fica como estava. É a regra de qualquer recusa. Primeiro verifica-se, e o estado só muda se a verificação passar. Se o `append` viesse primeiro, o Pokémon recusado ficava na equipa, e a mensagem dizia uma coisa enquanto a equipa dizia outra.
+O `raise` está antes do `append`. Quando a equipa está cheia, o método para no `raise`, e o `append` nunca corre: a equipa fica como estava. É a regra de qualquer recusa. Primeiro verifica-se, e o estado só muda se a verificação passar. A sétima captura, com as duas ordens:
+
+| Ordem das linhas | O que corre | A equipa no fim | O que diz a mensagem |
+| --- | --- | ---: | --- |
+| o `raise` antes do `append` | só o `raise` | 6 | que o Pokémon ficou de fora, e ficou |
+| o `append` antes do `raise` | os dois | 7 | que o Pokémon ficou de fora, e está na equipa |
 
 ```python
 # sete_capturas.py: sete capturas para os seis lugares da equipa.
@@ -395,7 +402,7 @@ class Ginasio:
         # Seguem-se mais duas linhas do registo e o combate, como no guia 03.
 ```
 
-A linha do `logger.warning` escreve no ecrã um aviso de que o combate foi recusado, mesmo sem configuração nenhuma, e só depois o `raise` lança a exceção. Um combate recusado deixa o ginásio exatamente como estava.
+O `logger` é o registo do ginásio, que vais ver na parte 3. Por agora, basta saberes que a linha do `logger.warning` escreve no ecrã um aviso de que o combate foi recusado. Só depois o `raise` lança a exceção. Um combate recusado deixa o ginásio exatamente como estava.
 
 ### Uma família de exceções
 
@@ -613,17 +620,15 @@ False
 
 A linha da equipa aparece antes do `True` e do `False`. Nas duas chamadas, é o `return` do `else` ou do `except` que decide o valor, mas, antes de a função o devolver, o `finally` escreve a linha. Um `print` a seguir ao `try` nunca correria, porque a função já tinha saído com o `return`.
 
-```mermaid
-flowchart LR
-    t["try"] -- "exceção da classe do except" --> e["except"]
-    t -- "sem exceção" --> s["else"]
-    t -- "outra exceção" --> f["finally"]
-    e --> f
-    s --> f
-    f -- "a outra exceção continua a subir" --> fora["quem chamou"]
-```
+Os três casos de um `try` completo:
 
-O `try` corre primeiro. Se houve uma exceção da classe do `except`, corre o `except`, e se não houve exceção, corre o `else`. Depois, o `finally` corre sempre. Se houve outra exceção, que nenhum `except` apanha, o `finally` corre na mesma, e a exceção continua a subir para quem chamou.
+| O que acontece no `try` | `except` | `else` | `finally` | Depois |
+| --- | --- | --- | --- | --- |
+| Nenhuma exceção | não corre | corre | corre | o programa continua |
+| Uma exceção da classe do `except` | corre | não corre | corre | o programa continua |
+| Outra exceção | não corre | não corre | corre | a exceção continua a subir para quem chamou |
+
+Se o bloco que corre tiver um `return`, o `finally` corre antes de a função devolver o valor.
 
 ## Parte 2: Depurar
 
@@ -655,7 +660,7 @@ O erro de escrita é o erro de sintaxe do 10.º ano: a mensagem acaba em `Syntax
 
 Uma **hipótese** é uma explicação que ainda não sabes se está certa. Diz o que esperas ver nos valores se tiveres razão, e são os valores do programa que a confirmam ou desmentem.
 
-O caso, a hipótese e o que mudou escrevem-se num comentário, no fim do ficheiro que estás a investigar. Assim, o código não muda de linha, e as mensagens de erro continuam a apontar as mesmas linhas.
+O caso, a hipótese, o que o depurador mostrou e o que mudou escrevem-se num comentário, no fim do ficheiro que estás a investigar. Assim, o código não muda de linha, e as mensagens de erro continuam a apontar as mesmas linhas.
 
 ### Ler um traceback com três andares
 
@@ -806,7 +811,7 @@ Cada mensagem do registo tem um **nível**, que diz a importância do que aconte
 | --- | --- | --- |
 | `DEBUG` | Pormenores que só interessam a quem está a investigar um problema | A vida de cada Pokémon no início do combate |
 | `INFO` | O programa a funcionar como devia: os acontecimentos normais | Um combate começou; um combate acabou, e quem venceu |
-| `WARNING` | Uma coisa inesperada, que o programa conseguiu tratar, mas que convém saber | Um combate recusado, porque um treinador não tinha Pokémon com vida |
+| `WARNING` | O programa recusou um pedido, como manda a regra, e seguiu em frente, mas convém saber | Um combate recusado, porque um treinador não tinha Pokémon com vida |
 | `ERROR` | Uma operação que o programa queria fazer falhou | Um ficheiro da equipa que não se conseguiu ler |
 | `CRITICAL` | Uma falha tão grave que o programa não pode continuar | O ficheiro de configuração do ginásio não existe, e o programa tem de parar |
 
@@ -899,22 +904,22 @@ Recusado: Não há combate em Cerulean: um dos treinadores não tem Pokémon com
 
 Fica de fora a de `DEBUG`, com a vida no início, porque o `level` é o nível mínimo, e aqui é `logging.INFO`. O `format` diz como se escreve cada linha. O `%(levelname)s` é substituído pelo nível, o `%(name)s` pelo nome do logger e o `%(message)s` pela mensagem. Por isso, as linhas do registo começam pelo nível entre parênteses retos, dizem que vieram do `ginasio` e distinguem-se das do jogo.
 
-Para ver também a mensagem de `DEBUG`, muda-se só o nível, para `level=logging.DEBUG`. A vida dos dois Pokémon aparece logo a seguir ao início do combate:
+Para ver outras mensagens, muda-se só o `level`. As quatro mensagens do ginásio, conforme a configuração:
+
+| Mensagem | Nível dela | `level=logging.DEBUG` | `level=logging.INFO` | `level=logging.WARNING` |
+| --- | --- | --- | --- | --- |
+| A vida no início | `DEBUG` | aparece | fica escondida | fica escondida |
+| O combate que começa | `INFO` | aparece | aparece | fica escondida |
+| O combate que acaba | `INFO` | aparece | aparece | fica escondida |
+| O combate recusado | `WARNING` | aparece | aparece | aparece |
+
+Com o `DEBUG`, a linha que faltava é esta, logo a seguir à linha `[INFO]` do combate que começa:
 
 ```text
-[INFO] ginasio: Combate em Cerulean: Ash com Bulbasaur contra Misty com Starmie.
 [DEBUG] ginasio: Vida no início: Bulbasaur 110, Starmie 90.
-
-=== Ash desafia Misty no ginásio de Cerulean ===
-É super eficaz!
-Bulbasaur ataca Starmie e tira 100 de vida.
-Starmie está KO (0/150).
-[INFO] ginasio: Fim do combate em Cerulean: venceu Ash.
-[WARNING] ginasio: Combate recusado em Cerulean: Ash contra Misty, sem Pokémon com vida.
-Recusado: Não há combate em Cerulean: um dos treinadores não tem Pokémon com vida.
 ```
 
-Com `level=logging.WARNING`, das mensagens do ginásio fica só o aviso. O ginásio não mudou: as mensagens de `DEBUG` ficam no código, e só aparecem quando alguém as pede na configuração. Quando um erro voltar, basta pôr o nível em `DEBUG` outra vez.
+O ginásio não mudou: as mensagens de `DEBUG` ficam no código, e só aparecem quando alguém as pede na configuração. Quando um erro voltar, basta pôr o nível em `DEBUG` outra vez.
 
 A configuração fica no programa principal, e só aí, porque o ginásio pode ser usado por vários programas, e cada um quer o seu registo. Um programa de testes quer só os erros, e um programa que alguém está a investigar quer tudo. Se o `ginasio.py` configurasse o registo, impunha a sua escolha a todos os programas que o importam.
 
@@ -929,23 +934,17 @@ O ginásio escreve as mensagens com o seu logger. O `basicConfig` do programa pr
 
 ### Sem configuração, só aparecem os avisos e os erros
 
-Se o programa não chamar o `basicConfig`, o Python usa uma regra por omissão. Mostra só as mensagens de `WARNING` para cima, e escreve só a mensagem, sem o nível nem o nome. Sem a linha do `basicConfig`, o `configurar.py` mostra isto:
+Se o programa não chamar o `basicConfig`, o Python usa uma regra por omissão. Mostra só as mensagens de `WARNING` para cima. Sem a linha do `basicConfig`, das quatro mensagens do ginásio o `configurar.py` mostra só o aviso, sem o nível nem o nome:
 
 ```text
-
-=== Ash desafia Misty no ginásio de Cerulean ===
-É super eficaz!
-Bulbasaur ataca Starmie e tira 100 de vida.
-Starmie está KO (0/150).
 Combate recusado em Cerulean: Ash contra Misty, sem Pokémon com vida.
-Recusado: Não há combate em Cerulean: um dos treinadores não tem Pokémon com vida.
 ```
 
-Das mensagens do ginásio, sobra só o aviso, sem o nível nem o nome. É a linha "Combate recusado em Cerulean..." dos programas da parte 1, que não configuravam o registo. Assim, um aviso nunca passa despercebido, mesmo num programa que não sabe que o ginásio tem registo. As mensagens de `INFO` e de `DEBUG` só aparecem a quem as pede.
+É a linha "Combate recusado em Cerulean..." dos programas da parte 1, que não configuravam o registo. Assim, um aviso nunca passa despercebido, mesmo num programa que não sabe que o ginásio tem registo. As mensagens de `INFO` e de `DEBUG` só aparecem a quem as pede.
 
 ### Registar uma exceção apanhada
 
-Um programa de torneio lê a lista dos inscritos de um ficheiro, o `inscritos.txt`, com o `open` do 10.º ano. Quando o ficheiro não existe, o `open` lança um `FileNotFoundError`, a exceção do Python para um ficheiro que não existe. Um `except` que só deixa a lista vazia trata o erro, e o programa continua e escreve "Inscritos no torneio: 0". Mas quem mantém o programa não fica a saber que o ficheiro faltou, nem em que linha a leitura falhou. A exceção foi apanhada e não deixou rasto.
+Um programa de torneio lê a lista dos inscritos de um ficheiro, o `inscritos.txt`, com o `open` do 10.º ano. Quando o ficheiro não existe, o `open` lança um `FileNotFoundError`, a exceção do Python para um ficheiro que não existe. Um `except` que só deixa a lista vazia evita que o programa pare. O programa continua e escreve "Inscritos no torneio: 0". Mas quem mantém o programa não fica a saber que o ficheiro faltou, nem em que linha a leitura falhou. A exceção foi apanhada e não deixou rasto.
 
 Para a guardar, o logger tem o método **`logger.exception`**. Dentro de um `except`, regista uma mensagem e, por baixo, o traceback da exceção que foi apanhada. Usa sempre o nível `ERROR`, e por isso serve para o que é mesmo um erro, como um ficheiro que não se conseguiu ler. Uma captura recusada, que o programa trata, continua a ser um `WARNING`, como na secção dos níveis. O programa não para, porque a exceção foi apanhada, e o registo só a guarda.
 
@@ -1002,16 +1001,7 @@ cerulean.combater(ash)
 print("O combate acabou. O registo está em combates.log.")
 ```
 
-No ecrã, só aparece o que vem dos `print`:
-
-```text
-
-=== Ash desafia Misty no ginásio de Cerulean ===
-É super eficaz!
-Bulbasaur ataca Starmie e tira 100 de vida.
-Starmie está KO (0/150).
-O combate acabou. O registo está em combates.log.
-```
+No ecrã, só aparece o que vem dos `print`: o combate e a linha `O combate acabou. O registo está em combates.log.`.
 
 E na pasta aparece um ficheiro novo, o `combates.log`, com as duas linhas do registo:
 
@@ -1214,9 +1204,11 @@ Bulbasaur ataca Squirtle e tira 50 de vida.
 Squirtle tem 50/150 de vida.
 ```
 
-Contra o fogo, o dano é 25, como devia, e contra a água continua a ser 50, com a mensagem. O comentário do fim do ficheiro fica completo com o que mudou:
+Contra o fogo, o dano é 25, como devia, e contra a água continua a ser 50, com a mensagem. O comentário do fim do ficheiro fica completo com o que o depurador mostrou e com o que mudou:
 
 ```python
+# O que o depurador mostrou: com o alvo de fogo, a linha dano = dano * 2 correu
+# na mesma, e o dano passou de 25 para 50.
 # O que mudou: indentei o dano = dano * 2, que passou para dentro do if.
 # Agora o dobro só se aplica contra a água: 25 contra o Charmander e 50 contra o
 # Squirtle, os dois casos certos.
@@ -1312,7 +1304,7 @@ A causa mais comum é correr o programa com o triângulo do canto de cima, que n
 
 ### Mudar o código com a depuração a correr
 
-O programa que está parado é o que foi lido quando a depuração começou, e uma alteração feita a meio só conta na execução seguinte. Para a depuração com Shift+F5, muda o código e começa outra vez com F5.
+O programa que está parado é o que foi lido quando a depuração começou, e uma alteração feita a meio só conta na execução seguinte. Acaba a depuração com Shift+F5, muda o código e começa outra vez com F5.
 
 ### O basicConfig não faz efeito
 
@@ -1320,7 +1312,7 @@ O `basicConfig` só configura o registo na primeira vez que é chamado. Se outro
 
 ### Uma vírgula, como no print
 
-Um `print` aceita várias coisas separadas por vírgulas, e um logger não. A linha `logger.info("Vida do Starmie:", vida)` não para o programa. Quando a mensagem é escrita, o logging mostra um bloco que começa por `--- Logging error ---`, com `TypeError: not all arguments converted during string formatting` lá dentro. O bloco acaba com a mensagem e o valor em separado, `Message: 'Vida do Starmie:'` e `Arguments: (90,)`, e a linha do registo não sai como devia. Escreve a mensagem numa f-string: `logger.info(f"Vida do Starmie: {vida}")`.
+Um `print` aceita várias coisas separadas por vírgulas, e um logger não. A linha `logger.info("Vida do Starmie:", vida)` não interrompe o programa. Quando a mensagem é escrita, o logging mostra um bloco que começa por `--- Logging error ---`, com `TypeError: not all arguments converted during string formatting` lá dentro. O bloco acaba com a mensagem e o valor em separado, `Message: 'Vida do Starmie:'` e `Arguments: (90,)`, e a linha do registo não sai como devia. Escreve a mensagem numa f-string: `logger.info(f"Vida do Starmie: {vida}")`.
 
 ## Palavras novas deste guia
 
@@ -1331,7 +1323,7 @@ Um `print` aceita várias coisas separadas por vírgulas, e um logger não. A li
 - `finally`: o bloco de um `try` que corre sempre, com ou sem exceção, também antes de a função sair com `return`.
 - Sintoma: o que se vê de um erro, como uma mensagem ou um valor errado.
 - Causa: a instrução que está mal e que provoca o sintoma.
-- Erro de execução: o que para o programa a meio, com uma mensagem de erro.
+- Erro de execução: o que interrompe o programa a meio, com uma mensagem de erro.
 - Erro de lógica: o que deixa o programa correr até ao fim, mas com o resultado errado.
 - Depurar: encontrar a causa de um erro a partir do sintoma.
 - Hipótese: uma explicação possível para um erro, que os valores do programa confirmam ou desmentem.

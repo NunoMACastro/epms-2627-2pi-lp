@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Exceções, depuração e logging
 
-Praticas o `raise` e o `try`, a leitura de um traceback, a procura da causa de um erro com o depurador e o que um programa escreve no registo. Os exercícios 1 a 8 são obrigatórios. Cada exercício fica num ficheiro com o número dele no nome, como `exercicio1.py`, na pasta da ficha, a não ser que o enunciado lhe dê outro nome. As explicações que um exercício pedir ficam num comentário, no ficheiro dele. Para rever: o [guia do tema](../04-excecoes-depuracao-e-logging.md) e o [laboratório](../laboratorios/04-excecoes-depuracao-e-logging-laboratorio.md).
+Praticas o `raise` e o `try`, a leitura de um traceback, a procura da causa de um erro com o depurador e o que um programa escreve no registo. Os exercícios 1 a 10 são obrigatórios. Cada programa fica num ficheiro com o número do exercício no nome, como `exercicio1.py`, a não ser que o enunciado lhe dê outro nome. As respostas por palavras ficam num só ficheiro, o `respostas.md`. Para rever: o [guia do tema](../04-excecoes-depuracao-e-logging.md) e o [laboratório](../laboratorios/04-excecoes-depuracao-e-logging-laboratorio.md).
 
 ## O cenário
 
@@ -13,6 +13,8 @@ Os exercícios usam os Pokémon das aulas. Cria uma pasta para a ficha e copia p
 ### Exercício 1: O caminho de um try
 
 Num Centro Pokémon, as poções do dia são divididas pelos treinadores que lá estão. O número de poções chega em texto, como o que o `input` lê. O operador `//` é a divisão inteira do 10.º ano, e dividir por zero lança um `ZeroDivisionError`.
+
+**a)** Descobre, sem executar, as quatro linhas que este programa mostra, e confirma executando:
 
 ```python
 # Exercício 1: as poções do dia divididas pelos treinadores do Centro.
@@ -26,21 +28,24 @@ def dividir_pocoes(texto_das_pocoes, treinadores):
     else:
         print(f"Cada treinador recebe {cada_um}.")
         return cada_um
-    finally:
-        print("Fim da divisão.")
 
 
 print(dividir_pocoes("10", 3))
 print(dividir_pocoes("10", 0))
+```
+
+**b)** Acrescenta à função um `finally`, a seguir ao `else`, que escreve "Fim da divisão.". No fim do programa, acrescenta um terceiro pedido:
+
+```python
 try:
     print(dividir_pocoes("dez", 3))
 except ValueError:
     print("Pedido recusado: as poções não vêm em algarismos.")
 ```
 
-Descobre, sem executar, o que o programa mostra, e confirma executando. Cada linha em que falhaste leva um comentário com a razão.
+Descobre, também sem executar, o que o programa mostra agora, e confirma executando.
 
-Rever: [finally: o que corre sempre](../04-excecoes-depuracao-e-logging.md#finally-o-que-corre-sempre).
+Rever: [Apanhar a recusa: try, except e else](../04-excecoes-depuracao-e-logging.md#apanhar-a-recusa-try-except-e-else) e [finally: o que corre sempre](../04-excecoes-depuracao-e-logging.md#finally-o-que-corre-sempre).
 
 <details>
 <summary>Pista</summary>
@@ -51,7 +56,7 @@ Na terceira chamada, procura a linha do `try` que falha e a classe da exceção 
 
 ### Exercício 2: Uma baga que recusa a cura errada
 
-Escreve a classe `Baga`, que recebe o nome e a cura quando é criada. A cura vai de 1 a 50, e uma baga pedida com outra cura não é criada: o construtor lança um `ValueError`. A mensagem diz a regra, o nome e a cura pedida, como "A cura de uma baga vai de 1 a 50, e a Baga Gigante pedia 80.".
+**a)** Escreve a classe `Baga`, que recebe o nome e a cura quando é criada. A cura vai de 1 a 50, e uma baga pedida com outra cura não é criada: o construtor lança um `ValueError`. A mensagem diz a regra, o nome e a cura pedida, como "A cura de uma baga vai de 1 a 50, e a Baga Gigante pedia 80.".
 
 Linhas de teste, no fim do ficheiro:
 
@@ -83,9 +88,41 @@ Criada: Baga Mínima, que cura 1.
 Criada: Baga Máxima, que cura 50.
 ```
 
-No tema 03, o set da vida corrigia um valor fora dos limites, e a `Baga` recusa-o. Pensa em dois casos: um ataque que deixaria a vida de um Pokémon em -20, e uma baga pedida com cura 80. Em qual dos dois corrigias o valor, e em qual o recusavas? Explica porquê num comentário.
+**b)** O `ValueError` também é a classe do erro do `int`, e quem chama não distingue os dois erros. Num ficheiro novo, o `exercicio2b.py`, copia a classe e escreve a exceção própria `CuraErrada`, filha de `Exception`. O construtor da `Baga` passa a lançá-la, com a mesma mensagem.
 
-Rever: [raise: uma recusa que não se pode ignorar](../04-excecoes-depuracao-e-logging.md#raise-uma-recusa-que-não-se-pode-ignorar), [A recusa vem antes da mudança](../04-excecoes-depuracao-e-logging.md#a-recusa-vem-antes-da-mudança) e, no guia 03, [Propriedades: o get e o set com cara de atributo](../03-objetos-e-composicao.md#propriedades-o-get-e-o-set-com-cara-de-atributo).
+Linhas de teste, no fim do ficheiro novo:
+
+```python
+def pedir_baga(nome, texto_da_cura):
+    """Tenta criar a baga e diz se foi criada, recusada ou mal pedida."""
+    try:
+        baga = Baga(nome, int(texto_da_cura))
+    except CuraErrada as erro:
+        print(f"Recusada: {erro}")
+    except ValueError:
+        print(f"Pedido mal escrito: {texto_da_cura}.")
+    else:
+        print(f"Criada: {baga.nome}, que cura {baga.cura}.")
+
+
+pedir_baga("Baga Oran", "10")
+pedir_baga("Baga Gigante", "80")
+pedir_baga("Baga Seca", "0")
+pedir_baga("Baga Misteriosa", "muita")
+```
+
+O teste deve mostrar:
+
+```text
+Criada: Baga Oran, que cura 10.
+Recusada: A cura de uma baga vai de 1 a 50, e a Baga Gigante pedia 80.
+Recusada: A cura de uma baga vai de 1 a 50, e a Baga Seca pedia 0.
+Pedido mal escrito: muita.
+```
+
+**c)** No tema 03, o set da vida corrigia um valor fora dos limites, e a `Baga` recusa-o. Pensa em dois casos: um ataque que deixaria a vida de um Pokémon em -20, e uma baga pedida com cura 80. No `respostas.md`, diz em qual dos dois corrigias o valor, em qual o recusavas, e porquê.
+
+Rever: [raise: uma recusa que não se pode ignorar](../04-excecoes-depuracao-e-logging.md#raise-uma-recusa-que-não-se-pode-ignorar), [Uma exceção própria herda de Exception](../04-excecoes-depuracao-e-logging.md#uma-exceção-própria-herda-de-exception) e, no guia 03, [Propriedades: o get e o set com cara de atributo](../03-objetos-e-composicao.md#propriedades-o-get-e-o-set-com-cara-de-atributo).
 
 <details>
 <summary>Pista</summary>
@@ -116,18 +153,18 @@ class PrecoErrado(ErroDaLoja):
     """O artigo tem um preço que não pode ser."""
 
 
-def comprar(artigo, preco, stock, dinheiro):
+def comprar(artigo, preco, restantes, dinheiro):
     """Devolve o dinheiro que sobra depois da compra, ou lança um erro da loja."""
     if preco <= 0:
         raise PrecoErrado(f"{artigo} tem um preço errado: {preco} moedas.")
-    if stock == 0:
+    if restantes == 0:
         raise Esgotado(f"Já não há {artigo} na loja.")
     if dinheiro < preco:
         raise SemDinheiro(f"Faltam {preco - dinheiro} moedas para {artigo}.")
     return dinheiro - preco
 ```
 
-Escreve a função `pedir(artigo, preco, stock, dinheiro)`, que tenta a compra com o `comprar` e escreve o resultado. Quando falta dinheiro, escreve "Junta mais moedas e volta.". Com qualquer outro erro da loja, escreve "Erro da loja:" e a mensagem da exceção. Quando a compra corre bem, escreve o artigo e o dinheiro que sobra.
+Escreve a função `pedir(artigo, preco, restantes, dinheiro)`, que tenta a compra com o `comprar` e escreve o resultado. Quando falta dinheiro, escreve "Junta mais moedas e volta.". Com qualquer outro erro da loja, escreve "Erro da loja:" e a mensagem da exceção. Quando a compra corre bem, escreve o artigo e o dinheiro que sobra.
 
 Linhas de teste, no fim do ficheiro:
 
@@ -160,7 +197,7 @@ Se a Pokébola mostra "Erro da loja", segue os teus `except` pela ordem em que o
 
 ### Exercício 4: Ler um traceback
 
-Este é o programa do ficheiro `cerulean.py`:
+Cria o ficheiro `cerulean.py`, na pasta da ficha, com este programa:
 
 ```python
 # cerulean.py: um combate no ginásio de Cerulean, com um erro de propósito.
@@ -186,7 +223,7 @@ Traceback (most recent call last):
 AttributeError: 'str' object has no attribute 'escolher_pokemon'
 ```
 
-Responde num comentário, no fim do `cerulean.py`: em que método e em que linha rebentou o erro, e o que era o `self.lider` nessa linha. Diz também em que linha do `cerulean.py` está a causa, e corrige-a. O programa passa a mostrar o combate, que acaba com a linha `Starmie está KO (0/150).`.
+No `respostas.md`, diz em que método e em que linha rebentou o erro, o que era o `self.lider` nessa linha, e em que linha do `cerulean.py` está a causa. Depois, corrige-a. O programa passa a mostrar o combate, que acaba com a linha `Starmie está KO (0/150).`.
 
 Rever: [Ler um traceback com três andares](../04-excecoes-depuracao-e-logging.md#ler-um-traceback-com-três-andares) e [Um erro que rebenta longe da causa](../04-excecoes-depuracao-e-logging.md#um-erro-que-rebenta-longe-da-causa).
 
@@ -235,7 +272,7 @@ Rever: [A rotina dos cinco passos](../04-excecoes-depuracao-e-logging.md#a-rotin
 <details>
 <summary>Pista</summary>
 
-Põe o ponto de paragem na primeira linha dentro do `for`: com o programa parado, o F5 continua até à volta seguinte. Quando o `escolhido` já é um Pokémon, abre-o com a seta, no painel das variáveis, para veres o nome e a vida.
+Põe o ponto de paragem na primeira linha dentro do `for`: com o programa parado, o F5 continua até à volta seguinte. As três primeiras paragens são da equipa da Misty. Abre o `escolhido` com a seta, no painel das variáveis, para veres o nome e a vida.
 
 </details>
 
@@ -243,7 +280,7 @@ Põe o ponto de paragem na primeira linha dentro do `for`: com o programa parado
 
 ### Exercício 6: Escolher o nível
 
-O programa de um Centro Pokémon escreve no registo o que acontece. Para cada acontecimento da tabela, escolhe o nível da mensagem: `DEBUG`, `INFO`, `WARNING`, `ERROR` ou `CRITICAL`. Justifica cada escolha num comentário, numa frase. Diz se o programa fez o que queria fazer e se continuou, e quem precisa de saber, com que urgência.
+O programa de um Centro Pokémon escreve no registo o que acontece. Para cada acontecimento da tabela, escolhe o nível da mensagem: `DEBUG`, `INFO`, `WARNING`, `ERROR` ou `CRITICAL`. No `respostas.md`, justifica cada escolha numa frase. Diz se o programa fez o que queria fazer e se continuou, e quem precisa de saber, com que urgência.
 
 | | Acontecimento |
 | --- | --- |
@@ -283,7 +320,7 @@ def tratar(pokemons, cura):
     return cheios
 ```
 
-Cria o `centro.py` com esta função e troca cada `print` por uma mensagem do registo, num logger com o nome `"centro"`, com o nível que a mensagem merece. As mensagens são as dos `print`, com ponto final, como o teste as mostra. O `centro.py` não configura o registo.
+Cria o `centro.py` com esta função e troca cada `print` por uma mensagem do registo, num logger com o nome `"centro"`, com o nível que a mensagem merece. A do começo e a da vida de cada Pokémon só interessam a quem investiga um problema. As mensagens são as dos `print`, com ponto final, como o teste as mostra. O `centro.py` não configura o registo.
 
 Testa com o `teste_centro.py`, na mesma pasta:
 
@@ -314,7 +351,17 @@ centro: Charmander estava KO e não pode ser tratado.
 1
 ```
 
-Com `level=logging.DEBUG`, aparecem também as mensagens dos outros dois `print`: a do começo e uma por Pokémon.
+Com `level=logging.DEBUG`, aparecem todas:
+
+```text
+centro: a começar o tratamento.
+centro: Squirtle tinha 120.
+centro: Charmander tinha 0.
+centro: Charmander estava KO e não pode ser tratado.
+centro: Psyduck tinha 50.
+centro: Tratamento acabado: 1 com a vida cheia.
+1
+```
 
 Rever: [O ginásio escreve no registo](../04-excecoes-depuracao-e-logging.md#o-ginásio-escreve-no-registo) e [Quem configura é o programa](../04-excecoes-depuracao-e-logging.md#quem-configura-é-o-programa).
 
@@ -336,7 +383,7 @@ Estas linhas são do registo de uma aplicação de trocas de Pokémon entre joga
 [WARNING] trocas: O jogador 2210 falhou o código de acesso 3 vezes seguidas, e a conta fica bloqueada 10 minutos.
 ```
 
-Num ficheiro só com comentários, diz se cada linha pode ficar no registo tal como está, e porquê. Reescreve as que não podem ficar, de forma que quem mantém a aplicação continue a saber o que aconteceu.
+No `respostas.md`, diz se cada linha pode ficar no registo tal como está, e porquê. Reescreve as que não podem ficar, de forma que quem mantém a aplicação continue a saber o que aconteceu.
 
 Rever: [O que nunca se regista](../04-excecoes-depuracao-e-logging.md#o-que-nunca-se-regista).
 
@@ -344,6 +391,111 @@ Rever: [O que nunca se regista](../04-excecoes-depuracao-e-logging.md#o-que-nunc
 <summary>Pista</summary>
 
 Lê cada linha como se fosse publicada. A pessoa de quem se fala gostava de a ver lá? E quem mantém a aplicação precisa daquele pormenor para perceber o que aconteceu?
+
+</details>
+
+### Exercício 9: A volta estragada
+
+**a)** Um jogo de corridas guarda o tempo de cada volta em segundos, escrito em texto. Num ficheiro `corridas.py`, escreve a função `melhor_volta(tempos)`, que recebe a lista dos tempos e devolve o menor. Um tempo que não é um número, como `"1:23"`, fica de fora, e a corrida continua com as outras voltas. Se nenhum tempo servir, a função devolve `None`. Quem mantém o jogo encontra o erro no registo, com o traceback, num logger com o nome `"corridas"`. O `corridas.py` não configura o registo.
+
+Testa com o `teste_corridas.py`, na mesma pasta:
+
+```python
+# teste_corridas.py: testa a melhor volta, com uma volta estragada.
+import logging
+
+from corridas import melhor_volta
+
+logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
+tempos = ["1:23", "95", "88", "102"]
+print(f"Melhor volta: {melhor_volta(tempos)} segundos.")
+```
+
+O teste deve mostrar, por esta ordem:
+
+- a linha `[ERROR] corridas: Tempo inválido, deixado de fora: 1:23.`;
+- por baixo, o traceback, com o andar do teu `melhor_volta` e a última linha `ValueError: invalid literal for int() with base 10: '1:23'`;
+- a linha `Melhor volta: 88 segundos.`.
+
+**b)** Escreve tu um programa que usa a função, o `corrida_de_hoje.py`, na mesma pasta. Os tempos são `"195"`, `"boxes"` e `"191"`. O registo vai para o ficheiro `corridas.log`, só com as mensagens de `WARNING` para cima. Cada linha tem a data e a hora, o nível, o nome do logger e a mensagem. No ecrã, aparece só isto:
+
+```text
+Melhor volta: 191 segundos.
+```
+
+Quando estiver certo, apaga o `corridas.log` das tentativas e corre o programa duas vezes. O ficheiro fica com duas linhas `[ERROR] corridas: Tempo inválido, deixado de fora: boxes.`, cada uma com a sua hora e com o traceback por baixo.
+
+Rever: [Registar uma exceção apanhada](../04-excecoes-depuracao-e-logging.md#registar-uma-exceção-apanhada) e [O registo num ficheiro](../04-excecoes-depuracao-e-logging.md#o-registo-num-ficheiro).
+
+<details>
+<summary>Pista</summary>
+
+Se a melhor volta de um destes testes sair 0 ou `None`, ou se o programa parar com outro erro, olha para o `except`. O que faz ele à volta estragada, além de a registar?
+
+</details>
+
+## Juntar as partes
+
+### Exercício 10: O barco para a ilha
+
+Um barco leva treinadores para uma ilha e tem poucos lugares. No ficheiro `barco.py`, escreve três coisas.
+
+As exceções: `ErroDoBarco`, filha de `Exception`, e as filhas dela, `JaEmbarcou` e `BarcoCheio`. A `BarcoCheio` recebe o nome de quem ficou em terra e os lugares do barco. Guarda o nome no atributo `nome`, e é ela que escreve a mensagem.
+
+A classe `Barco`, que se cria com o número de lugares e começa com a lista `passageiros` vazia. O método `embarcar(nome)` junta o nome à lista. Recusa primeiro quem já embarcou, e só depois quem não tem lugar. Quando recusa, nada muda.
+
+A função `pedir(barco, nome, em_terra)`, que tenta o embarque:
+
+- se correr bem, escreve "Ash embarcou.", com o nome;
+- se o barco estiver cheio, escreve "Recusado:" e a mensagem, e junta à lista `em_terra` o nome que a exceção traz;
+- com outra recusa do barco, escreve só "Recusado:" e a mensagem;
+- no fim, em qualquer caso, escreve "Próximo da fila.".
+
+Linhas de teste, no fim do ficheiro:
+
+```python
+barco = Barco(2)
+em_terra = []
+for nome in ["Ash", "Misty", "Ash", "Brock"]:
+    pedir(barco, nome, em_terra)
+print(barco.passageiros, em_terra)
+print(BarcoCheio("Gary", 5))
+# Um barco avariado não leva ninguém.
+avariado = Barco(0)
+try:
+    avariado.embarcar("Erika")
+except ErroDoBarco as erro:
+    print(f"{erro.nome} espera pelo próximo barco.")
+try:
+    pedir(None, "Gary", em_terra)
+except AttributeError:
+    print("Não há barco nenhum.")
+```
+
+O teste deve mostrar:
+
+```text
+Ash embarcou.
+Próximo da fila.
+Misty embarcou.
+Próximo da fila.
+Recusado: Ash já está no barco.
+Próximo da fila.
+Recusado: O barco só leva 2, e Brock ficou em terra.
+Próximo da fila.
+['Ash', 'Misty'] ['Brock']
+O barco só leva 5, e Gary ficou em terra.
+Erika espera pelo próximo barco.
+Próximo da fila.
+Não há barco nenhum.
+```
+
+Rever: [As exceções do ginásio](../04-excecoes-depuracao-e-logging.md#as-exceções-do-ginásio), [A recusa vem antes da mudança](../04-excecoes-depuracao-e-logging.md#a-recusa-vem-antes-da-mudança), [Os except pela ordem errada](../04-excecoes-depuracao-e-logging.md#os-except-pela-ordem-errada), [Uma exceção com dados](../04-excecoes-depuracao-e-logging.md#uma-exceção-com-dados) e [finally: o que corre sempre](../04-excecoes-depuracao-e-logging.md#finally-o-que-corre-sempre).
+
+<details>
+<summary>Pista</summary>
+
+Faz uma coisa de cada vez, e experimenta o `Barco` sozinho antes de escreveres o `pedir`. No último pedido do teste, não há barco: que bloco do `try` corre antes de o erro sair da função?
 
 </details>
 
@@ -427,7 +579,7 @@ pedir_treino(sala, "Erika", PokemonEmTreino("Oddish", 40))
 print(f"Quem está na sala: {sala.ocupada_por}")
 ```
 
-**a)** Descobre, sem executar, as linhas que o programa escreve, e confirma executando, com um comentário para cada linha em que falhaste. Explica também o sintoma e a causa do erro: que linhas do `usar` não chegaram a correr, e porquê?
+**a)** Descobre, sem executar, as linhas que o programa escreve, e confirma executando. No `respostas.md`, explica o sintoma e a causa do erro: que linhas do `usar` não chegaram a correr, e porquê?
 
 **b)** Corrige o método `usar` com um `finally`, para que o treinador saia e a sala fique livre, quer o treino corra bem, quer corra mal. O `usar` não trata o erro do treino: o "Recusado" continua a ser escrito pelo `pedir_treino`. Um `try` pode ter só o `finally`, sem `except`. Muda só o `usar`. O programa passa a mostrar:
 
@@ -517,44 +669,12 @@ Repara no número de inscritos na mensagem de cada inscrição: quando a mensage
 
 </details>
 
-### Desafio 3: A volta estragada
-
-Um jogo de corridas guarda o tempo de cada volta em segundos, escrito em texto. Num ficheiro `corridas.py`, escreve a função `melhor_volta(tempos)`, que recebe a lista dos tempos e devolve o menor. Um tempo que não é um número, como `"1:23"`, fica de fora, e a corrida continua com as outras voltas. Quem mantém o jogo encontra o erro no registo, com o traceback, num logger com o nome `"corridas"`. O `corridas.py` não configura o registo.
-
-Testa com o `teste_corridas.py`, na mesma pasta:
-
-```python
-# teste_corridas.py: testa a melhor volta, com uma volta estragada.
-import logging
-
-from corridas import melhor_volta
-
-logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
-tempos = ["1:23", "95", "88", "102"]
-print(f"Melhor volta: {melhor_volta(tempos)} segundos.")
-```
-
-O teste deve mostrar, por esta ordem:
-
-- a linha `[ERROR] corridas: Tempo inválido, deixado de fora: 1:23.`;
-- por baixo, o traceback, com o andar do teu `melhor_volta` e a última linha `ValueError: invalid literal for int() with base 10: '1:23'`;
-- a linha `Melhor volta: 88 segundos.`.
-
-Rever: [Registar uma exceção apanhada](../04-excecoes-depuracao-e-logging.md#registar-uma-exceção-apanhada).
-
-<details>
-<summary>Pista</summary>
-
-Se a melhor volta sair 0 ou `None`, ou se o programa parar com outro erro, olha para o `except`. O que faz ele à volta estragada, além de a registar?
-
-</details>
-
 ## Critérios de conclusão
 
-- Os exercícios 2, 3 e 7 correm e mostram exatamente o que o enunciado diz.
+- Os programas com linhas de teste mostram exatamente o que o enunciado diz.
 - Depois de corrigidos, o exercício 4 mostra o combate de Cerulean, e o 5 encontra o Pokémon mais ferido das duas equipas.
-- No exercício 1, cada linha que falhaste tem um comentário com a razão.
+- O `corrida_de_hoje.py` configura o registo com o ficheiro, o nível e o formato que o exercício 9 pede.
 - O comentário do fim do exercício 5 tem os cinco passos, com a hipótese escrita antes de abrires o depurador.
-- As explicações dos exercícios 2 e 4 e as escolhas dos exercícios 6 e 8 estão em comentários, e cada nível do exercício 6 tem a sua justificação.
+- O `respostas.md` tem as respostas dos exercícios 2, 4, 6 e 8.
 
 ![Rodapé](../../imagens/rodape.png)
