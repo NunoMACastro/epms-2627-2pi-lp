@@ -16,7 +16,7 @@ from pokemon import Pokemon, PokemonAgua, PokemonFogo, PokemonPlanta
 
 @pytest.fixture
 def cerulean():
-    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só a Starmie."""
+    """Devolve um ginásio novo em Cerulean, com a Misty como líder e só o Starmie."""
     misty = Lider.com_equipa("Misty", [PokemonAgua("Starmie", 90, 35)])
     return Ginasio("Cerulean", misty)
 

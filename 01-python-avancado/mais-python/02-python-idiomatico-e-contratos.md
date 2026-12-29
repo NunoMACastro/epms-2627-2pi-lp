@@ -4,7 +4,7 @@
 
 Neste guia, reescreves partes do ginásio Pokémon com as formas que o Python tem para dizer o mesmo em menos linhas. São as list comprehensions, o operador condicional, o valor de verdade e a lambda. Os testes do tema 05 confirmam, a cada mudança, que o ginásio continua a fazer o mesmo. Escreves também anotações de tipo nos métodos, que dizem o que cada um recebe e devolve.
 
-Usa, do guia 05, os testes e o que os torna úteis, e, do guia 03, as anotações dos campos de uma dataclass e as funções entregues a outras funções. Rever: [Correr os testes com o pytest](../05-testes-com-pytest.md#correr-os-testes-com-o-pytest) e [Um teste tem de distinguir o certo do errado](../05-testes-com-pytest.md#um-teste-tem-de-distinguir-o-certo-do-errado). Do guia 03: [As anotações de tipo dizem que linhas são campos](../03-objetos-e-composicao.md#as-anotações-de-tipo-dizem-que-linhas-são-campos) e [Entregar uma função a outra função](../03-objetos-e-composicao.md#entregar-uma-função-a-outra-função). Para praticar: [laboratório](02-python-idiomatico-e-contratos-laboratorio.md) e [ficha de exercícios](02-python-idiomatico-e-contratos-exercicios.md).
+Este guia usa os testes do guia 05. Do guia 03, usa as anotações dos campos de uma dataclass e as funções entregues a outras funções. Rever: [Correr os testes com o pytest](../05-testes-com-pytest.md#correr-os-testes-com-o-pytest) e [Um teste tem de distinguir o certo do errado](../05-testes-com-pytest.md#um-teste-tem-de-distinguir-o-certo-do-errado). Do guia 03: [As anotações de tipo dizem que linhas são campos](../03-objetos-e-composicao.md#as-anotações-de-tipo-dizem-que-linhas-são-campos) e [Entregar uma função a outra função](../03-objetos-e-composicao.md#entregar-uma-função-a-outra-função). Para praticar: [laboratório](02-python-idiomatico-e-contratos-laboratorio.md) e [ficha de exercícios](02-python-idiomatico-e-contratos-exercicios.md).
 
 ## Neste guia
 
@@ -43,18 +43,7 @@ Código idiomático não quer dizer o código mais curto. Quer dizer o código q
 
 Por isso, uma reescrita segue sempre a mesma regra. Antes de mudares, os testes passam. Mudas uma coisa de cada vez. Depois de cada mudança, corres outra vez todos os testes. Se um falha, a mudança mudou o comportamento, e desfazes ou corriges antes de continuares.
 
-```mermaid
-flowchart LR
-    inicio["os testes passam"] --> mudar["mudar uma coisa"]
-    mudar --> correr["correr todos os testes"]
-    correr -- "passam" --> mudar
-    correr -- "um falha" --> desfazer["desfazer ou corrigir"]
-    desfazer --> correr
-```
-
-O ciclo começa com os testes a passar. Depois de cada mudança, correm-se todos os testes. Se passam, segue-se para a mudança seguinte. Se um falha, desfaz-se ou corrige-se antes de avançar.
-
-Os testes fazem de rede, como a rede por baixo de um trapezista. Não impedem o erro, mas apanham-no logo. Um teste que falha depois de uma reescrita é um teste de regressão a fazer o seu trabalho.
+Os testes não impedem o erro, mas apanham-no logo. Um teste que falha depois de uma reescrita é um teste de regressão a fazer o seu trabalho.
 
 Os exemplos deste guia correm numa pasta tua, fora da pasta do repositório dos alunos, com os seis ficheiros da pasta [02-python-idiomatico-e-contratos](../../exemplos/python-avancado/pokemon/02-python-idiomatico-e-contratos/) dos exemplos. É a versão do ginásio já reescrita, com os mesmos 22 testes do tema 05. Na pasta, `python3 -m pytest` corre-os todos:
 
@@ -85,9 +74,9 @@ O `escolher_pokemon` do `Treinador` e o do `Lider` começam pela mesma pergunta:
         return com_vida
 ```
 
-São quatro linhas e uma variável só para dizer "os Pokémon da equipa que têm vida". Quem lê tem de seguir o ciclo para descobrir que o resultado é uma lista filtrada.
+São cinco linhas e uma variável só para dizer "os Pokémon da equipa que têm vida". Quem lê tem de seguir o ciclo para descobrir que o resultado é uma lista filtrada.
 
-Uma **list comprehension**, em português compreensão de lista, é uma expressão entre parênteses retos que constrói uma lista nova a partir de outra, numa só linha. O método do ginásio fica assim:
+Uma **list comprehension**, em português compreensão de lista, é uma expressão entre parênteses retos que constrói uma lista nova a partir de outra, numa só linha. Uma expressão é um pedaço de código que dá um valor, como `2 + 3`. O método do ginásio fica assim:
 
 ```python
     def pokemons_com_vida(self):
@@ -171,7 +160,7 @@ A decisão do `Treinador` fica numa linha, que se lê como uma frase: "o primeir
         return com_vida[0] if len(com_vida) > 0 else None
 ```
 
-O `else` é obrigatório, porque a expressão tem sempre de dar um valor. E só o valor escolhido é calculado. Com a lista vazia, o `com_vida[0]` nunca corre.
+O `else` é obrigatório, porque a expressão tem sempre de dar um valor. Sem ele, o Python recusa a linha antes de correr o programa, com um `SyntaxError`.
 
 ```python
 # condicional.py: o operador condicional escolhe um de dois valores.
@@ -196,9 +185,7 @@ Charmander KO
 None
 ```
 
-A lista do Brock está vazia, a condição é falsa, e o resultado é o valor da direita, `None`. O `com_vida[0]`, que daria `IndexError` numa lista vazia, nunca chega a ser calculado.
-
-Sem o `else`, o Python recusa a linha antes de correr o programa, com um `SyntaxError`.
+A lista do Brock está vazia, a condição é falsa, e o resultado é o valor da direita, `None`. Só o valor escolhido é calculado. O `com_vida[0]`, que daria `IndexError` numa lista vazia, nunca corre.
 
 O operador condicional serve para escolher um valor. Para fazer uma ação, como escrever no ecrã ou lançar uma exceção, ou quando há mais do que dois casos, o `if` com `elif` continua a ser mais claro.
 
@@ -235,7 +222,7 @@ Com o valor de verdade, a condição do `Treinador` fica `if com_vida`, que se l
         return com_vida[0] if com_vida else None
 ```
 
-O valor de verdade serve bem a pergunta "tem alguma coisa?", com listas e com textos. Não serve quando o zero é um valor válido, nem quando os números negativos contam. Por isso, a list comprehension continua com `if pokemon.vida > 0`. Esta condição diz a regra do jogo, "tem vida", e não depende de o set nunca deixar a vida negativa. O `is None` também fica. O `combater` do ginásio pergunta `atacante is None`, que diz exatamente o que se quer saber.
+O valor de verdade serve bem a pergunta "tem alguma coisa?", com listas e com textos. Não serve quando o zero é um valor válido, nem quando os números negativos contam. Por isso, a list comprehension continua com `if pokemon.vida > 0`, que diz a regra do jogo, "tem vida". Com `if pokemon.vida`, um número negativo contava como verdadeiro. O `is None` também fica. O `combater` do ginásio pergunta `atacante is None`, que diz exatamente o que se quer saber.
 
 ### Mais curto não quer dizer igual
 
@@ -274,7 +261,7 @@ A versão do colega devolve o primeiro Pokémon da equipa, mesmo que esteja KO. 
 
 Os 22 testes passaram porque nenhum deles tem um treinador com o primeiro Pokémon KO. Os testes só protegem o que testam. Este caso era um buraco na rede, e foi a demonstração que deu por ele.
 
-Antes de aceitares uma versão mais curta, compara-a com a anterior caso a caso, sobretudo nos de fronteira: a equipa vazia, o primeiro KO, todos KO. Se encontrares um caso que nenhum teste cobre, escreve o teste que o cobre, antes de mudares o código.
+Antes de aceitares uma versão mais curta, compara-a com a anterior caso a caso, sobretudo nos de fronteira: a equipa vazia, o primeiro KO, todos KO. Se encontrares um caso que nenhum teste cobre, escreve o teste que o cobre, antes de mudares o código. O teste que faltava aqui é o desafio 1 do [laboratório](02-python-idiomatico-e-contratos-laboratorio.md#desafios). Se experimentaste a versão do colega, repõe agora a da pasta 02.
 
 ## Parte 2: Comparar e procurar
 
@@ -302,9 +289,7 @@ for vida in [-1, 0, 90, 150, 151]:
 
 Os dois limites, 0 e 150, ficam dentro, porque a comparação usa `<=`. O -1 e o 151, os primeiros valores de fora, dão `False`.
 
-Qualquer comparação se pode encadear: `<`, `<=`, `>`, `>=`, `==` e `!=`. A forma que se lê bem é a do intervalo, com o valor no meio e os dois sinais virados para o mesmo lado. Uma cadeia como `a < b > c` é válida, mas obriga quem lê a desfazê-la de cabeça.
-
-O set da vida do `pokemon.py` não usa uma comparação encadeada, e faz bem. Não pergunta só se o valor está dentro. Corrige-o para um limite ou para o outro, e cada limite tem a sua ação. A comparação encadeada serve quando a resposta é um sim ou um não sobre um intervalo.
+Escreve-se com o valor no meio e os dois sinais virados para o mesmo lado. Serve quando a resposta é um sim ou um não sobre um intervalo. O set da vida do `pokemon.py` não a usa, porque corrige o valor para um limite ou para o outro, e cada limite tem a sua ação.
 
 <details>
 <summary>Para ires mais longe: a mesma linha em C</summary>
@@ -322,7 +307,7 @@ O `combater` do ginásio só junta o desafiante à lista dos desafiantes se ele 
             self.desafiantes.append(desafiante)
 ```
 
-Sem o `in`, era preciso um ciclo com uma variável que começa em `False` e passa a `True` quando encontra o desafiante. O `in` faz essa procura sozinho. A expressão `valor in coleção` dá `True` se o valor está na coleção, e `False` se não está. O `not in` dá o contrário.
+Sem o `in`, era preciso um ciclo com uma variável que começa em `False` e passa a `True` quando encontra o desafiante. O `in` faz essa procura sozinho. Uma coleção é uma lista, um texto ou um dicionário. A expressão `valor in coleção` dá `True` se o valor está na coleção, e `False` se não está. O `not in` dá o contrário.
 
 O `in` funciona com listas, com textos e com dicionários. Num texto, procura um pedaço: `"KO" in "Charmander está KO (0/150)."` dá `True`. Num dicionário, procura nas chaves, e não nos valores. Com `vantagens = {"Fogo": "Planta", "Água": "Fogo", "Planta": "Água"}`, o `"Fogo" in vantagens` dá `True`, e para procurar nos valores escreve-se `"Planta" in vantagens.values()`.
 
@@ -376,18 +361,7 @@ TypeError: '>' not supported between instances of 'PokemonFogo' and 'PokemonAgua
 
 A mensagem quer dizer que o `>` não sabe comparar um `PokemonFogo` com um `PokemonAgua`. O `max` compara os elementos com `>`, e ninguém disse ao Python que um Pokémon é maior do que outro. Pode ser pela vida, pelo ataque ou pelo nome.
 
-O `max` aceita um argumento com nome, a **chave**, em inglês `key`. A chave é uma função que recebe um elemento e devolve o valor pelo qual ele se compara. O `max` chama a chave com cada elemento e devolve o elemento que deu o maior valor. A chave pode ser uma função escrita com `def`, entregue sem parênteses, como no guia 03:
-
-```python
-def ataque_de(pokemon):
-    """Devolve o ataque do Pokémon, que é o valor que o max compara."""
-    return pokemon.ataque
-
-
-print(max(equipa, key=ataque_de).nome)
-```
-
-São quatro linhas e um nome novo para uma função que só se usa ali, e que só devolve `pokemon.ataque`.
+O `max` aceita um argumento com nome, a **chave**, em inglês `key`. A chave é uma função que recebe um elemento e devolve o valor pelo qual ele se compara. O `max` chama a chave com cada elemento e devolve o elemento que deu o maior valor. A chave pode ser uma função escrita com `def`, entregue sem parênteses, como no guia 03. Para comparar pelo ataque, eram três linhas e um nome novo, para uma função que só devolve `pokemon.ataque` e só se usa ali.
 
 Uma **lambda** é uma função sem nome, escrita numa só expressão: `lambda pokemon: pokemon.ataque`. Antes dos dois pontos estão os parâmetros, e depois deles a expressão, cujo valor é o que a função devolve. Não leva `return` nem docstring.
 
@@ -427,12 +401,7 @@ O `max` devolve o Pokémon, e não o 40: a chave só serve para comparar. Na úl
 
 A lambda serve para uma expressão curta usada num só sítio, como a chave de um `max`. Uma regra com mais de uma expressão, ou usada em vários sítios, escreve-se com `def`, com um nome e uma docstring.
 
-<details>
-<summary>Para ires mais longe: o min e o sorted também têm chave</summary>
-
-O `min` e o `sorted` aceitam a mesma chave. Com a equipa deste exemplo, `min(equipa, key=lambda pokemon: pokemon.vida)` dá o Charmander, que tem 90 de vida. O `sorted(equipa, key=lambda pokemon: pokemon.vida)` devolve uma lista nova, do Pokémon com menos vida para o que tem mais: Charmander, Squirtle e Bulbasaur.
-
-</details>
+O `min` e o `sorted` aceitam a mesma chave. Com esta equipa, `min(equipa, key=lambda pokemon: pokemon.vida)` dá o Charmander, que tem 90 de vida. O `sorted(equipa, key=lambda pokemon: pokemon.vida)` devolve uma lista nova, do Pokémon com menos vida para o que tem mais: Charmander, Squirtle e Bulbasaur. A lista original não muda.
 
 ### Os casos vazios precisam de guarda
 
@@ -543,7 +512,7 @@ TypeError: '<' not supported between instances of 'str' and 'int'
 
 O programa parou, mas não foi a anotação que o parou. O traceback lê-se de baixo para cima. O erro nasceu na linha 45 do `pokemon.py`, no set da vida, quando o `if valor < VIDA_MINIMA` tentou comparar o texto `"noventa"` com o número 0. A mensagem diz que o `<` não sabe comparar um `str` com um `int`. A anotação deixou o texto passar, e o erro só apareceu por acaso, numa comparação mais à frente.
 
-Outros valores errados nem esse acaso têm:
+Com outros valores errados, nem sequer aparece um erro:
 
 ```python
 # estranhos.py: valores que as anotações não pedem, e que o Python aceita.
@@ -560,7 +529,7 @@ Charmander tem 90.5/150 de vida.
 26
 ```
 
-A vida de 90,5 não é um inteiro, e o Charmander ficou com ela. O 25 não é um texto, e passou a ser o nome de um Pokémon, tão número que se lhe soma 1. Nenhuma linha deu erro.
+A vida de 90,5 não é um inteiro, e o Charmander ficou com ela. O 25 não é um texto, e passou a ser o nome de um Pokémon. Continua a ser um número, e até se lhe pode somar 1. Nenhuma linha deu erro.
 
 Uma **validação em execução** é código que confirma, quando o programa corre, que um valor cumpre uma regra, e que o recusa ou corrige quando não cumpre. O set da vida é uma validação: corrige os valores fora de 0 a 150. O `raise EquipaCheia` do `capturar` também é: recusa a sétima captura. Uma anotação não é nenhuma destas coisas. É uma informação para quem lê, que o Python guarda e não confirma.
 
@@ -577,7 +546,7 @@ Há programas que leem as anotações sem correr o código e avisam quando uma c
 
 O `escolher_pokemon` devolve um Pokémon, ou `None` quando não há nenhum com vida. Uma anotação `-> Pokemon` mentia, porque às vezes o método devolve `None`. E a equipa de um treinador é uma lista, mas `list` sozinho não diz de quê.
 
-Para uma lista, escreve-se o tipo dos elementos entre parênteses retos: `list[Pokemon]` é uma lista de Pokémon. Para um valor que pode faltar, usa-se o `Optional`: `Optional[Pokemon]` é um Pokémon ou `None`. O `Optional` vem do módulo `typing`, da biblioteca do Python, e importa-se no início do ficheiro, com `from typing import Optional`.
+Para uma lista, escreve-se o tipo dos elementos entre parênteses retos: `list[Pokemon]` é uma lista de Pokémon. Para um valor que pode faltar, usa-se o `Optional`: `Optional[Pokemon]` é um Pokémon ou `None`. O `Optional` vem do módulo `typing`, da biblioteca do Python, e importa-se no início do ficheiro, com `from typing import Optional`. Um número com casas decimais anota-se com `float`. Um dicionário leva o tipo das chaves e o dos valores, como `dict[str, int]`.
 
 Na pasta 02, o `ginasio.py` importa o `Optional` e a classe `Pokemon`, que antes não precisava de importar. O construtor do `Treinador` fica assim:
 
@@ -673,8 +642,6 @@ O PEP 8 diz ainda que uma lambda não se guarda numa variável. Uma linha como `
 
 ### O âmbito: onde cada nome existe
 
-No `Lider`, o nome `pokemon` aparece dentro da lambda, `lambda pokemon: pokemon.vida`, e no `Treinador`, dentro da list comprehension. Nos testes e na demonstração há outras variáveis com nomes parecidos. Para não se misturarem, cada nome tem o seu âmbito.
-
 O âmbito, em inglês "scope", de um nome é a parte do programa onde ele existe. Já o deste no 10.º ano, com as funções. Um nome criado dentro de uma função é local: existe só enquanto ela corre, e desaparece quando ela acaba. Um nome criado no topo do ficheiro, como o `TAMANHO_MAXIMO_DA_EQUIPA`, é global, e as funções e os métodos podem lê-lo.
 
 O parâmetro de uma lambda é local à lambda, como o de uma função. A variável de uma list comprehension também é local, e só existe dentro dos parênteses retos:
@@ -700,7 +667,7 @@ NameError: name 'pokemon' is not defined
 
 Com um `for`, é diferente. Com um ciclo `for pokemon in equipa:` no lugar da list comprehension, a variável continua a existir depois do ciclo, com o último valor. Um `print(pokemon.nome)` a seguir ao ciclo escreve `Squirtle`. A list comprehension não deixa nomes espalhados pelo resto do programa.
 
-Há um erro de âmbito que aparece mesmo. Uma função que tenta mudar uma variável global, com uma atribuição, cria sem querer uma variável local com o mesmo nome:
+Há um erro de âmbito que é frequente. Uma função que tenta mudar uma variável global, com uma atribuição, cria sem querer uma variável local com o mesmo nome:
 
 ```python
 # contador.py: uma função que tenta mudar uma variável de fora.
@@ -741,14 +708,14 @@ Parte-se do `ginasio.py` da pasta 05 dos exemplos, com o ciclo do início deste 
 
 ### O que o método promete
 
-A docstring promete o Pokémon com mais vida e, se estão todos KO, `None`. Os testes do tema 05 juntam um terceiro caso, a equipa vazia, que também dá `None`. Há um quarto caso que nenhum teste cobre: o empate. Com o `>` do ciclo, um Pokémon só toma o lugar do escolhido se tiver mais vida, e por isso, num empate, fica o primeiro.
+A docstring promete o Pokémon com mais vida e, se estão todos KO, `None`. Os testes do tema 05 juntam um terceiro caso, a equipa vazia, que também dá `None`. Há um quarto caso que nenhum teste cobre: o empate. Com o `>` do ciclo, um Pokémon só toma o lugar do escolhido se tiver mais vida, e por isso, num empate, fica o primeiro. Aqui, o empate confirma-se à mão, no fim. Num programa teu, escrevias primeiro o teste dele.
 
 | Caso | Equipa | O que o método devolve |
 | --- | --- | --- |
-| Normal | Starmie com 90, Staryu com 120 | A Staryu |
+| Normal | Starmie com 90, Staryu com 120 | O Staryu |
 | Todos KO | Psyduck com 0, Goldeen com 0 | `None` |
 | Vazia | Nenhum Pokémon | `None` |
-| Empate | Starmie com 90, Staryu com 90 | A Starmie, a primeira |
+| Empate | Starmie com 90, Staryu com 90 | O Starmie, o primeiro |
 
 ### Antes de mexer, os testes passam
 
@@ -803,14 +770,7 @@ O caso vazio precisa de uma guarda, com o operador condicional e o valor de verd
 
 ### Comparar o antes e o depois
 
-| Caso | O ciclo | O max com a guarda |
-| --- | --- | --- |
-| Normal | A Staryu | A Staryu |
-| Todos KO | `None` | `None`, pela guarda |
-| Vazia | `None` | `None`, pela guarda |
-| Empate | A Starmie, a primeira | A Starmie: o `max` devolve o primeiro dos maiores |
-
-Os quatro casos dão o mesmo, também o empate, que nenhum teste confirma. O método passou de seis linhas de corpo, com dois `if` dentro de um ciclo, para duas. A última lê-se como a docstring: o Pokémon com mais vida, se houver algum com vida, senão `None`.
+Os quatro casos da tabela de "O que o método promete" dão o mesmo com o ciclo e com o `max`. Nos dois sem Pokémon com vida, é a guarda que dá o `None`. No empate, que nenhum teste confirma, o `max` devolve o primeiro dos maiores, o Starmie, como o ciclo. O método passou de seis linhas de corpo, com dois `if` dentro de um ciclo, para duas. A última lê-se como a docstring: o Pokémon com mais vida, se houver algum com vida, senão `None`.
 
 A escolha tem um custo: quem lê tem de conhecer o `max` com chave, a lambda e o operador condicional. Para quem os conhece, a versão nova diz a regra; o ciclo obrigava a segui-la passo a passo.
 
@@ -830,11 +790,11 @@ A linha `key=lambda pokemon: return pokemon.vida` dá `SyntaxError: invalid synt
 
 ### Chamar a função na chave
 
-Com `max(equipa, key=ataque_de())`, os parênteses chamam o `ataque_de` sem nenhum Pokémon, e a mensagem é `TypeError: ataque_de() missing 1 required positional argument: 'pokemon'`. A chave entrega-se sem parênteses, `key=ataque_de`, e é o `max` que a chama com cada elemento. Com `key=pokemon.ataque`, sem lambda, o erro é outro, `NameError: name 'pokemon' is not defined`: fora de uma lambda, não há nenhum `pokemon`.
+Com `max(equipa, key=ataque_de())`, os parênteses chamam o `ataque_de` sem nenhum Pokémon, e a mensagem é `TypeError: ataque_de() missing 1 required positional argument: 'pokemon'`. A chave entrega-se sem parênteses, `key=ataque_de`, e é o `max` que a chama com cada elemento. Com `key=pokemon.ataque`, sem lambda, o erro é outro, `NameError: name 'pokemon' is not defined`: fora de uma lambda, não há nenhum `pokemon`. Se um ciclo `for pokemon` tiver deixado esse nome criado, o erro é `TypeError: 'int' object is not callable`.
 
-### Esquecer de importar o Optional
+### Esquecer o import do Optional
 
-Sem a linha `from typing import Optional` no `ginasio.py`, o programa para logo ao ler o ficheiro, com `NameError: name 'Optional' is not defined`, e o pytest para sem correr nenhum teste. No Python 3.14, o programa corre na mesma, mas nas versões anteriores não. Importa-o sempre, para o ficheiro correr em todas as versões, também nos computadores da escola. O mesmo vale para a classe `Pokemon`, que o `ginasio.py` passa a importar por causa das anotações.
+Falta a linha `from typing import Optional` no `ginasio.py`. Nas versões anteriores ao Python 3.14, o programa para logo ao ler o ficheiro, com `NameError: name 'Optional' is not defined`, e o pytest para sem correr nenhum teste. No Python 3.14, o programa corre na mesma, e o esquecimento não se nota. Importa-o sempre, para o ficheiro correr em todas as versões, também nos computadores da escola. O mesmo vale para a classe `Pokemon`, que o `ginasio.py` passa a importar por causa das anotações.
 
 ## Palavras novas deste guia
 
@@ -843,7 +803,7 @@ Sem a linha `from typing import Optional` no `ginasio.py`, o programa para logo 
 - Operador condicional: uma expressão que escolhe um de dois valores, `valor_se_verdade if condição else valor_se_falso`.
 - Valor de verdade: o que um valor conta num `if`; o zero, o `None` e o que está vazio contam como falsos.
 - Comparação encadeada: duas comparações juntas sem o `and`, como `0 <= vida <= 150`.
-- Chave: a função que se dá ao `max`, com `key=`, e que diz o valor pelo qual cada elemento se compara.
+- Chave: a função que se dá ao `max`, ao `min` ou ao `sorted`, com `key=`, e que diz o valor pelo qual cada elemento se compara.
 - Lambda: uma função sem nome, escrita numa só expressão, como `lambda pokemon: pokemon.vida`.
 - Caso vazio: o caso em que a coleção não tem nenhum elemento.
 - Guarda: uma condição que vem antes de uma operação que falha com o caso vazio, e que decide o que dar nesse caso.
@@ -854,7 +814,7 @@ Sem a linha `from typing import Optional` no `ginasio.py`, o programa para logo 
 
 ## O que vem a seguir
 
-No tema seguinte, a iteração e os geradores, o combate do ginásio passa a fazer-se turno a turno, com um gerador que produz um turno de cada vez.
+No tema seguinte, a [iteração e os geradores](06-iteracao-e-geradores.md), o combate do ginásio passa a fazer-se turno a turno, com um gerador que produz um turno de cada vez.
 
 ## Para saber mais
 

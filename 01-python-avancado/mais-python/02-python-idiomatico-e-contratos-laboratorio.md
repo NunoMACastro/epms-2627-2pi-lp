@@ -33,9 +33,9 @@ ginasio-idiomatico/
 
 ## Preparar o projeto
 
-1. Cria uma pasta nova, `ginasio-idiomatico`, onde guardas os trabalhos da disciplina, e não dentro da pasta do repositório dos alunos. Abre-a no VS Code com a opção `Open Folder...` do menu File, e abre um terminal com a opção New Terminal do menu Terminal. Escreve `pwd`. O que deves ver: o caminho da tua pasta, a acabar em `ginasio-idiomatico`.
+1. Cria uma pasta nova, `ginasio-idiomatico`, fora da pasta do repositório dos alunos. Abre-a no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `ginasio-idiomatico`.
 
-2. Copia para a pasta os seis ficheiros da pasta 05 dos exemplos: o [`pokemon.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/pokemon.py), o [`erros.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/erros.py), o [`anunciadores.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/anunciadores.py), o [`ginasio.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/ginasio.py), o [`test_pokemon.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/test_pokemon.py) e o [`test_ginasio.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/test_ginasio.py). Para cada um, abre-o, copia o conteúdo, cria no painel Explorer um ficheiro com o mesmo nome, cola e guarda. Usa estes, e não os testes que escreveste no tema 05: são os 22 testes destes ficheiros que fazem de rede neste laboratório.
+2. Copia para a pasta os seis ficheiros da pasta 05 dos exemplos: o [`pokemon.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/pokemon.py), o [`erros.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/erros.py), o [`anunciadores.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/anunciadores.py), o [`ginasio.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/ginasio.py), o [`test_pokemon.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/test_pokemon.py) e o [`test_ginasio.py`](../../exemplos/python-avancado/pokemon/05-testes-com-pytest/test_ginasio.py). Usa estes, e não os testes que escreveste no tema 05: são os 22 testes destes ficheiros que fazem de rede neste laboratório.
 
 3. Corre os testes antes de mexeres em qualquer coisa:
 
@@ -163,13 +163,11 @@ Juntas ao `Treinador` o método `pokemons_com_vida`, primeiro com um ciclo e dep
    python3 -m pytest
    ```
 
-   O que deves ver: a última linha diz `22 passed`.
+   O que deves ver: a última linha diz `22 passed`. Nenhum teste chama ainda o `pokemons_com_vida`. O que os 22 confirmam é que o método novo não estragou nada do que já funcionava.
 
 ### Paragem 1
 
 O `Treinador` tem o método `pokemons_com_vida`, com uma só linha de código, e os 22 testes passam. O `experiencias.py` mostra os dois Pokémon com vida do Ash.
-
-Pensa antes de continuares: nenhum dos 22 testes chama o `pokemons_com_vida`. O que é que eles confirmaram, então? A resposta: que o método novo não estragou nada do que já funcionava. Ainda nenhum método do ginásio o usa, e por isso nenhum teste o confirma diretamente.
 
 ## Fase 2: O operador condicional escolhe um de dois valores
 
@@ -203,7 +201,7 @@ Reescreves o `escolher_pokemon` do `Treinador` com o `pokemons_com_vida` e com o
    O Brock escolhe: None
    ```
 
-   O Ash escolhe o Bulbasaur, o primeiro com vida. A lista do Brock está vazia, a condição dá `False`, e o resultado é o `None` da direita.
+   O Ash escolhe o Bulbasaur, o primeiro com vida. A lista do Brock está vazia, a condição dá `False`, e o resultado é o `None` da direita. O `com_vida[0]`, que daria `IndexError`, não chega a ser calculado.
 
 3. Corre `python3 -m pytest`. O que deves ver: `22 passed`. Três testes do `test_ginasio.py` usam o `escolher_pokemon` do `Treinador`: o do combate recusado, com a equipa vazia do Ash, e os dois dos combates ganhos.
 
@@ -224,8 +222,6 @@ Reescreves o `escolher_pokemon` do `Treinador` com o `pokemons_com_vida` e com o
 ### Paragem 2
 
 O `escolher_pokemon` do `Treinador` usa o `pokemons_com_vida` e o operador condicional, e os 22 testes passam.
-
-Pensa antes de continuares: com o Brock, a lista está vazia, e o `com_vida[0]` daria `IndexError`. Porque é que não deu? A resposta: o operador condicional calcula primeiro a condição, e depois só o valor escolhido. Com a lista vazia, a condição é falsa, e o `com_vida[0]` nunca chega a correr.
 
 ## Fase 3: O valor de verdade: o que conta como falso
 
@@ -269,8 +265,6 @@ Os dois métodos do `Treinador` que mudaste estão assim:
 ```
 
 O `pokemons_com_vida` faz a lista, e o `escolher_pokemon` só decide entre o primeiro dela e o `None`. Os 22 testes passam.
-
-Pensa antes de continuares: numa lista, o `if com_vida` e o `if len(com_vida) > 0` dão sempre o mesmo? A resposta: dão. Uma lista conta como falsa só quando está vazia, e como verdadeira quando tem pelo menos um elemento, seja ele qual for.
 
 ## Fase 4: Uma lambda é uma função numa só expressão
 
@@ -327,27 +321,17 @@ Reescreves o `escolher_pokemon` do `Lider` com o `max`, que recebe uma lambda co
    ========================= 2 failed, 20 passed in 0.03s =========================
    ```
 
-   Falharam dois testes, com a mesma linha `E` em cada um: o `max` recebeu uma lista vazia e lançou um `ValueError`. No Python 3.9, a mensagem é `max() arg is an empty sequence`. Volta a escrever o ` if com_vida else None`, guarda e corre outra vez: `22 passed`. Rever: [Os casos vazios precisam de guarda](02-python-idiomatico-e-contratos.md#os-casos-vazios-precisam-de-guarda).
+   Falharam dois testes, com a mesma linha `E` em cada um: o `max` recebeu uma lista vazia e lançou um `ValueError`. No de todos KO, a equipa tem dois Pokémon, mas nenhum com vida, e a lista dos que têm vida fica vazia. No outro, a equipa não tem ninguém. No Python 3.9, a mensagem é `max() arg is an empty sequence`. Volta a escrever o ` if com_vida else None`, guarda e corre outra vez: `22 passed`. Rever: [Os casos vazios precisam de guarda](02-python-idiomatico-e-contratos.md#os-casos-vazios-precisam-de-guarda).
 
 ### Paragem 4
 
 O `escolher_pokemon` do `Lider` tem duas linhas de código, a lista e o `max` com a guarda, e os 22 testes passam.
 
-Pensa antes de continuares: sem a guarda, falharam dois testes, e não só o da equipa vazia. Porquê? A resposta: no teste de todos KO, a equipa tem dois Pokémon, mas os dois têm 0 de vida. A lista dos Pokémon com vida também fica vazia, e o `max` rebenta da mesma maneira.
-
 ## Fase 5: As anotações de tipo dizem o que entra e o que sai
 
 Anotas o tipo de cada parâmetro e do valor devolvido em todos os métodos do `pokemon.py`. Rever: [As anotações de tipo dizem o que entra e o que sai](02-python-idiomatico-e-contratos.md#as-anotações-de-tipo-dizem-o-que-entra-e-o-que-sai).
 
-1. A docstring do topo do ficheiro diz o que ele tem, e passa a dizer também o que esta versão mudou. No `pokemon.py`, entre o parágrafo que acaba em `com super().` e o que começa por `O ficheiro ginasio.py`, acrescenta este parágrafo, com uma linha em branco antes e outra depois:
-
-   ```text
-   Versão do tema 02: o mesmo código, com as anotações de tipo, que dizem o que
-   cada parâmetro recebe e o que cada método devolve. As anotações não mudam
-   nada quando o programa corre: são um contrato escrito para quem lê o código.
-   ```
-
-2. Na classe `Pokemon`, troca a linha de cada `def` pela linha anotada. São oito, pela ordem em que aparecem no ficheiro, e o corpo de cada método fica igual:
+1. Na classe `Pokemon`, troca a linha de cada `def` pela linha anotada. São oito, pela ordem em que aparecem no ficheiro, e o corpo de cada método fica igual:
 
    - `def __init__(self, nome: str, tipo: str, vida: int, ataque: int) -> None:`
    - `def vida(self) -> int:`
@@ -358,9 +342,9 @@ Anotas o tipo de cada parâmetro e do valor devolvido em todos os métodos do `p
    - `def calcular_dano(self, alvo: "Pokemon") -> int:`
    - `def atacar(self, alvo: "Pokemon") -> None:`
 
-   As duas primeiras linhas de `vida` são o get e o set: o get, por baixo do `@property`, devolve um `int`; o set, por baixo do `@vida.setter`, recebe-o. O `"Pokemon"` vai entre aspas porque estas linhas estão dentro da própria classe `Pokemon`, que ainda não acabou de ser lida.
+   As duas linhas de `vida` são o get e o set. O get, por baixo do `@property`, devolve um `int`, e o set, por baixo do `@vida.setter`, recebe-o. As de `ataque` são iguais. O `"Pokemon"` vai entre aspas porque estas linhas estão dentro da própria classe `Pokemon`, que ainda não acabou de ser lida.
 
-3. Antes de passares às classes-filhas, confirma que a classe `Pokemon` anotada corre. Prevê se a demonstração do `pokemon.py` vai escrever alguma coisa diferente. Depois, corre:
+2. Antes de passares às classes-filhas, confirma que a classe `Pokemon` anotada corre. Prevê se a demonstração do `pokemon.py` vai escrever alguma coisa diferente. Depois, corre:
 
    ```bash
    python3 pokemon.py
@@ -386,7 +370,7 @@ Anotas o tipo de cada parâmetro e do valor devolvido em todos os métodos do `p
 
    É a mesma saída de antes das anotações, porque elas não mudam nada quando o programa corre. As classes-filhas ainda não têm anotações, e isso não faz diferença: num ficheiro, uns métodos podem ter anotações e outros não. Se aparecer `NameError: name 'Pokemon' is not defined`, vê [Se alguma coisa falhar](#nameerror-name-pokemon-is-not-defined).
 
-4. Nas três classes-filhas, faz o mesmo com as sete linhas de `def`. A `PokemonFogo` e a `PokemonAgua` têm as mesmas duas linhas:
+3. Nas três classes-filhas, faz o mesmo com as sete linhas de `def`. A `PokemonFogo` e a `PokemonAgua` têm as mesmas duas linhas:
 
    - `def __init__(self, nome: str, vida: int, ataque: int) -> None:`
    - `def calcular_dano(self, alvo: Pokemon) -> int:`
@@ -398,13 +382,11 @@ Anotas o tipo de cada parâmetro e do valor devolvido em todos os métodos do `p
 
    Aqui, a classe `Pokemon` já existe, e o tipo do `alvo` escreve-se sem aspas.
 
-5. Corre outra vez `python3 pokemon.py` e `python3 -m pytest`. O que deves ver: as mesmas linhas do passo 3 e `22 passed`.
+4. Corre outra vez `python3 pokemon.py` e `python3 -m pytest`. O que deves ver: as mesmas linhas do passo 2 e `22 passed`.
 
 ### Paragem 5
 
-As quinze linhas de `def` do `pokemon.py` têm anotações, e a docstring do topo diz o que mudou. A demonstração e os 22 testes dão o mesmo que antes.
-
-Pensa antes de continuares: o `atacar` muda a vida do alvo, e a anotação diz `-> None`. Não é contraditório? A resposta: não. O `-> None` diz que o método não devolve nenhum valor a quem o chama. O que ele muda fica no objeto do alvo, e não no que devolve.
+As quinze linhas de `def` do `pokemon.py` têm anotações. A demonstração e os 22 testes dão o mesmo que antes.
 
 ## Fase 6: Uma anotação não é uma validação
 
@@ -422,19 +404,19 @@ Passas ao construtor de um Pokémon valores que as anotações não pedem e vês
    Traceback (most recent call last):
      File ".../ginasio-idiomatico/experiencias.py", line 15, in <module>
        charmander = PokemonFogo("Charmander", "noventa", 40)
-     File ".../ginasio-idiomatico/pokemon.py", line 103, in __init__
+     File ".../ginasio-idiomatico/pokemon.py", line 99, in __init__
        super().__init__(nome, "Fogo", vida, ataque)
        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-     File ".../ginasio-idiomatico/pokemon.py", line 34, in __init__
+     File ".../ginasio-idiomatico/pokemon.py", line 30, in __init__
        self.vida = vida
        ^^^^^^^^^
-     File ".../ginasio-idiomatico/pokemon.py", line 45, in vida
+     File ".../ginasio-idiomatico/pokemon.py", line 41, in vida
        if valor < VIDA_MINIMA:
           ^^^^^^^^^^^^^^^^^^^
    TypeError: '<' not supported between instances of 'str' and 'int'
    ```
 
-   Lê o traceback de baixo para cima. O erro nasceu na linha 45 do `pokemon.py`, no set da vida, quando o `<` tentou comparar o texto `"noventa"` com o número 0. A anotação deixou o texto entrar no construtor, e o programa só parou por acaso, mais à frente.
+   Lê o traceback de baixo para cima. O erro nasceu na linha 41 do `pokemon.py`, no set da vida, quando o `<` tentou comparar o texto `"noventa"` com o número 0. A anotação deixou o texto entrar no construtor, e o programa só parou por acaso, mais à frente.
 
 2. Agora, um valor errado que nem esse acaso tem. Substitui a linha do `"noventa"` por estas duas:
 
@@ -445,15 +427,15 @@ Passas ao construtor de um Pokémon valores que as anotações não pedem e vês
 
    Corre `python3 experiencias.py`. A última linha que deves ver é `Charmander tem 90.5/150 de vida.` A vida de 90,5 não é um `int`, e nenhuma linha deu erro.
 
+3. Troca o `90.5` por `200` e corre outra vez. Prevê com que vida fica o Charmander. A última linha que deves ver é `Charmander tem 150/150 de vida.` Quem travou os 200 não foi a anotação, que os aceita, porque 200 é um `int`. Foi o set da vida, que é código que corre: uma validação em execução.
+
 ### Paragem 6
 
-O `experiencias.py` mostrou que o Python não confirma as anotações: o texto parou o programa por acaso, numa comparação, e o 90,5 foi aceite sem erro.
-
-Pensa antes de continuares: no ginásio, o que impede de facto uma vida de 200? A resposta: o set da vida, que é código que corre e corrige o valor para 150. É uma validação em execução. A anotação só diz o que se espera, e não impede nada.
+O `experiencias.py` mostrou que o Python não confirma as anotações: o texto parou o programa por acaso, numa comparação, e o 90,5 foi aceite sem erro. O 200 foi corrigido pelo set.
 
 ## Fase 7: Anotações com listas e com None
 
-Anotas os métodos e as listas do `ginasio.py`, com `list[...]` para as listas e com o `Optional` para o que pode ser `None`, e atualizas a docstring do ficheiro. Rever: [Anotações com listas e com None](02-python-idiomatico-e-contratos.md#anotações-com-listas-e-com-none).
+Anotas os métodos e as listas do `ginasio.py`, com `list[...]` para as listas e com o `Optional` para o que pode ser `None`. Rever: [Anotações com listas e com None](02-python-idiomatico-e-contratos.md#anotações-com-listas-e-com-none).
 
 1. As anotações do `ginasio.py` usam o `Optional`, do módulo `typing`, e a classe `Pokemon`, que o ficheiro ainda não importa. No `ginasio.py`, a seguir à linha `from dataclasses import dataclass`, acrescenta:
 
@@ -507,83 +489,15 @@ Anotas os métodos e as listas do `ginasio.py`, com `list[...]` para as listas e
 
    O `anunciador` não tem anotação, porque pode ser um objeto de qualquer classe com o método `anunciar`.
 
-4. Falta a docstring do topo do `ginasio.py`. Troca a linha `E duas coisas do tema 04:` por `E duas coisas do tema 04, e o que mudou no tema 02:`. Depois, a seguir ao ponto que acaba em `e não esta classe.`, acrescenta um terceiro ponto:
+4. Corre `python3 -m pytest` e `python3 ginasio.py`. O que deves ver: `22 passed`, e a demonstração com as mesmas linhas do passo 4 de [Preparar o projeto](#preparar-o-projeto). A primeira é `[INFO] __main__: Combate em Cerulean: ...`, e a última é `Ash continua com 2 Pokémon; Misty continua com 1.` Se aparecer `NameError: name 'Optional' is not defined`, vê [Se alguma coisa falhar](#nameerror-name-optional-is-not-defined).
 
-   ```text
-   - No tema 02, o código ficou mais curto sem mudar o que faz, e os testes do
-     tema 05 confirmam-no: a lista dos Pokémon com vida faz-se com uma list
-     comprehension, a escolha usa o operador condicional, o líder escolhe com
-     max e uma lambda, e os métodos ganharam anotações de tipo.
-   ```
-
-   Os dois espaços no início das três últimas linhas alinham o texto com o dos outros pontos.
-
-5. Corre `python3 -m pytest` e `python3 ginasio.py`. O que deves ver: `22 passed`, e a demonstração com as mesmas linhas do passo 4 de [Preparar o projeto](#preparar-o-projeto). A primeira é `[INFO] __main__: Combate em Cerulean: ...`, e a última é `Ash continua com 2 Pokémon; Misty continua com 1.` Se aparecer `NameError: name 'Optional' is not defined`, vê [Se alguma coisa falhar](#nameerror-name-optional-is-not-defined).
+5. As experiências acabaram: apaga o `experiencias.py`.
 
 ### Paragem 7
 
-O `ginasio.py` está reescrito e anotado. As classes `Treinador` e `Lider` completas, para conferires as tuas:
-
-```python
-class Treinador:
-    """Um treinador tem uma equipa de Pokémon (agregação)."""
-
-    def __init__(self, nome: str) -> None:
-        """Cria um treinador com um nome e a equipa vazia."""
-        self.nome = nome
-        # AGREGAÇÃO: a equipa começa vazia e recebe Pokémon que já existiam.
-        self.equipa: list[Pokemon] = []
-
-    @classmethod
-    def com_equipa(cls, nome: str, pokemons: list[Pokemon]) -> "Treinador":
-        """Cria um treinador da classe cls, já com os Pokémon da lista na equipa.
-
-        É um construtor alternativo. Em Treinador.com_equipa(...), cls é
-        Treinador; em Lider.com_equipa(...), cls é Lider, e o objeto criado
-        é um Lider.
-        """
-        treinador = cls(nome)
-        for pokemon in pokemons:
-            treinador.capturar(pokemon)
-        return treinador
-
-    def capturar(self, pokemon: Pokemon) -> None:
-        """Junta à equipa um Pokémon que foi criado fora do treinador.
-
-        Se a equipa já tem TAMANHO_MAXIMO_DA_EQUIPA Pokémon, não junta nada e
-        lança EquipaCheia.
-        """
-        if len(self.equipa) >= TAMANHO_MAXIMO_DA_EQUIPA:
-            raise EquipaCheia(f"{self.nome} já tem {TAMANHO_MAXIMO_DA_EQUIPA} Pokémon e não pode capturar {pokemon.nome}.")
-        self.equipa.append(pokemon)
-
-    def pokemons_com_vida(self) -> list[Pokemon]:
-        """Devolve uma lista nova com os Pokémon da equipa que ainda podem lutar."""
-        # A list comprehension faz numa linha o que o ciclo com append fazia:
-        # um Pokémon por cada um da equipa, só se tiver vida.
-        return [pokemon for pokemon in self.equipa if pokemon.vida > 0]
-
-    def escolher_pokemon(self) -> Optional[Pokemon]:
-        """Devolve o primeiro Pokémon da equipa que ainda pode lutar, ou None."""
-        com_vida = self.pokemons_com_vida()
-        # Uma lista vazia conta como falso: sem Pokémon com vida, devolve None.
-        return com_vida[0] if com_vida else None
-
-
-class Lider(Treinador):
-    """Um Lider É UM Treinador que escolhe sempre o Pokémon com mais vida."""
-
-    def escolher_pokemon(self) -> Optional[Pokemon]:
-        """Devolve o Pokémon da equipa com mais vida, ou None se estão todos KO."""
-        com_vida = self.pokemons_com_vida()
-        # O max compara os Pokémon pelo que a lambda devolve, a vida. Numa lista
-        # vazia, o max dá erro: por isso o operador condicional vem primeiro.
-        return max(com_vida, key=lambda pokemon: pokemon.vida) if com_vida else None
-```
+O `ginasio.py` está reescrito e anotado. Para o conferires, compara-o com o [`ginasio.py` da pasta 02 dos exemplos](../../exemplos/python-avancado/pokemon/02-python-idiomatico-e-contratos/ginasio.py). O código é igual, e só o texto do início do ficheiro é diferente.
 
 O `pokemons_com_vida` é usado pelos dois `escolher_pokemon`: o do `Treinador` fica com o primeiro da lista, e o do `Lider` com o de mais vida, com o `max`. As anotações dizem, em cada `def`, o que entra e o que sai, sem mudar nada no que o código faz.
-
-Pensa antes de continuares: o `com_equipa` tem um ciclo `for` que não passou a list comprehension. Porquê? A resposta: uma list comprehension serve para construir uma lista. O ciclo do `com_equipa` não constrói lista nenhuma: chama o `capturar` para cada Pokémon, que pode lançar `EquipaCheia`. Por isso, fica um ciclo.
 
 ## Se alguma coisa falhar
 
@@ -591,11 +505,11 @@ Pensa antes de continuares: o `com_equipa` tem um ciclo `for` que não passou a 
 2. Guardaste o ficheiro antes de correres? O Python e o pytest leem os ficheiros como estão no disco.
 3. O `experiencias.py` está na mesma pasta que o `ginasio.py` e o `pokemon.py`?
 4. Uma mudança partiu os testes e não sabes porquê? Compara as linhas que mudaste com as do passo onde estás, uma a uma. Mudaste uma coisa de cada vez, por isso o erro está na última mudança.
-5. Faltaste a uma aula, ou queres recomeçar? Faz [Preparar o projeto](#preparar-o-projeto) e refaz as fases anteriores à tua: cada uma muda poucas linhas. Para conferir o resultado de uma fase, a [paragem 3](#paragem-3) e a [paragem 7](#paragem-7) mostram os métodos completos.
+5. Faltaste a uma aula, ou queres recomeçar? Faz [Preparar o projeto](#preparar-o-projeto) e refaz as fases anteriores à tua: cada uma muda poucas linhas. Para conferir o resultado de uma fase, a [paragem 3](#paragem-3) mostra os dois métodos do `Treinador`, e a [pasta 02 dos exemplos](../../exemplos/python-avancado/pokemon/02-python-idiomatico-e-contratos/) tem os ficheiros do fim.
 
 ### `import file mismatch`
 
-A tua pasta está dentro da pasta do repositório dos alunos, onde os exemplos têm ficheiros de testes com os mesmos nomes. O pytest encontrou os dois e parou. Cria a `ginasio-idiomatico` fora do repositório, copia para lá os ficheiros e corre o pytest num terminal aberto nela.
+O terminal está numa pasta que tem lá dentro outros ficheiros de testes com os nomes dos teus, como os do tema 05 ou os dos exemplos. O pytest encontrou os dois e parou. Abre a `ginasio-idiomatico` no VS Code e corre o pytest num terminal aberto nela.
 
 ### `ModuleNotFoundError: No module named 'ginasio'`
 
@@ -627,7 +541,7 @@ Os testes não cobrem todos os casos. Compara a saída de `python3 ginasio.py` c
 
 ## Desafios
 
-Copia a pasta `ginasio-idiomatico` inteira para uma pasta nova, `ginasio-idiomatico-desafios`, e abre essa no VS Code. A `ginasio-idiomatico` fica como no fim da fase 7.
+Copia a pasta `ginasio-idiomatico` inteira para uma pasta nova, `ginasio-idiomatico-desafios`, e abre essa no VS Code. Se a cópia trouxer uma pasta `__pycache__`, apaga-a, porque guarda os caminhos da pasta antiga. A `ginasio-idiomatico` fica como no fim da fase 7.
 
 1. Tapar um buraco na rede. Um colega propõe esta versão do `escolher_pokemon` do `Treinador`, mais curta do que a tua:
 
@@ -651,9 +565,9 @@ Copia a pasta `ginasio-idiomatico` inteira para uma pasta nova, `ginasio-idiomat
 
 ## Antes de terminares
 
-- [ ] Apagaste o `experiencias.py`, e a pasta `ginasio-idiomatico` tem só os seis ficheiros do ginásio.
+- [ ] A pasta `ginasio-idiomatico` tem só os seis ficheiros do ginásio, além das pastas que o Python e o pytest criam sozinhos.
 - [ ] `python3 -m pytest` diz `22 passed`.
 - [ ] `python3 ginasio.py` escreve exatamente as linhas do passo 4 de [Preparar o projeto](#preparar-o-projeto).
-- [ ] O teu `ginasio.py` e o teu `pokemon.py` estão iguais aos da [pasta 02 dos exemplos](../../exemplos/python-avancado/pokemon/02-python-idiomatico-e-contratos/), também nas docstrings e nos comentários.
+- [ ] O código do teu `ginasio.py` e do teu `pokemon.py` está igual ao da [pasta 02 dos exemplos](../../exemplos/python-avancado/pokemon/02-python-idiomatico-e-contratos/). Só o texto do início de cada ficheiro é diferente.
 
 ![Rodapé](../../imagens/rodape.png)
