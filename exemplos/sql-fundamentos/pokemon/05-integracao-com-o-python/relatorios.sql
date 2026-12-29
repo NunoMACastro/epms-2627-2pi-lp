@@ -2,7 +2,7 @@
 -- Corre-se no psql, ligado à base ginasio, com \i relatorios.sql, numa base acabada
 -- de construir pelo esquema.sql e pelo dados.sql. Cada comentário diz o resultado esperado.
 
--- Que espécie é cada Pokémon?
+-- De que espécie é cada Pokémon?
 -- Esperado: 8 linhas, do Charmander, o Pokémon 1, ao Staryu, o 8.
 SELECT p.id, e.nome, p.vida
 FROM pokemons AS p
@@ -59,31 +59,31 @@ ORDER BY t.id;
 
 -- Quantos combates há, quantos acabaram, e quando foram o primeiro e o último?
 -- Esperado: 1 linha: 4 combates, 3 acabados, de 2026-11-03 a 2026-11-17.
-SELECT COUNT(*) AS combates, COUNT(vencedor_id) AS acabados,
+SELECT COUNT(*) AS num_combates, COUNT(vencedor_id) AS acabados,
        MIN(data) AS primeiro, MAX(data) AS ultimo
 FROM combates;
 
 -- Quantas espécies tem cada tipo?
 -- Esperado: 5 linhas: a Água com 4, a Pedra com 2, e o Elétrico, o Fogo e a Planta com 1.
-SELECT tp.nome AS tipo, COUNT(*) AS especies
+SELECT tp.nome AS tipo, COUNT(*) AS num_especies
 FROM especies AS e
 JOIN tipos AS tp ON e.tipo_id = tp.id
 GROUP BY tp.id, tp.nome
-ORDER BY especies DESC, tipo;
+ORDER BY num_especies DESC, tipo;
 
 -- Que tipos têm mais de uma espécie?
 -- Esperado: 2 linhas: a Água com 4 e a Pedra com 2.
-SELECT tp.nome AS tipo, COUNT(*) AS especies
+SELECT tp.nome AS tipo, COUNT(*) AS num_especies
 FROM especies AS e
 JOIN tipos AS tp ON e.tipo_id = tp.id
 GROUP BY tp.id, tp.nome
 HAVING COUNT(*) > 1
-ORDER BY especies DESC;
+ORDER BY num_especies DESC;
 
 -- Quantos Pokémon tem cada treinador, e em quantos combates foi o líder?
 -- Esperado: 4 linhas: o Ash com 3 e 0, a Misty com 3 e 2, o Brock com 2 e 2 e o Gary
 -- com 0 e 0. Sem o DISTINCT, a Misty e o Brock ficavam com os números multiplicados.
-SELECT t.nome, COUNT(DISTINCT p.id) AS pokemons, COUNT(DISTINCT c.id) AS liderados
+SELECT t.nome, COUNT(DISTINCT p.id) AS num_pokemons, COUNT(DISTINCT c.id) AS vezes_lider
 FROM treinadores AS t
 LEFT JOIN pokemons AS p ON p.treinador_id = t.id
 LEFT JOIN combates AS c ON c.lider_id = t.id

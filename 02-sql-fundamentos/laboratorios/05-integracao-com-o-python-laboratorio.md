@@ -8,6 +8,7 @@ Vais escrever três programas em Python que falam com a base `ginasio`. O `poked
 
 ```text
 pokemon-sql/
+├── .env.example
 ├── captura.py
 ├── pokedex.py
 ├── privilegios.sql
@@ -18,12 +19,12 @@ pokemon-sql/
 1. [Fase 1: O programa lê a ligação do .env](#fase-1-o-programa-lê-a-ligação-do-env)
 2. [Fase 2: O psycopg abre a ligação](#fase-2-o-psycopg-abre-a-ligação)
 3. [Fase 3: O cursor corre a consulta e traz as linhas](#fase-3-o-cursor-corre-a-consulta-e-traz-as-linhas)
-4. [Fase 4: Um valor colado no texto da consulta parte com um apóstrofo](#fase-4-um-valor-colado-no-texto-da-consulta-parte-com-um-apóstrofo)
+4. [Fase 4: Um apóstrofo no valor estraga a consulta](#fase-4-um-apóstrofo-no-valor-estraga-a-consulta)
 5. [Fase 5: O %s passa o valor à parte](#fase-5-o-s-passa-o-valor-à-parte)
 6. [Fase 6: O INSERT do Python precisa do commit](#fase-6-o-insert-do-python-precisa-do-commit)
 7. [Fase 7: Uma operação com várias mudanças faz-se numa transação](#fase-7-uma-operação-com-várias-mudanças-faz-se-numa-transação)
 8. [Fase 8: Um erro da base chega ao utilizador como uma mensagem](#fase-8-um-erro-da-base-chega-ao-utilizador-como-uma-mensagem)
-9. [Fase 9: O programa entra na base com um utilizador só com o que precisa](#fase-9-o-programa-entra-na-base-com-um-utilizador-só-com-o-que-precisa)
+9. [Fase 9: O utilizador da base só pode o que o programa precisa](#fase-9-o-utilizador-da-base-só-pode-o-que-o-programa-precisa)
 
 ## O que precisas
 
@@ -34,7 +35,7 @@ pokemon-sql/
 
 ## Preparar o projeto
 
-1. Abre a pasta `pokemon-sql` no VS Code e abre um terminal, no menu Terminal, com a opção New Terminal. Arranca o servidor, se estiver parado:
+1. Abre a pasta `pokemon-sql` e um terminal no VS Code, e arranca o servidor, se estiver parado:
 
    ```bash
    docker compose up -d
@@ -70,7 +71,7 @@ pokemon-sql/
 
 Juntas ao `.env` as linhas que dizem ao Python onde está a base e com que utilizador entra, e escreves a função que as lê. A palavra-passe fica no `.env`, que não vai para o Git, e nunca no código. Rever: [O programa lê a ligação do .env](../05-integracao-com-o-python.md#o-programa-lê-a-ligação-do-env).
 
-1. No fim do teu `.env`, numa linha nova a seguir à do `POSTGRES_PASSWORD`, acrescenta estas linhas e, a seguir ao `PGPASSWORD=`, escreve a mesma palavra-passe que tens no `POSTGRES_PASSWORD`. Guarda:
+1. No fim do teu `.env`, numa linha nova a seguir à do `POSTGRES_PASSWORD`, acrescenta estas linhas e, a seguir ao `PGPASSWORD=`, escreve a mesma palavra-passe que tens no `POSTGRES_PASSWORD`:
 
    ```text
    PGHOST=127.0.0.1
@@ -82,7 +83,7 @@ Juntas ao `.env` as linhas que dizem ao Python onde está a base e com que utili
 
    Por agora, o programa entra como `postgres`, o utilizador do servidor. Na fase 9, passa a ter um utilizador próprio.
 
-2. Quando um programa importa o `repositorio.py`, o Python pode criar uma pasta `__pycache__`, que não vai para o Git. Em alguns computadores, ela não aparece, e não faz mal. Troca o conteúdo do teu `.gitignore` por este, e guarda:
+2. Quando um programa importa o `repositorio.py`, o Python pode criar uma pasta `__pycache__`, que não vai para o Git. Em alguns computadores, ela não aparece, e não faz mal. Troca o conteúdo do teu `.gitignore` por este:
 
    ```text
    # .gitignore: o que o Git deixa de fora nesta pasta.
@@ -92,7 +93,7 @@ Juntas ao `.env` as linhas que dizem ao Python onde está a base e com que utili
    __pycache__/
    ```
 
-3. No painel Explorer, cria o ficheiro `repositorio.py`, na pasta do projeto, com este conteúdo, e guarda-o:
+3. Cria o ficheiro `repositorio.py`, na pasta do projeto, com este conteúdo:
 
    ```python
    """repositorio.py: as funções que falam com a base de dados ginasio.
@@ -127,7 +128,7 @@ Juntas ao `.env` as linhas que dizem ao Python onde está a base e com que utili
                os.environ[nome] = valor
    ```
 
-4. Cria o ficheiro `pokedex.py`, com este conteúdo, e guarda-o:
+4. Cria o ficheiro `pokedex.py`, que mostra a base e o endereço, mas nunca a palavra-passe: o que aparece no ecrã pode ser visto ou copiado.
 
    ```python
    """pokedex.py: o programa do ginásio, que usa a base pelo repositorio.py."""
@@ -159,8 +160,6 @@ Juntas ao `.env` as linhas que dizem ao Python onde está a base e com que utili
 
 O `repositorio.py` lê o `.env`, e o `pokedex.py` usa-o.
 
-Pensa antes de continuares: porque é que o programa mostra a base e o endereço, e não a palavra-passe? A resposta: o que um programa escreve no ecrã pode ser visto, copiado ou guardado num registo. A palavra-passe não sai do `.env` nem do `os.environ`.
-
 ## Fase 2: O psycopg abre a ligação
 
 Abres a primeira ligação à base, com o `psycopg.connect()`, que vai buscar as variáveis `PG` ao ambiente. O `with` fecha-a no fim. Rever: [O psycopg abre a ligação](../05-integracao-com-o-python.md#o-psycopg-abre-a-ligação).
@@ -173,7 +172,7 @@ Abres a primeira ligação à base, com o `psycopg.connect()`, que vai buscar as
    import psycopg
    ```
 
-2. No fim do `repositorio.py`, acrescenta a função que abre a ligação e guarda:
+2. No fim do `repositorio.py`, acrescenta a função que abre a ligação:
 
    ```python
 
@@ -187,7 +186,7 @@ Abres a primeira ligação à base, com o `psycopg.connect()`, que vai buscar as
        return psycopg.connect()
    ```
 
-3. Troca o conteúdo do `pokedex.py` por este, e guarda:
+3. Troca o conteúdo do `pokedex.py` por este. Já não importa o `os`: quem usa o `os.environ` é o repositório, e o psycopg lê as variáveis sozinho.
 
    ```python
    """pokedex.py: o programa do ginásio, que usa a base pelo repositorio.py."""
@@ -214,13 +213,11 @@ Abres a primeira ligação à base, com o `psycopg.connect()`, que vai buscar as
 
 O programa abre uma ligação à base sem ter a palavra-passe no código.
 
-Pensa antes de continuares: o `pokedex.py` já não importa o `os`. Porquê? A resposta: já não usa o `os.environ`. Quem o usa é o `repositorio.py`, no `carregar_env`, e o psycopg, que lê as variáveis sozinho.
-
 ## Fase 3: O cursor corre a consulta e traz as linhas
 
 Escreves as primeiras perguntas à base, no repositório, e vês como o psycopg devolve as linhas. O `pokedex.py` chama as funções e não tem SQL. Rever: [O cursor corre a consulta e traz as linhas](../05-integracao-com-o-python.md#o-cursor-corre-a-consulta-e-traz-as-linhas) e [O repositório guarda todo o SQL](../05-integracao-com-o-python.md#o-repositório-guarda-todo-o-sql).
 
-1. No fim do `repositorio.py`, acrescenta as duas funções e guarda:
+1. No fim do `repositorio.py`, acrescenta as duas funções:
 
    ```python
 
@@ -248,7 +245,7 @@ Escreves as primeiras perguntas à base, no repositório, e vês como o psycopg 
            return cursor.fetchall()
    ```
 
-2. Troca o conteúdo do `pokedex.py` por este, e guarda:
+2. Troca o conteúdo do `pokedex.py` por este:
 
    ```python
    """pokedex.py: o programa do ginásio, que usa a base pelo repositorio.py."""
@@ -281,17 +278,17 @@ Escreves as primeiras perguntas à base, no repositório, e vês como o psycopg 
 
    Cada treinador é um tuplo, com os valores pela ordem das colunas do `SELECT`. O `id` e as medalhas são `int`, e o nome e a cidade são `str`.
 
+4. Mostra só o nome de cada treinador: no `for`, troca o `print(treinador)` por `print(treinador[1])`, e corre outra vez. O que deves ver: o Ash, a Misty, o Brock e o Gary, um por linha. O `[1]` é o segundo valor do tuplo.
+
 ### Paragem 3
 
 O repositório tem duas perguntas à base, e o `pokedex.py` mostra as respostas.
 
-Pensa antes de continuares: como escreves só o nome de cada treinador, com o `for` do `pokedex.py`? A resposta: com `print(treinador[1])`, o segundo valor do tuplo, ou com `for numero, nome, cidade, medalhas in ...`, que dá um nome a cada valor.
+## Fase 4: Um apóstrofo no valor estraga a consulta
 
-## Fase 4: Um valor colado no texto da consulta parte com um apóstrofo
+Escreves uma pergunta com um valor do utilizador, colado no texto da consulta com uma f-string, e vês o que acontece com um apóstrofo e com um nome mal-intencionado. Esta versão está errada de propósito. Rever: [Um apóstrofo no valor estraga a consulta](../05-integracao-com-o-python.md#um-apóstrofo-no-valor-estraga-a-consulta).
 
-Escreves uma pergunta com um valor do utilizador, colado no texto da consulta com uma f-string, e vês o que acontece com um apóstrofo e com um nome mal-intencionado. Esta versão está errada de propósito. Rever: [Um valor colado no texto da consulta parte com um apóstrofo](../05-integracao-com-o-python.md#um-valor-colado-no-texto-da-consulta-parte-com-um-apóstrofo).
-
-1. No fim do `repositorio.py`, acrescenta esta função, errada de propósito, e guarda:
+1. No fim do `repositorio.py`, acrescenta esta função, errada de propósito:
 
    ```python
 
@@ -300,7 +297,7 @@ Escreves uma pergunta com um valor do utilizador, colado no texto da consulta co
        """Devolve os nomes dos treinadores que têm um Pokémon desta espécie.
 
        Esta versão está errada de propósito: cola o nome da espécie no texto da
-       consulta, e um apóstrofo no nome parte-a.
+       consulta, e um apóstrofo no nome estraga-a.
        """
        with ligacao.cursor() as cursor:
            cursor.execute(
@@ -316,7 +313,7 @@ Escreves uma pergunta com um valor do utilizador, colado no texto da consulta co
            return cursor.fetchall()
    ```
 
-2. Troca o conteúdo do `pokedex.py` por este, e guarda. É a versão final do programa:
+2. Troca o conteúdo do `pokedex.py` por este, que é a versão final do programa:
 
    ```python
    """pokedex.py: diz quantos Pokémon há e que treinadores têm uma espécie.
@@ -335,11 +332,13 @@ Escreves uma pergunta com um valor do utilizador, colado no texto da consulta co
            print(f"Há {repositorio.contar_pokemons(ligacao)} Pokémon na base.")
            especie = input("Espécie: ").strip()
            treinadores = repositorio.treinadores_da_especie(ligacao, especie)
+       # Uma lista vazia conta como False: ninguém tem um Pokémon desta espécie.
        if not treinadores:
            print(f"Ninguém tem um {especie}.")
            return
-       for (nome,) in treinadores:
-           print(f"{nome} tem um {especie}.")
+       for treinador in treinadores:
+           # Cada treinador é um tuplo só com o nome, no lugar 0.
+           print(f"{treinador[0]} tem um {especie}.")
 
 
    if __name__ == "__main__":
@@ -358,19 +357,17 @@ Escreves uma pergunta com um valor do utilizador, colado no texto da consulta co
 
    O apóstrofo do nome fechou o texto entre plicas, e o `d` ficou solto.
 
-5. Corre outra vez e escreve `x' OR '1'='1`. O que deves ver: três linhas, `Ash tem um x' OR '1'='1.`, e o mesmo para o Brock e a Misty. O que escreveste passou a ser SQL: a condição ficou verdadeira para todos os Pokémon. É uma injeção de SQL.
+5. Corre outra vez e escreve `x' OR '1'='1`. O que deves ver: três linhas, `Ash tem um x' OR '1'='1.`, e o mesmo para o Brock e a Misty. O que escreveste passou a ser SQL: a condição ficou verdadeira para todos os Pokémon. É uma injeção de SQL. Num `DELETE` escrito desta maneira, o mesmo nome apagava a tabela inteira.
 
 ### Paragem 4
 
-A função funciona com nomes simples e parte com um apóstrofo. Com um nome mal-intencionado, devolve o que não devia.
-
-Pensa antes de continuares: com um `DELETE` escrito desta maneira, o que fazia o mesmo nome? A resposta: apagava as linhas todas da tabela, porque a condição era verdadeira em todas.
+A função funciona com nomes simples e dá erro com um apóstrofo. Com um nome mal-intencionado, devolve o que não devia.
 
 ## Fase 5: O %s passa o valor à parte
 
-Corriges a função com um parâmetro, o `%s`, e o valor num tuplo, que o psycopg envia separado do texto da consulta. Rever: [O %s passa o valor à parte](../05-integracao-com-o-python.md#o-s-passa-o-valor-à-parte).
+Corriges a consulta com um `%s` no lugar do valor. O valor vai num tuplo, que o psycopg envia separado do texto da consulta. Rever: [O %s passa o valor à parte](../05-integracao-com-o-python.md#o-s-passa-o-valor-à-parte).
 
-1. No `repositorio.py`, troca a função `treinadores_da_especie` inteira por esta, e guarda:
+1. No `repositorio.py`, troca a função `treinadores_da_especie` inteira por esta:
 
    ```python
    def treinadores_da_especie(ligacao, especie):
@@ -409,19 +406,19 @@ Corriges a função com um parâmetro, o `%s`, e o valor num tuplo, que o psycop
    Misty tem um Starmie.
    ```
 
-   O apóstrofo já não parte nada, e o nome mal-intencionado é só um nome que nenhuma espécie tem.
+   O apóstrofo já não estraga nada, e o nome mal-intencionado é só um nome que nenhuma espécie tem.
+
+3. Provoca um erro de propósito: tira a vírgula de dentro dos parênteses, para ficar `(especie),`, e corre com `Starmie`. O que deves ver, no fim: `TypeError: query parameters should be a sequence or a mapping, got str`. Sem ela, os parênteses não fazem um tuplo. Volta a pô-la e corre outra vez com `Starmie`: `Misty tem um Starmie.`.
 
 ### Paragem 5
 
 O `pokedex.py` está completo, e nenhum valor do utilizador entra no texto da consulta.
 
-Pensa antes de continuares: no tuplo `(especie,)`, para que serve a vírgula? A resposta: sem ela, o `(especie)` é só o texto entre parênteses, e o psycopg recusa-o com `query parameters should be a sequence or a mapping, got str`. A vírgula faz dele um tuplo com um valor.
-
 ## Fase 6: O INSERT do Python precisa do commit
 
 Escreves uma captura com o `INSERT`, com os valores como parâmetros, e confirmas no `psql` que ficou guardada. O `with` da ligação faz o commit no fim do bloco. Rever: [O INSERT do Python precisa do commit](../05-integracao-com-o-python.md#o-insert-do-python-precisa-do-commit).
 
-1. No fim do `repositorio.py`, acrescenta as duas funções e guarda:
+1. No fim do `repositorio.py`, acrescenta as duas funções:
 
    ```python
 
@@ -463,7 +460,7 @@ Escreves uma captura com o `INSERT`, com os valores como parâmetros, e confirma
            )
    ```
 
-2. Cria o ficheiro `captura.py`, com este conteúdo, e guarda-o:
+2. Cria o ficheiro `captura.py`, com este conteúdo:
 
    ```python
    """captura.py: regista na base um Pokémon que o Ash acabou de capturar.
@@ -516,17 +513,23 @@ Escreves uma captura com o `INSERT`, com os valores como parâmetros, e confirma
 
 5. Corre outra vez `python3 captura.py`, com `Farfetch'd` e uma alcunha qualquer. O que deves ver: `Não há nenhuma espécie chamada Farfetch'd.`. Sem a espécie, o programa não chega ao `INSERT`.
 
+6. Vê o que acontece quando o bloco do `with` não chega ao fim. No `captura.py`, a seguir à linha do `repositorio.registar_captura`, e alinhada com ela, acrescenta esta:
+
+   ```python
+           raise RuntimeError("Parou a meio, de propósito.")
+   ```
+
+   Corre `python3 captura.py`, com `Pikachu` e a alcunha `Faísca`. O que deves ver, no fim: `RuntimeError: Parou a meio, de propósito.`. Corre outra vez o comando do passo 4: a Faísca não está lá. O `INSERT` tinha corrido, mas a exceção saiu do `with`, e a captura foi desfeita. Apaga a linha que acrescentaste e corre outra vez, com `Pikachu` e `Faísca`: agora fica guardada.
+
 ### Paragem 6
 
 O `captura.py` guarda uma captura, e a base confirma-a.
-
-Pensa antes de continuares: se o programa parasse com um erro a meio do `with`, depois do `registar_captura`, a captura ficava guardada? A resposta: não. Uma exceção a sair do `with` da ligação desfaz a transação, e o commit só acontece quando o bloco acaba sem erros.
 
 ## Fase 7: Uma operação com várias mudanças faz-se numa transação
 
 Escreves a vitória de um combate, com duas mudanças numa transação, e provocas uma falha na segunda, para veres a primeira desfeita. Rever: [Uma operação com várias mudanças faz-se numa transação](../05-integracao-com-o-python.md#uma-operação-com-várias-mudanças-faz-se-numa-transação).
 
-1. No fim do `repositorio.py`, acrescenta a função e guarda:
+1. No fim do `repositorio.py`, acrescenta a função:
 
    ```python
 
@@ -557,7 +560,7 @@ Escreves a vitória de um combate, com duas mudanças numa transação, e provoc
                )
    ```
 
-2. Cria o ficheiro `vitoria.py`, com este conteúdo, e guarda-o:
+2. Cria o ficheiro `vitoria.py`, com este conteúdo:
 
    ```python
    """vitoria.py: regista o vencedor de um combate e a medalha dele, numa transação."""
@@ -587,7 +590,7 @@ Escreves a vitória de um combate, com duas mudanças numa transação, e provoc
 
    O que deves ver: `UPDATE 1`.
 
-4. Antes de correres, prevê: com o Ash nas oito medalhas, a vitória dele no combate 3 fica com o vencedor escrito? Depois, corre `python3 vitoria.py`, com o combate `3` e, como vencedor, o número `1`, o do Ash. O que deves ver, nas duas últimas linhas:
+4. Antes de correres, prevê: com o Ash nas oito medalhas, o combate 3 fica com ele como vencedor? Depois, corre `python3 vitoria.py`, com o combate `3` e, como vencedor, o número `1`, o do Ash. O que deves ver, nas duas últimas linhas:
 
    ```text
    psycopg.errors.CheckViolation: new row for relation "treinadores" violates check constraint "treinadores_medalhas_check"
@@ -596,7 +599,7 @@ Escreves a vitória de um combate, com duas mudanças numa transação, e provoc
 
    A nona medalha passa do limite: é o 9 da linha recusada.
 
-5. Confirma o combate 3 com `docker compose exec db psql -U postgres -d ginasio -c "SELECT id, vencedor_id FROM combates WHERE id = 3;"`. O que deves ver: o `vencedor_id` em branco. O primeiro `UPDATE`, que escreveu o Ash como vencedor, também foi desfeito.
+5. Confirma o combate 3 com `docker compose exec db psql -U postgres -d ginasio -c "SELECT id, vencedor_id FROM combates WHERE id = 3;"`. O que deves ver: o `vencedor_id` em branco. O primeiro `UPDATE`, que escreveu o Ash como vencedor, também foi desfeito. Com cada `UPDATE` na sua ligação, o primeiro já estaria confirmado, e o combate ficava com um vencedor sem a medalha.
 
 6. Volta a pôr o Ash sem medalhas:
 
@@ -610,13 +613,11 @@ Escreves a vitória de um combate, com duas mudanças numa transação, e provoc
 
 A vitória regista-se tudo ou nada: com uma falha na medalha, o vencedor do combate também não fica.
 
-Pensa antes de continuares: se cada `UPDATE` corresse numa ligação sua, cada uma no seu `with`, o que mostrava o passo 5? A resposta: o Ash como vencedor do combate 3. O `with` da primeira ligação já tinha feito o commit quando a segunda falhou. Numa só transação, as duas mudanças ficam juntas, ou nenhuma.
-
 ## Fase 8: Um erro da base chega ao utilizador como uma mensagem
 
 Apanhas as recusas da base e o servidor parado com o `try` e o `except`, e o utilizador recebe uma frase, em vez do traceback. Rever: [Um erro da base chega ao utilizador como uma mensagem](../05-integracao-com-o-python.md#um-erro-da-base-chega-ao-utilizador-como-uma-mensagem).
 
-1. Troca o conteúdo do `vitoria.py` por este, e guarda:
+1. Troca o conteúdo do `vitoria.py` por este:
 
    ```python
    """vitoria.py: regista o vencedor de um combate e a medalha dele, numa transação.
@@ -663,19 +664,17 @@ Apanhas as recusas da base e o servidor parado com o `try` e o `except`, e o uti
    docker compose exec db psql -U postgres -d ginasio -c "UPDATE treinadores SET medalhas = 1 WHERE id = 1;"
    ```
 
-4. Desliga o servidor com `docker compose stop` e corre outra vez `python3 vitoria.py`, com `3` e `1`. O que deves ver: `Não foi possível ligar à base. Confirma o servidor e o ficheiro .env.`.
+4. Desliga o servidor com `docker compose stop` e corre outra vez `python3 vitoria.py`, com `3` e `1`. O que deves ver: `Não foi possível ligar à base. Confirma o servidor e o ficheiro .env.`. A exceção saiu da própria linha do `with`, no `repositorio.ligar()`. O `try` apanhou-a porque está por fora.
 
 5. Arranca o servidor outra vez, com `docker compose up -d`.
 
 ### Paragem 8
 
-O `vitoria.py` está completo. Cada recusa tem a sua frase, e nenhuma mostra a mensagem do PostgreSQL.
+O `vitoria.py` está completo: as duas recusas da base e o servidor parado dão uma frase cada.
 
-Pensa antes de continuares: porque é que o `try` está por fora do `with` da ligação, e não por dentro? A resposta: o servidor parado faz falhar o `repositorio.ligar()`, que está na própria linha do `with`. Com o `try` por dentro, essa exceção ficava de fora, e o utilizador via o traceback. Por fora, o `try` apanha as três, e cada recusa sai primeiro do `with`, que desfaz a transação e fecha a ligação.
+## Fase 9: O utilizador da base só pode o que o programa precisa
 
-## Fase 9: O programa entra na base com um utilizador só com o que precisa
-
-Crias o utilizador `ginasio_app`, dás-lhe só os privilégios que os três programas usam, e passas o `.env` para ele. Depois, vês a base recusar o que ele não pode fazer. Rever: [O programa entra na base com um utilizador só com o que precisa](../05-integracao-com-o-python.md#o-programa-entra-na-base-com-um-utilizador-só-com-o-que-precisa).
+Crias o utilizador `ginasio_app`, dás-lhe só os privilégios que os três programas usam, e passas o `.env` para ele. Depois, vês a base recusar o que ele não pode fazer. Rever: [O utilizador da base só pode o que o programa precisa](../05-integracao-com-o-python.md#o-utilizador-da-base-só-pode-o-que-o-programa-precisa).
 
 1. Entra no `psql`, como `postgres`, com `docker compose exec db psql -U postgres -d ginasio`, e cria o utilizador:
 
@@ -685,9 +684,9 @@ Crias o utilizador `ginasio_app`, dás-lhe só os privilégios que os três prog
 
    O que deves ver: `CREATE ROLE`.
 
-2. Dá-lhe uma palavra-passe nova, que inventas, sem espaços, com `\password ginasio_app`. O `psql` pede-a duas vezes, e não a mostra enquanto a escreves. O que deves ver: o `ginasio=#` outra vez, sem erro. Se aparecer `Passwords didn't match.`, as duas eram diferentes: escreve outra vez o `\password ginasio_app`.
+2. Dá-lhe uma palavra-passe nova, que inventas, sem espaços, com `\password ginasio_app`. Não a esqueças: vai para o `.env`, no passo 5. O `psql` pede-a duas vezes, e não a mostra enquanto a escreves. O que deves ver: o `ginasio=#` outra vez, sem erro. Se aparecer `Passwords didn't match.`, as duas eram diferentes: escreve outra vez o `\password ginasio_app`.
 
-3. Cria o ficheiro `privilegios.sql`, com este conteúdo, e guarda-o:
+3. Cria o ficheiro `privilegios.sql`, com este conteúdo:
 
    ```sql
    -- privilegios.sql: o que o ginasio_app, o utilizador dos programas em Python, pode fazer
@@ -708,7 +707,7 @@ Crias o utilizador `ginasio_app`, dás-lhe só os privilégios que os três prog
 
 4. No `psql`, reconstrói a base e dá os privilégios, por esta ordem: `\i esquema.sql`, `\i dados.sql` e `\i privilegios.sql`. O que deves ver, no fim: três linhas `GRANT`. Sai com `\q`.
 
-5. No `.env`, troca o `PGUSER=postgres` por `PGUSER=ginasio_app`, e a palavra-passe do `PGPASSWORD` pela do passo 2. Guarda. Corre `python3 pokedex.py`, com `Starmie`, `python3 captura.py`, com `Squirtle` e `Gota d'Água`, e `python3 vitoria.py`, com `3` e `1`. O que deves ver: as mesmas respostas das fases 5, 6 e 7. Os programas não precisam de mais nada.
+5. No `.env`, troca o `PGUSER=postgres` por `PGUSER=ginasio_app`, e a palavra-passe do `PGPASSWORD` pela do passo 2. Corre `python3 pokedex.py`, com `Starmie`, `python3 captura.py`, com `Squirtle` e `Gota d'Água`, e `python3 vitoria.py`, com `3` e `1`. O que deves ver: as mesmas respostas das fases 5, 6 e 7. Os programas não precisam de mais nada.
 
 6. Provoca uma recusa de propósito: entra no `psql` como `ginasio_app`, com `docker compose exec db psql -U ginasio_app -d ginasio`, e tenta apagar a captura:
 
@@ -716,9 +715,11 @@ Crias o utilizador `ginasio_app`, dás-lhe só os privilégios que os três prog
    DELETE FROM pokemons WHERE id = 9;
    ```
 
-   O que deves ver: `ERROR:  permission denied for table pokemons`. O `ginasio_app` não tem o `DELETE`. O início da linha também mudou, para `ginasio=>`: o `>` diz que entraste com um utilizador que não pode tudo, ao contrário do `postgres`. O `psql` não te pediu a palavra-passe: dentro do contentor, o servidor deixa entrar quem chega pelo `docker compose exec`. O Python entra de fora, pela porta 5433, e por isso precisa dela. Sai com `\q`.
+   O que deves ver: `ERROR:  permission denied for table pokemons`. O `ginasio_app` não tem o `DELETE`. O início da linha também mudou, para `ginasio=>`: o `>` diz que entraste com um utilizador que não pode tudo, ao contrário do `postgres`. O `psql` não te pediu a palavra-passe: o servidor deixa entrar quem chega pelo `docker compose exec`, que corre dentro do Docker. O Python entra de fora, pela porta 5433, e por isso precisa dela. Sai com `\q`.
 
-7. Troca o conteúdo do teu `.env.example` por este, que diz os nomes das variáveis novas, sem as palavras-passe, e guarda:
+7. Reconstrói a base sem dares os privilégios: no `psql`, como `postgres`, corre o `\i esquema.sql` e o `\i dados.sql`, e sai. Corre `python3 pokedex.py`. O que deves ver, no fim: `psycopg.errors.InsufficientPrivilege: permission denied for table pokemons`. O esquema apagou as tabelas, e os privilégios desapareceram com elas. Volta ao `psql`, como `postgres`, corre o `\i privilegios.sql`, e o programa funciona outra vez.
+
+8. Cria o ficheiro `.env.example` com este conteúdo. Se já tens um, de uma versão anterior, troca o conteúdo dele por este. Diz os nomes das variáveis, sem as palavras-passe, a quem receber a tua pasta:
 
    ```text
    # .env.example: o modelo do ficheiro .env, com o nome das variáveis e sem as palavras-passe.
@@ -737,13 +738,12 @@ Crias o utilizador `ginasio_app`, dás-lhe só os privilégios que os três prog
 
 Os três programas entram na base como `ginasio_app`, que só pode ler quatro tabelas, acrescentar Pokémon e mudar treinadores e combates.
 
-Pensa antes de continuares: depois de correres o `\i esquema.sql` outra vez, o `pokedex.py` ainda funciona? A resposta: não, até correres o `\i privilegios.sql`. O esquema apaga as tabelas e cria-as de novo, e os privilégios desaparecem com elas. O programa dá `permission denied`.
-
 ## Se alguma coisa falhar
 
 1. O Docker Desktop está aberto e o servidor está a correr? Corre `docker compose ps`, no terminal normal, na pasta do projeto: o `db` tem de aparecer com `Up`. Se estiver parado, arranca-o com `docker compose up -d`.
 2. Estás na pasta do projeto, no terminal normal? Os programas correm no terminal normal, e não no `psql`, na pasta onde estão o `.env` e o `repositorio.py`.
 3. Guardaste os ficheiros? O Python corre os ficheiros como estão guardados no disco.
+4. Já não te lembras de como se abre a pasta e o terminal? Está em [Preparar o projeto](01-modelo-relacional-e-postgresql-laboratorio.md#preparar-o-projeto), no laboratório do tema 01.
 
 ### `ModuleNotFoundError: No module named 'psycopg'`
 
@@ -759,11 +759,11 @@ Não é um erro. A conta com que entraste não pode instalar para todas as conta
 
 ### `FileNotFoundError: [Errno 2] No such file or directory: '.env'`
 
-O programa correu noutra pasta. Abre o terminal na pasta do projeto, onde está o `.env`, e corre lá o programa.
+O `carregar_env` procura o `.env` na pasta em que o terminal está, e não na do programa. Abre o terminal na pasta do projeto, onde está o `.env`, e corre lá o programa.
 
 ### `ValueError: not enough values to unpack (expected 2, got 1)`
 
-Uma linha do `.env` não tem o `=`. Confirma que cada linha tem a forma `NOME=valor`.
+Uma linha do `.env` não tem o `=`, como uma linha só com `PGHOST`. O `split` deu uma só parte, e o `nome, valor` precisava de duas. Confirma que cada linha tem a forma `NOME=valor`.
 
 ### `fe_sendauth: no password supplied`
 
@@ -779,7 +779,7 @@ A palavra-passe do `PGPASSWORD` não é a do utilizador do `PGUSER`. Com o `post
 
 ### `permission denied for table`
 
-O utilizador do `PGUSER` não tem o privilégio para esse comando nessa tabela. Se reconstruíste a base, falta o `\i privilegios.sql`, como `postgres`. Se não, falta um `GRANT` no `privilegios.sql`.
+O utilizador do `PGUSER` não tem o privilégio para esse comando nessa tabela. Se reconstruíste a base, o esquema apagou as tabelas, e os privilégios foram com elas: falta o `\i privilegios.sql`, como `postgres`. Se não, falta um `GRANT` no `privilegios.sql`.
 
 ### `role "ginasio_app" already exists`
 
@@ -799,7 +799,7 @@ Escreveste o comando do Python dentro do `psql`. Sai com `\q` e corre-o no termi
 
 ## Desafios
 
-1. Escreve um teste do pytest, o `test_repositorio.py`, para o `treinadores_da_especie`: o Pikachu dá o Ash, e o Farfetch'd não dá ninguém. O teste corre numa base de teste, a `ginasio_teste`, construída pelos três ficheiros, e nunca na `ginasio`. Pista: o teste pode mudar o `os.environ["PGDATABASE"]` depois do `carregar_env`, antes de abrir a ligação.
+1. Escreve um teste do pytest, o `test_repositorio.py`, para o `treinadores_da_especie`: o Pikachu dá o Ash, e o Farfetch'd não dá ninguém. O teste corre numa base de teste, a `ginasio_teste`, construída pelo `esquema.sql`, pelo `dados.sql` e pelo `privilegios.sql`, e nunca na `ginasio`. Pista: o teste pode mudar o `os.environ["PGDATABASE"]` depois do `carregar_env`, antes de abrir a ligação.
 2. Junta ao repositório uma função que devolve os Pokémon de um treinador, pelo nome, ordenados pela vida ou pelo ataque, à escolha de quem a chama. A coluna da ordem nunca entra no texto da consulta sem estar numa lista fechada.
 3. O `vitoria.py` dá a vitória e a medalha a quem o utilizador escrever, mesmo a um treinador que não foi o desafiante do combate, como o Gary no combate 3. Faz o repositório recusar a vitória de quem não foi o desafiante, com uma mensagem no `vitoria.py`, sem mudar nada na base.
 

@@ -2,7 +2,7 @@
 
 # Integração com o Python
 
-Até aqui, fizeste as perguntas à base `ginasio` no `psql`, à mão. Neste guia, é um programa em Python que as faz, e que usa as respostas. O programa liga-se à base sem ter a palavra-passe no código, passa os valores das consultas à parte e muda os dados numa transação. E entra na base com um utilizador que só pode fazer o que o programa precisa.
+Até aqui, fizeste as perguntas à base `ginasio` no `psql`, à mão. Neste guia, é um programa em Python que as faz, e que usa as respostas. O programa liga-se à base sem ter a palavra-passe no código, passa os valores das consultas à parte e muda os dados numa transação. E entra na base com um utilizador próprio, que só pode fazer o que o programa precisa.
 
 Usa, do tema 04, o `JOIN`, e, do tema 03, as transações. Do Python, as exceções e os módulos. Rever, do tema 04: [O JOIN junta as linhas de duas tabelas](04-join-e-agregacao-introdutorios.md#o-join-junta-as-linhas-de-duas-tabelas). Do tema 03: [Uma transação deixa desfazer as mudanças](03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças). Do Python: [Apanhar a recusa: try, except e else](../01-python-avancado/04-excecoes-depuracao-e-logging.md#apanhar-a-recusa-try-except-e-else). Para praticar: [laboratório](laboratorios/05-integracao-com-o-python-laboratorio.md) e [ficha de exercícios](exercicios/05-integracao-com-o-python-exercicios.md).
 
@@ -52,7 +52,16 @@ def carregar_env(caminho=".env"):
             os.environ[nome] = valor
 ```
 
-É o `with open` do 10.º ano. Cada linha `NOME=valor` passa a ser o par `os.environ["NOME"] = "valor"`. A função copia o texto como está, e por isso cada linha leva o `=` sem espaços nem aspas à volta. As linhas vazias e os comentários, que começam por `#`, ficam de fora. Depois do `carregar_env()`, o `os.environ["PGDATABASE"]` vale `"ginasio"`.
+É o `with open` do 10.º ano. Cada linha `NOME=valor` passa a ser o par `os.environ["NOME"] = "valor"`. Quatro linhas, uma a uma:
+
+| Linha do `.env` | O que a função faz | O que fica no `os.environ` |
+| --- | --- | --- |
+| `# A ligação à base` | salta-a, porque é um comentário | nada |
+| `PGPORT=5433` | divide-a no `=` | `PGPORT`, com o texto `"5433"` |
+| `PGPASSWORD=ab=cd` | divide-a só no primeiro `=` | `PGPASSWORD`, com `"ab=cd"` |
+| `PGUSER = postgres` | divide-a no `=`, e os espaços ficam | `"PGUSER "`, com um espaço no fim do nome, e o valor `" postgres"`, com um no início |
+
+Na última linha, o psycopg procura o `PGUSER` e não o encontra. Por isso, cada linha leva o `=` sem espaços nem aspas à volta.
 
 ### O psycopg abre a ligação
 
@@ -72,7 +81,7 @@ with psycopg.connect() as ligacao:
     print("Ligação aberta.")
 ```
 
-O `psycopg.connect()` sem argumentos vai buscar a ligação às variáveis `PG` do ambiente, que o `carregar_env` lá pôs. Por isso, nenhuma palavra-passe aparece no código. A **ligação** é a conversa do programa com o servidor, como uma sessão do `psql`: as consultas correm todas nela.
+O `psycopg.connect()` sem argumentos vai buscar a ligação às variáveis `PG` do ambiente, que o `carregar_env` lá pôs. Por isso, nenhuma palavra-passe aparece no código. A **ligação** é a conversa do programa com o servidor, como quando entras no `psql`: as consultas correm todas nela.
 
 O `with` fecha a ligação no fim do bloco, como fechava o ficheiro do `with open`.
 
@@ -80,12 +89,13 @@ Se o servidor estiver parado, o `psycopg.connect()` lança um `psycopg.Operation
 
 ### O cursor corre a consulta e traz as linhas
 
-Com a ligação aberta, cada consulta corre num **cursor**, que envia o SQL e guarda a resposta. Abre-se com o `ligacao.cursor()`, também num `with`, e o `execute` envia a consulta:
+Com a ligação aberta, cada consulta corre num **cursor**, que envia o SQL e guarda a resposta. Abre-se com o `ligacao.cursor()`, também num `with`, dentro do bloco da ligação, e o `execute` envia a consulta:
 
 ```python
-with ligacao.cursor() as cursor:
-    cursor.execute("SELECT id, nome, cidade, medalhas FROM treinadores ORDER BY id")
-    treinadores = cursor.fetchall()
+with psycopg.connect() as ligacao:
+    with ligacao.cursor() as cursor:
+        cursor.execute("SELECT id, nome, cidade, medalhas FROM treinadores ORDER BY id")
+        treinadores = cursor.fetchall()
 print(treinadores)
 ```
 
@@ -95,7 +105,13 @@ print(treinadores)
 
 A consulta é um texto do Python, sem o ponto e vírgula, que só o `psql` pede. O `fetchall` devolve as linhas da resposta numa lista, e cada linha é um **tuplo**. Um tuplo é uma sequência de valores entre parênteses curvos, que se lê como uma lista, com o `[0]` e o `[1]`, mas não se muda. Os valores vêm pela ordem das colunas do `SELECT`. O `id` e as medalhas chegam como `int`, e os textos como `str`.
 
-Quando a resposta tem uma só linha, o `fetchone` devolve-a sozinha, sem a lista. O `COUNT(*)` dos Pokémon dá o tuplo `(8,)`, com a vírgula que um tuplo de um só valor leva, e o `cursor.fetchone()[0]` tira-lhe o número, 8. Se a resposta não tiver nenhuma linha, o `fetchone` devolve `None`.
+Quando a resposta tem uma só linha, usa-se o `fetchone`, que a devolve sozinha, sem a lista. O `COUNT(*)` dos Pokémon dá o tuplo `(8,)`, com a vírgula que um tuplo de um só valor leva, e o `cursor.fetchone()[0]` tira-lhe o número, 8. O que cada um devolve depende das linhas da resposta:
+
+| Resposta da base | `fetchall()` | `fetchone()` |
+| --- | --- | --- |
+| quatro linhas, os treinadores | uma lista com quatro tuplos | o primeiro tuplo, `(1, 'Ash', 'Pallet', 0)` |
+| uma linha, o `COUNT(*)` | `[(8,)]` | `(8,)` |
+| nenhuma linha | `[]`, uma lista vazia | `None` |
 
 Cada tipo de dados do PostgreSQL chega como um tipo do Python:
 
@@ -142,7 +158,7 @@ O `repositorio.py` completo, com o `pokedex.py`, o `captura.py` e o `vitoria.py`
 
 ## Parte 2: Os valores entram como parâmetros
 
-### Um valor colado no texto da consulta parte com um apóstrofo
+### Um apóstrofo no valor estraga a consulta
 
 O programa pergunta uma espécie e procura-a na base. Parece natural pôr o que o utilizador escreveu dentro da consulta, com uma f-string:
 
@@ -151,7 +167,7 @@ nome = input("Espécie: ")
 cursor.execute(f"SELECT id FROM especies WHERE nome = '{nome}'")
 ```
 
-Com o Pikachu, funciona. Com o Farfetch'd, um Pokémon com um apóstrofo no nome, a consulta parte:
+Com o Pikachu, funciona. Com o Farfetch'd, um Pokémon com um apóstrofo no nome, a consulta dá erro:
 
 ```text
 psycopg.errors.SyntaxError: syntax error at or near "d"
@@ -171,12 +187,19 @@ O psycopg tem uma forma de enviar o valor separado do texto da consulta. No luga
 cursor.execute("SELECT id FROM especies WHERE nome = %s", (nome,))
 ```
 
-O `%s` é um **parâmetro**: marca o sítio de um valor. O psycopg envia o texto e o valor ao servidor em separado, e o servidor sabe que o valor é um valor, e nunca SQL. Com o Farfetch'd, a consulta corre e responde sem nenhuma linha, porque a base não tem essa espécie. Com o `x' OR '1'='1`, também: é só um nome estranho, que nenhuma espécie tem.
+O `%s` é um **parâmetro** da consulta: marca o sítio de um valor. É o mesmo nome dos parâmetros de uma função, para outra coisa. O psycopg envia o texto e o valor ao servidor em separado, e o servidor sabe que o valor é um valor, e nunca SQL. O mesmo texto, nas duas formas:
 
-Três pormenores do `%s`:
+| O utilizador escreve | Com a f-string, o servidor lê | Com o `%s`, o servidor procura |
+| --- | --- | --- |
+| `Pikachu` | `WHERE nome = 'Pikachu'` | a espécie Pikachu |
+| `Farfetch'd` | `WHERE nome = 'Farfetch'd'`, e a consulta dá erro | a espécie Farfetch'd, que não está na base |
+| `x' OR '1'='1` | `WHERE nome = 'x' OR '1'='1'`, e vêm todas | uma espécie com esse nome estranho, que não existe |
+
+Quatro pormenores do `%s`:
 
 - os valores vão sempre num tuplo, mesmo quando é um só, e por isso a vírgula do `(nome,)` faz falta. Sem ela, o `("Gary")` é só um texto entre parênteses, e o `execute` recusa-o com `query parameters should be a sequence or a mapping, got str`;
-- o `%s` serve para qualquer tipo, e não se escreve entre plicas: o psycopg trata das plicas e dos apóstrofos. Um número, uma data e o `None`, que vai como NULL, passam da mesma maneira. Numa condição, o `= %s` com o `None` fica `= NULL`, que nunca é verdadeiro, como no tema 03. O que não tem valor procura-se com o `IS NULL`, escrito no texto da consulta;
+- o `%s` não se escreve entre plicas, ao contrário dos textos no `psql`: o psycopg trata das plicas e dos apóstrofos;
+- serve para qualquer tipo. Um número, uma data e o `None`, que vai como NULL, passam da mesma maneira. Numa condição, o `= %s` com o `None` fica `= NULL`, que nunca é verdadeiro, como no tema 03. O que não tem valor procura-se com o `IS NULL`, escrito no texto da consulta;
 - com vários valores, há vários `%s`, e os valores vão no tuplo pela mesma ordem, como em `(especie_id, treinador_id)`.
 
 ```mermaid
@@ -186,7 +209,7 @@ flowchart LR
     servidor --> resposta["Resposta: o valor nunca foi lido como SQL"]
 ```
 
-O diagrama mostra as duas partes a chegar ao servidor por caminhos separados. O texto da consulta é SQL, e o valor é só um valor. Com a f-string, as duas chegavam juntas, num só texto, e o servidor não as podia distinguir. É por isso que nenhum valor de um utilizador entra no texto de uma consulta: todos entram como parâmetros.
+As duas partes chegam ao servidor por caminhos separados: o texto da consulta é SQL, e o valor é só um valor. Com a f-string, chegavam juntas, num só texto, e o servidor não as podia distinguir. É por isso que nenhum valor de um utilizador entra no texto de uma consulta: todos entram como parâmetros.
 
 ### Os nomes de tabelas e de colunas não são parâmetros
 
@@ -227,7 +250,18 @@ A captura do Ash, o treinador 1, com um Squirtle, a espécie 2, é a chamada `re
 
 No `psql`, sem o `BEGIN`, cada comando ficava confirmado logo. O psycopg faz o contrário: o primeiro comando de uma ligação abre uma transação. As mudanças só ficam guardadas com o commit, o `COMMIT` do tema 03, que o psycopg envia por ti. Se a ligação fechar sem ele, a transação é desfeita, como no `\q` com uma transação aberta, no tema 03.
 
-O `with psycopg.connect()` trata disso. Quando o bloco acaba sem erros, faz o commit, e depois fecha a ligação. Se uma exceção sair do bloco, faz o rollback. Sem o `with`, abre-se a ligação com `ligacao = psycopg.connect()`, e o commit pede-se com o `ligacao.commit()`. Se o programa fechar a ligação com o `ligacao.close()` sem ter feito o `ligacao.commit()`, a captura perde-se, e a base continua com os mesmos Pokémon.
+O `with psycopg.connect()` trata disso, conforme a maneira como o bloco acaba, e depois fecha a ligação:
+
+| Como acaba o bloco do `with` | O que o psycopg faz | A captura |
+| --- | --- | --- |
+| chega à última linha | o commit | fica guardada |
+| sai com um `return` | o commit | fica guardada |
+| sai com uma exceção | o rollback | é desfeita |
+| apanha, lá dentro, a exceção de um comando recusado, e chega à última linha | tenta o commit, mas a transação já estava abortada | perde-se, sem nenhum aviso |
+
+O último caso é a transação abortada do tema 03. Um comando recusado estraga a transação inteira, também o que tinha corrido bem antes dele. Por isso, a exceção de um comando apanha-se por fora do `with`, como se vê mais abaixo.
+
+Sem o `with`, abre-se a ligação com `ligacao = psycopg.connect()`, e o commit pede-se com o `ligacao.commit()`. Um `ligacao.close()` sem o `ligacao.commit()` antes perde a captura, sem nenhum erro.
 
 ### Uma operação com várias mudanças faz-se numa transação
 
@@ -250,13 +284,58 @@ def registar_vitoria(ligacao, combate_id, vencedor_id):
             )
 ```
 
-Com o vencedor 1, o Ash, as duas mudanças ficam: o combate 3 passa a ter vencedor, e o Ash fica com 1 medalha.
+Com o vencedor 1, o Ash, as duas mudanças ficam: o combate 3 passa a ter vencedor, e o Ash fica com 1 medalha. O commit faz-se no fim, como o de uma captura.
 
-Imagina agora que, na base acabada de construir, o Ash já tinha as oito medalhas, depois de um `UPDATE treinadores SET medalhas = 8 WHERE id = 1;` no `psql`. O primeiro `UPDATE` da função corre e escreve o Ash como vencedor do combate 3. O segundo é recusado pelo `CHECK` das medalhas, porque a nona passa do limite. O psycopg lança um `psycopg.errors.CheckViolation`, e o `with ligacao.transaction()` desfaz a transação antes de a exceção sair. O combate 3 continua sem vencedor: a primeira mudança, que tinha corrido bem, também foi desfeita.
+Imagina agora que, na base acabada de construir, o Ash já tinha as oito medalhas, depois de um `UPDATE treinadores SET medalhas = 8 WHERE id = 1;` no `psql`. O segundo `UPDATE` é recusado pelo `CHECK` das medalhas, porque a nona passa do limite, e o psycopg lança um `psycopg.errors.CheckViolation`:
 
-O `with` da ligação também desfaria as duas mudanças, mas só se a exceção saísse dele. Com o `ligacao.transaction()`, é a própria função que garante o tudo ou nada, seja qual for o programa que a chama. Mesmo que ele apanhe a exceção dentro da ligação e continue, as duas mudanças já foram desfeitas.
+| Depois de | O vencedor do combate 3 que a transação vê | O vencedor guardado na base |
+| --- | --- | --- |
+| começar a transação | nenhum | nenhum |
+| o primeiro `UPDATE` | o Ash | nenhum |
+| o segundo `UPDATE`, recusado | a transação é desfeita | nenhum |
+
+```mermaid
+flowchart LR
+    um["1.º UPDATE: o vencedor do combate"] --> dois["2.º UPDATE: a medalha"]
+    dois -- corre bem --> fica["As duas mudanças ficam"]
+    dois -- é recusado --> desfaz["As duas são desfeitas"]
+    desfaz --> sai["A exceção sai do with"]
+```
+
+O combate 3 continua sem vencedor. A primeira mudança tinha corrido bem, e também foi desfeita, antes de a exceção sair da função.
+
+O `with` da ligação também desfaria as duas mudanças, mas só se a exceção saísse dele. Com o `ligacao.transaction()`, é a própria função que garante o tudo ou nada, seja qual for o programa que a chama. Um programa pode registar três vitórias seguidas na mesma ligação, apanhar a exceção da segunda e continuar: a segunda fica desfeita, e a primeira e a terceira ficam guardadas.
+
+A transação só desfaz quando há um erro, e um `UPDATE` que não encontra nenhuma linha não é um erro. Com o combate 99, que não existe, o Ash ganhava a medalha na mesma. Esse caso é o programa que o recusa, com uma pergunta à base antes de a mudar, como no exemplo guiado.
 
 Cada restrição tem a sua exceção, no módulo `psycopg.errors`, com o nome da regra. O `CheckViolation` é a do `CHECK`, e o `UniqueViolation` a do `UNIQUE`. O `ForeignKeyViolation` é a da chave estrangeira, como num vencedor 9, que não existe. Todas descendem do `psycopg.Error`, como o `OperationalError`: são uma família, como as exceções do ginásio.
+
+### A base diz o número da linha acabada de criar
+
+O Ash capturou um Vulpix, uma espécie que ainda não está na base. São duas mudanças, a espécie nova e o Pokémon, e ou ficam as duas, ou nenhuma. Mas o Pokémon precisa do `especie_id`, e quem dá esse número é a base, no `INSERT` da espécie.
+
+O nome das espécies é `UNIQUE`, e por isso serve para encontrar a linha nova. A pergunta faz-se dentro da mesma transação, que já vê o que ela própria mudou:
+
+```python
+with ligacao.transaction():
+    with ligacao.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO especies (nome, tipo_id) VALUES (%s, %s)",
+            ("Vulpix", 1),
+        )
+        cursor.execute("SELECT id FROM especies WHERE nome = %s", ("Vulpix",))
+        especie_id = cursor.fetchone()[0]
+    registar_captura(ligacao, 1, especie_id, None, 90, 30)
+```
+
+Na base acabada de construir, o `especie_id` do Vulpix é o 10. Não o adivinhes com uma conta, como "as espécies são nove, a nova é a 10". Um `INSERT` recusado gasta um número, como viste em [A base pode dar o número da chave primária](02-ddl-e-integridade.md#a-base-pode-dar-o-número-da-chave-primária), no tema 02, e a conta falha.
+
+<details>
+<summary>Para ires mais longe: o RETURNING</summary>
+
+No PostgreSQL, o próprio `INSERT` pode devolver o número, com o `RETURNING id` no fim: `INSERT INTO especies (nome, tipo_id) VALUES (%s, %s) RETURNING id`. O `cursor.fetchone()[0]`, logo a seguir, dá o número, sem outra consulta. Serve também quando nenhuma coluna é `UNIQUE`. Nem todos os SGBD têm o `RETURNING`.
+
+</details>
 
 ### Um erro da base chega ao utilizador como uma mensagem
 
@@ -276,15 +355,23 @@ except psycopg.OperationalError:
     print("Não foi possível ligar à base. Confirma o servidor e o ficheiro .env.")
 ```
 
-Com o `try` por fora, a exceção sai primeiro do `with`, que desfaz a transação e fecha a ligação, e só depois chega ao `except`. E só um `try` por fora apanha o `OperationalError`, que sai da própria linha do `with repositorio.ligar()`, quando a ligação nem chega a abrir. Cada recusa tem a sua frase, e nenhuma mostra a mensagem do PostgreSQL.
+Com o `try` por fora, a exceção sai primeiro do `with`, e só depois chega ao `except`:
+
+| Caso | Onde nasce a exceção | O que fazem os dois `with` | O `except` |
+| --- | --- | --- | --- |
+| O vencedor 9 | no primeiro `UPDATE` | o da transação desfaz, e o da ligação fecha | `ForeignKeyViolation` |
+| O Ash com oito medalhas | no segundo `UPDATE` | o da transação desfaz, e o da ligação fecha | `CheckViolation` |
+| O servidor parado | no `repositorio.ligar()`, na própria linha do `with` | nenhum chega a abrir | `OperationalError` |
+
+Um `try` por dentro do `with` não apanhava o terceiro caso, porque a ligação falha antes de o bloco começar. O utilizador recebe só a frase de cada caso, sem a mensagem do PostgreSQL.
 
 ## Parte 4: Só os privilégios de que o programa precisa
 
-### O programa entra na base com um utilizador só com o que precisa
+### O utilizador da base só pode o que o programa precisa
 
-Até aqui, o programa entra na base como `postgres`, o utilizador que pode tudo: apagar tabelas, apagar bases e criar utilizadores. Se alguém descobrir a palavra-passe do `.env`, ou se o programa tiver uma injeção de SQL esquecida, pode fazer o mesmo.
+Nesta parte, um utilizador não é a pessoa que escreve no teclado: é a conta com que o programa entra na base. Até aqui, é o `postgres`, que pode tudo: apagar tabelas, apagar bases e criar utilizadores. Quem descobrir a palavra-passe do `.env`, ou uma injeção de SQL esquecida no programa, pode fazer o mesmo.
 
-O programa entra com um utilizador próprio, que só pode fazer o que o programa faz. É o **princípio do menor privilégio**: cada utilizador tem só os privilégios de que precisa. Um **privilégio** é uma autorização para um comando numa tabela, como o `SELECT` nos treinadores.
+Por isso, o programa passa a entrar com um utilizador próprio, que só pode fazer o que o programa faz. É o **princípio do menor privilégio**: cada utilizador tem só os privilégios de que precisa. Um **privilégio** é uma autorização para um comando numa tabela, como o `SELECT` nos treinadores.
 
 No PostgreSQL, um utilizador chama-se `ROLE`, "papel". Cria-se no `psql`, como `postgres`, uma só vez, porque os utilizadores são do servidor, e não de uma base:
 
@@ -292,7 +379,7 @@ No PostgreSQL, um utilizador chama-se `ROLE`, "papel". Cria-se no `psql`, como `
 CREATE ROLE ginasio_app LOGIN;
 ```
 
-O `LOGIN` deixa-o entrar no servidor. A palavra-passe dá-se a seguir, com o comando do psql `\password ginasio_app`, que a pede duas vezes, sem a mostrar e sem a escrever em nenhum ficheiro. Vai para o `.env`, no `PGUSER` e no `PGPASSWORD`, no lugar do `postgres`.
+O `LOGIN` deixa-o entrar no servidor. A palavra-passe dá-se a seguir, com o comando do psql `\password ginasio_app`, que a pede duas vezes, sem a mostrar e sem a escrever em nenhum ficheiro. No `.env`, o `PGUSER` passa a `ginasio_app`, e o `PGPASSWORD` à palavra-passe nova. A linha do `POSTGRES_PASSWORD` não muda.
 
 Um utilizador novo não pode nada nas tabelas. O `GRANT`, "conceder", dá-lhe os privilégios, comando a comando e tabela a tabela:
 
@@ -308,7 +395,15 @@ GRANT UPDATE ON treinadores, combates TO ginasio_app;
 ERROR:  permission denied for table pokemons
 ```
 
-A mensagem diz que não há autorização para a tabela `pokemons`. Para a veres, entra no `psql` com `-U ginasio_app`: dentro do contentor, o `docker compose exec` entra sem palavra-passe, e o Python, que entra pela porta 5433, precisa dela. No Python, é um `psycopg.errors.InsufficientPrivilege`. A tabela dos tipos, que nenhum programa lê, também está fechada.
+A mensagem diz que não há autorização para a tabela `pokemons`. Para a veres, entra no `psql` com `-U ginasio_app`. O `docker compose exec` corre o `psql` dentro do Docker, junto do servidor, que o deixa entrar sem palavra-passe. O Python entra de fora, pela porta 5433, e precisa dela. No Python, é um `psycopg.errors.InsufficientPrivilege`. Com estes três `GRANT`, a diferença entre os dois utilizadores é esta:
+
+| O que se pede | `postgres` | `ginasio_app` |
+| --- | --- | --- |
+| Ler os Pokémon | pode | pode |
+| Acrescentar um Pokémon | pode | pode |
+| Apagar um Pokémon | pode | não pode |
+| Ler os tipos, que nenhum programa usa | pode | não pode |
+| Apagar uma tabela | pode | não pode |
 
 Os privilégios são de cada tabela, e o `esquema.sql` apaga as tabelas e cria-as de novo. Por isso, os `GRANT` ficam num ficheiro, o `privilegios.sql`, que corre sempre depois do esquema e dos dados, no `psql`, como `postgres`, com o `\i privilegios.sql` logo a seguir ao `\i dados.sql`. O utilizador fica, porque é do servidor.
 
@@ -393,29 +488,23 @@ Na base acabada de construir, com o `esquema.sql`, o `dados.sql` e o `privilegio
 | Ash | Farfetch'd | (em branco) | `Não há nenhuma espécie chamada Farfetch'd.` |
 | Ash | Squirtle | Gota d'Água | `Ash já tem um Pokémon com a alcunha Gota d'Água. Nada mudou.` |
 
-A primeira guarda o Pokémon 9, com o apóstrofo na alcunha. A segunda procura o Farfetch'd, que não existe, e o apóstrofo não parte nada, porque vai como parâmetro. A terceira é recusada pela base, e a base continua com os nove Pokémon.
+A primeira guarda o Pokémon 9, com o apóstrofo na alcunha. A segunda procura o Farfetch'd, que não existe, e o apóstrofo não estraga nada, porque vai como parâmetro. A terceira é recusada pela base, e a base continua com os nove Pokémon.
 
 ## Erros frequentes
 
-### `ModuleNotFoundError: No module named 'psycopg'`
+Os erros da instalação, do ficheiro `.env` e dos privilégios estão no laboratório, em [Se alguma coisa falhar](laboratorios/05-integracao-com-o-python-laboratorio.md#se-alguma-coisa-falhar).
 
-O Python que corre o programa não tem o psycopg. Instala-o com `python3 -m pip install "psycopg[binary]"`, com o mesmo `python3` com que corres o programa. No Windows, escreve `py` no lugar de `python3`, para instalar e para correr.
+### `OperationalError: the connection is closed`
 
-### `FileNotFoundError: [Errno 2] No such file or directory: '.env'`
+O programa usou a ligação depois do fim do `with` que a abriu, por exemplo com um `with ligacao.cursor()` encostado à margem. O servidor está a funcionar: o que está fora do sítio é a consulta. Põe-na dentro do bloco do `with` da ligação.
 
-O `carregar_env` procura o `.env` na pasta em que o terminal está, e não na pasta do programa. Se correres o programa a partir de outra pasta, como em `python3 projeto/pokedex.py`, o `.env` não é encontrado. Abre o terminal na pasta do projeto, onde estão o `.env` e o `repositorio.py`, e corre lá o programa.
+### `could not determine data type of parameter $1`
 
-### `ValueError: not enough values to unpack (expected 2, got 1)` no `carregar_env`
-
-Uma linha do `.env` não tem o `=`, como uma linha só com `PGHOST`. O `split` deu uma só parte, e o `nome, valor` precisava de duas. Confirma que cada linha do `.env` tem a forma `NOME=valor`.
+O `%s` está entre plicas, como em `WHERE nome = '%s'`. O PostgreSQL leu um texto e ficou com um valor a mais, sem saber para que serve. Tira as plicas: `WHERE nome = %s`.
 
 ### `TypeError: 'NoneType' object is not subscriptable` ao usar o resultado
 
 O programa usou o `fetchone()[0]` numa resposta sem linhas, como a de uma espécie que não existe. O `fetchone` devolveu `None`, e o `None` não tem o elemento 0. Testa a resposta antes, com o `if linha is None:`, como o `id_do_treinador` do exemplo guiado.
-
-### `permission denied for table` depois de reconstruir a base
-
-Voltaste a construir a base com o `esquema.sql` e o `dados.sql`, e o `.env` já usa o `ginasio_app`. O esquema apagou as tabelas, e os privilégios foram com elas. Corre o `\i privilegios.sql` no `psql`, como `postgres`, ligado à base `ginasio`.
 
 ## Palavras novas deste guia
 
@@ -426,8 +515,8 @@ Voltaste a construir a base com o `esquema.sql` e o `dados.sql`, e o `.env` já 
 - Tuplo: uma sequência de valores entre parênteses, que se lê como uma lista e não se muda; o psycopg devolve cada linha num tuplo.
 - Repositório: a parte do programa que fala com a base, com uma função para cada pergunta; não é o repositório do Git.
 - Injeção de SQL: o que um utilizador escreve passar a ser parte do SQL de uma consulta.
-- Parâmetro: o `%s` que marca o sítio de um valor na consulta, enviado à parte.
-- Privilégio: a autorização de um utilizador para um comando numa tabela, dada com o `GRANT`.
+- Parâmetro de uma consulta: o `%s` que marca o sítio de um valor na consulta, enviado à parte.
+- Privilégio: a autorização de um utilizador da base para um comando numa tabela, dada com o `GRANT`.
 - Princípio do menor privilégio: cada utilizador tem só os privilégios de que precisa.
 
 ## O que vem a seguir

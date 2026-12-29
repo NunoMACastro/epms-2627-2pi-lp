@@ -14,11 +14,13 @@ def main():
         print(f"Há {repositorio.contar_pokemons(ligacao)} Pokémon na base.")
         especie = input("Espécie: ").strip()
         treinadores = repositorio.treinadores_da_especie(ligacao, especie)
+    # Uma lista vazia conta como False: ninguém tem um Pokémon desta espécie.
     if not treinadores:
         print(f"Ninguém tem um {especie}.")
         return
-    for (nome,) in treinadores:
-        print(f"{nome} tem um {especie}.")
+    for treinador in treinadores:
+        # Cada treinador é um tuplo só com o nome, no lugar 0.
+        print(f"{treinador[0]} tem um {especie}.")
 
 
 if __name__ == "__main__":
