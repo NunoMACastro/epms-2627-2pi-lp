@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Exceções, depuração e logging
 
-Praticas o `raise` e o `try`, a leitura de um traceback, a procura da causa de um erro com o depurador e o que um programa escreve no registo. Os exercícios 1 a 10 são obrigatórios. Cada programa fica num ficheiro com o número do exercício no nome, como `exercicio1.py`, a não ser que o enunciado lhe dê outro nome. As respostas por palavras ficam num só ficheiro, o `respostas.md`. Para rever: o [guia do tema](../04-excecoes-depuracao-e-logging.md) e o [laboratório](../laboratorios/04-excecoes-depuracao-e-logging-laboratorio.md).
+Praticas o `raise` e o `try`, a leitura de um traceback, a procura da causa de um erro com o depurador e o que um programa escreve no registo. Os exercícios 1 a 10 são obrigatórios. Cada programa fica num ficheiro com o número do exercício, como `exercicio1.py`, ou com o nome que o enunciado disser, e as respostas por palavras ficam no `respostas.md`. Para rever: o [guia do tema](../04-excecoes-depuracao-e-logging.md) e o [laboratório](../laboratorios/04-excecoes-depuracao-e-logging-laboratorio.md).
 
 ## O cenário
 

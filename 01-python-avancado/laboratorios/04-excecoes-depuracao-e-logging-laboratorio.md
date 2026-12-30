@@ -670,7 +670,7 @@ Segues um erro de execução com o traceback e com a pilha de chamadas do depura
 
    Rebenta no segundo. No primeiro, o `escolher_pokemon` devolveu o Charmander antes de chegar ao texto, e o erro ficou escondido até o Charmander ficar KO. No teu terminal, cada `File` tem o caminho completo do ficheiro, e no Python 3.9 faltam as linhas com `~` e `^`. Se os números das linhas do `ginasio.py` forem outros, vê [as linhas do traceback](#o-traceback-tem-outros-números-de-linha).
 
-3. Lê o traceback de baixo para cima e encontra três coisas: o que falhou, onde rebentou e por onde passou o programa até lá. Rever: [Ler um traceback com três andares](../04-excecoes-depuracao-e-logging.md#ler-um-traceback-com-três-andares). A resposta: a última linha diz que se tentou ler a `vida` de um texto, um `str`. O andar de baixo diz que rebentou na linha 75 do `ginasio.py`, no `escolher_pokemon`. Os andares de cima dizem que a linha 9 do `pilha.py` chamou o `combater`, e que o `combater` chamou o `escolher_pokemon`.
+3. O traceback lê-se de baixo para cima. Rever: [Ler um traceback com três andares](../04-excecoes-depuracao-e-logging.md#ler-um-traceback-com-três-andares). A última linha diz o que falhou: tentou ler-se a `vida` de um texto, um `str`. O andar de baixo diz que rebentou na linha 75 do `ginasio.py`, no `escolher_pokemon`. Os andares de cima dizem que a linha 9 do `pilha.py` chamou o `combater`, e que o `combater` chamou o `escolher_pokemon`.
 
 4. Experimenta mudar o sítio onde o erro rebenta, sem mudares a causa. Na linha 6 do `pilha.py`, troca a ordem da equipa, para o texto ficar primeiro: `["Squirtle", PokemonFogo("Charmander", 30, 40)]`. Corre outra vez. O que deves ver: o programa rebenta logo no primeiro combate, e o andar de cima do traceback diz `line 8`, em vez de `line 9`. A causa é a mesma, na linha 6. Volta a pôr a equipa como estava.
 
@@ -896,7 +896,7 @@ O registo passa do ecrã para o ficheiro `ginasio.log`, com a data e a hora de c
 
    Ficaram só as linhas dos `print`: as do registo foram para o ficheiro.
 
-3. Na pasta apareceu o ficheiro `ginasio.log`. Antes de o abrires, prevê quantas linhas tem. Abre-o no VS Code, com um clique no painel Explorer. O que deves ver: seis linhas, com a data e a hora do teu computador. As três primeiras são parecidas com estas:
+3. Na pasta apareceu o ficheiro `ginasio.log`. Antes de o abrires, prevê quantas linhas tem. Abre-o no VS Code. O que deves ver: seis linhas, com a data e a hora do teu computador. As três primeiras são parecidas com estas:
 
    ```text
    2026-11-12 09:23:04,291 [INFO] ginasio: Combate em Celadon: Misty com Psyduck contra Erika com Tangela.
@@ -915,7 +915,7 @@ O registo do ginásio vai para o `ginasio.log`, com a hora de cada mensagem, e o
 ## Se alguma coisa falhar
 
 1. Estás na pasta certa? Escreve `pwd` no terminal, ou `cd` na linha de comandos clássica do Windows: o caminho tem de acabar em `ginasio-com-erros`.
-2. Guardaste o ficheiro? Um ficheiro por guardar tem um círculo no separador do VS Code, em vez do `X`.
+2. Guardaste o ficheiro? O Python lê os ficheiros como estão no disco.
 3. Os ficheiros estão todos na mesma pasta, com os nomes certos, em minúsculas e sem acentos?
 4. A saída é diferente da do texto? Compara o teu `ginasio.py` com o da [paragem 3](#paragem-3) ou com as partes da [paragem 6](#paragem-6), linha a linha.
 5. Faltaste a uma aula, ou perdeste-te a meio? Faz [Preparar o projeto](#preparar-o-projeto) e cria o `erros.py` do passo 1 da fase 1. Para continuares na fase 3, faz também os passos 1 e 2 da fase 2. Para continuares na fase 4, 5 ou 6, copia o `ginasio.py` da paragem 3. Para continuares na fase 7, copia o [`ginasio.py` da pasta 04 dos exemplos](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/ginasio.py), que tem as mesmas mensagens, e cria o `registo.py` do passo 3 da fase 6.
