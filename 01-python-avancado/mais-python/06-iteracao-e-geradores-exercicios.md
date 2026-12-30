@@ -229,12 +229,14 @@ Queres experimentar o que acontece a um cartão, e deixá-lo como estava. No `ca
 - num cartão com 1 viagem, valida-se duas vezes dentro do bloco. A `SemViagens` sai do `with` e chega ao código que o tem, e o cartão fica outra vez com 1 viagem e o histórico `[1]`;
 - num cartão com 45 viagens, dentro do bloco valida-se uma e tenta-se carregar 20. A `LimiteUltrapassado` sai do `with`, e o cartão fica outra vez com 45 viagens e o histórico `[45]`.
 
+Nos testes com recusa, o `with simulacao(cartao)` fica dentro do `with pytest.raises(...)`. Ao contrário, a recusa nunca chegava à `simulacao`, e o teste passava sem a experimentar.
+
 Rever: [Um gestor de contexto arruma no fim](06-iteracao-e-geradores.md#um-gestor-de-contexto-arruma-no-fim).
 
 <details>
 <summary>Pista</summary>
 
-Guardar o histórico à entrada com `antes = cartao.historico` guarda uma cópia da lista, ou a mesma lista? O `list(...)` constrói sempre uma lista nova. Nos casos com recusa, um `with` pode ficar dentro de outro.
+Guardar o histórico à entrada com `antes = cartao.historico` guarda uma cópia da lista, ou a mesma lista? O `list(...)` constrói sempre uma lista nova.
 
 </details>
 
@@ -242,18 +244,17 @@ Guardar o histórico à entrada com `antes = cartao.historico` guarda uma cópia
 
 Um colega deixou três pedaços de código para o sistema dos cartões. Para cada um, diz no `respostas.md` se é um gerador, uma corrotina ou uma metaclasse, por onde o reconheces e o que acontece quando corre a linha indicada. Não precisas de correr o código.
 
-Pedaço A, e a linha `numeros = proximos_numeros(1000)`, seguida de dois `next(numeros)`:
+Pedaço A, e a linha `portas = portas_da_estacao()`, seguida de dois `next(portas)`:
 
 ```python
-def proximos_numeros(primeiro):
-    """Entrega números de cartão seguidos, a começar no primeiro."""
-    numero = primeiro
+def portas_da_estacao():
+    """Entrega a porta por onde sai cada passageiro, uma de cada vez."""
     while True:
-        yield numero
-        numero = numero + 1
+        yield "Porta Norte"
+        yield "Porta Sul"
 
 
-numeros = proximos_numeros(1000)
+portas = portas_da_estacao()
 ```
 
 Pedaço B, e a última linha, `validar_na_porta(cartao, 2)`, num cartão com 3 viagens:
@@ -299,7 +300,7 @@ Rever: [Iterador, gerador, corrotina e metaclasse lado a lado](06-iteracao-e-ger
 <details>
 <summary>Pista</summary>
 
-Se tiveres dúvidas, corre cada pedaço num ficheiro à parte, com um `print` no fim. No A, `print(next(numeros))`, duas vezes. No B, `print(cartao.viagens)`, com um `Cartao` de 3 viagens criado antes da última linha. No C, `print(RegistoDeCartoes.tipos)`.
+Se tiveres dúvidas, corre cada pedaço num ficheiro à parte, com um `print` no fim. No A, `print(next(portas))`, duas vezes. No B, `print(cartao.viagens)`, com um `Cartao` de 3 viagens criado antes da última linha. No C, `print(RegistoDeCartoes.tipos)`.
 
 </details>
 

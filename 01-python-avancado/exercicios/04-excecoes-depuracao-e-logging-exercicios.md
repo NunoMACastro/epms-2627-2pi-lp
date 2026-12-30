@@ -6,7 +6,7 @@ Praticas o `raise` e o `try`, a leitura de um traceback, a procura da causa de u
 
 ## O cenário
 
-Os exercícios usam os Pokémon das aulas. Cria uma pasta para a ficha e copia para lá o [pokemon.py](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/pokemon.py), o [ginasio.py](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/ginasio.py) e o [erros.py](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/erros.py) dos exemplos. Os programas que importam do `pokemon.py` ou do `ginasio.py` só correm nessa pasta.
+Os exercícios usam os Pokémon das aulas. Cria uma pasta para a ficha, fora da pasta do repositório dos alunos, e copia para lá o [pokemon.py](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/pokemon.py), o [ginasio.py](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/ginasio.py) e o [erros.py](../../exemplos/python-avancado/pokemon/04-excecoes-depuracao-e-logging/erros.py) dos exemplos. Os programas que importam do `pokemon.py` ou do `ginasio.py` só correm nessa pasta.
 
 ## Exceções
 

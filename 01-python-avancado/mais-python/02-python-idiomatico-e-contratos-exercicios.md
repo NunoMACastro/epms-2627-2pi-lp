@@ -117,7 +117,7 @@ Na alínea a), escreve primeiro o intervalo dos pedidos aceites, em palavras. Qu
 
 **a)** No `cartao.py`, anota o tipo de cada parâmetro e do valor devolvido em todos os métodos do `Cartao`, incluindo o construtor e os três do exercício 3. No `bilheteira.py`, anota as três funções do exercício 2. Os teus testes continuam a passar.
 
-**b)** A anotação do `carregar` diz que as viagens são um número inteiro. Acrescenta ao `test_cartao.py` um teste para este caso: num cartão com 4 viagens, `carregar("10")` dá erro, e o cartão continua com 4. O teste confirma o erro com o `pytest.raises` e com a classe de exceção que o Python lança de facto.
+**b)** A anotação do `carregar` diz que as viagens são um número inteiro, mas o Python não a verifica. Mesmo assim, num cartão com 4 viagens, `carregar("10")` dá um erro, que vem de uma linha do método, e o cartão continua com 4. Acrescenta ao `test_cartao.py` um teste para este caso, com o `pytest.raises` e a classe de exceção que o Python lança de facto.
 
 Rever: [As anotações de tipo dizem o que entra e o que sai](02-python-idiomatico-e-contratos.md#as-anotações-de-tipo-dizem-o-que-entra-e-o-que-sai) e [Uma anotação não é uma validação](02-python-idiomatico-e-contratos.md#uma-anotação-não-é-uma-validação). Para as listas: [Anotações com listas e com None](02-python-idiomatico-e-contratos.md#anotações-com-listas-e-com-none).
 
