@@ -743,7 +743,6 @@ Os três programas entram na base como `ginasio_app`, que só pode ler quatro ta
 1. O Docker Desktop está aberto e o servidor está a correr? Corre `docker compose ps`, no terminal normal, na pasta do projeto: o `db` tem de aparecer com `Up`. Se estiver parado, arranca-o com `docker compose up -d`.
 2. Estás na pasta do projeto, no terminal normal? Os programas correm no terminal normal, e não no `psql`, na pasta onde estão o `.env` e o `repositorio.py`.
 3. Guardaste os ficheiros? O Python corre os ficheiros como estão guardados no disco.
-4. Já não te lembras de como se abre a pasta e o terminal? Está em [Preparar o projeto](01-modelo-relacional-e-postgresql-laboratorio.md#preparar-o-projeto), no laboratório do tema 01.
 
 ### `ModuleNotFoundError: No module named 'psycopg'`
 

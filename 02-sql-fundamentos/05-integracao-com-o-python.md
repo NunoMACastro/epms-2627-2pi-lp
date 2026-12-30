@@ -199,7 +199,7 @@ Quatro pormenores do `%s`:
 
 - os valores vão sempre num tuplo, mesmo quando é um só, e por isso a vírgula do `(nome,)` faz falta. Sem ela, o `("Gary")` é só um texto entre parênteses, e o `execute` recusa-o com `query parameters should be a sequence or a mapping, got str`;
 - o `%s` não se escreve entre plicas, ao contrário dos textos no `psql`: o psycopg trata das plicas e dos apóstrofos;
-- serve para qualquer tipo. Um número, uma data e o `None`, que vai como NULL, passam da mesma maneira. Numa condição, o `= %s` com o `None` fica `= NULL`, que nunca é verdadeiro, como no tema 03. O que não tem valor procura-se com o `IS NULL`, escrito no texto da consulta;
+- serve para qualquer tipo. Um número, uma data e o `None`, que vai como NULL, passam da mesma maneira. Numa condição, o `= %s` com o `None` fica `= NULL`, que nunca é verdadeiro, como no tema 03. O que não tem valor procura-se com o `IS NULL`, escrito no texto da consulta. Num `SET`, o `= %s` com o `None` funciona, e deixa a coluna sem valor;
 - com vários valores, há vários `%s`, e os valores vão no tuplo pela mesma ordem, como em `(especie_id, treinador_id)`.
 
 ```mermaid

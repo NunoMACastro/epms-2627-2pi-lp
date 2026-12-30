@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Integração com o Python
 
-Praticas os programas em Python que usam uma base de dados, com o psycopg, os parâmetros, as transações e um utilizador da base só para eles. Os exercícios 1 a 11 são obrigatórios. Trabalhas na pasta do projeto, com todo o SQL no `torneio_repositorio.py` e um programa por exercício, com o nome que o enunciado diz. Para rever: o [guia do tema](../05-integracao-com-o-python.md) e o [laboratório](../laboratorios/05-integracao-com-o-python-laboratorio.md).
+Praticas os programas em Python que usam uma base de dados, com o psycopg, os parâmetros, as transações e um utilizador da base só para eles. Os exercícios 1 a 13 são obrigatórios. Trabalhas na pasta do projeto, com todo o SQL no `torneio_repositorio.py` e um programa por exercício, com o nome que o enunciado diz. Para rever: o [guia do tema](../05-integracao-com-o-python.md) e o [laboratório](../laboratorios/05-integracao-com-o-python-laboratorio.md).
 
 ## O cenário
 
@@ -139,11 +139,24 @@ Quando a base recusa uma mudança, ou quando o servidor está parado, os program
 | no `torneio_resultado.py`, a partida `6`, `-3` pontos, `4` pontos e `50` minutos | a mesma frase |
 | em qualquer dos dois, com o servidor parado pelo `docker compose stop` | `Não foi possível ligar à base. Confirma o servidor e o ficheiro torneio.env.` |
 
-No fim, arranca o servidor outra vez, com `docker compose up -d`.
+No fim, arranca o servidor outra vez, com `docker compose up -d`. Os programas dos exercícios 9 a 11 respondem da mesma maneira ao servidor parado.
 
 Rever: [Um erro da base chega ao utilizador como uma mensagem](../05-integracao-com-o-python.md#um-erro-da-base-chega-ao-utilizador-como-uma-mensagem).
 
-### Exercício 9: A equipa que desiste
+### Exercício 9: O resultado na partida errada
+
+O resultado que guardaste na partida 2 era, afinal, o da partida 6. O `torneio_correcao.py` pergunta a partida errada, a partida certa e o resultado. Primeiro, deixa a errada outra vez por jogar; depois, guarda o resultado na certa. Ou ficam as duas mudanças, ou nenhuma:
+
+| O utilizador escreve | O programa mostra |
+| --- | --- |
+| a errada `2`, a certa `6`, `8` pontos, `11` pontos e `95` minutos | `Os pontos não podem ser negativos, e a duração vai de 1 a 90 minutos. Nada mudou.` |
+| a errada `2`, a certa `6`, `8` pontos, `11` pontos e `75` minutos | `O resultado passou da partida 2 para a partida 6.` |
+
+Confirma no `psql`, com `SELECT * FROM partidas ORDER BY id;`. A seguir ao primeiro pedido, a partida 2 ainda tem o resultado. A seguir ao segundo, a 2 não tem pontos nem duração, e a 6 tem 8, 11 e 75.
+
+Rever: [Uma operação com várias mudanças faz-se numa transação](../05-integracao-com-o-python.md#uma-operação-com-várias-mudanças-faz-se-numa-transação) e [Um erro da base chega ao utilizador como uma mensagem](../05-integracao-com-o-python.md#um-erro-da-base-chega-ao-utilizador-como-uma-mensagem).
+
+### Exercício 10: A equipa que desiste
 
 O `torneio_desistencia.py` pergunta o nome de uma equipa e tira-a do torneio, com os jogadores dela. Uma equipa com partidas não pode sair: a base recusa, e a equipa fica como estava, com os jogadores todos.
 
@@ -157,11 +170,11 @@ Confirma com o `torneio_equipa.py`: os Lobos continuam com o `lobo1` e o `zeca`.
 
 Rever: [Uma operação com várias mudanças faz-se numa transação](../05-integracao-com-o-python.md#uma-operação-com-várias-mudanças-faz-se-numa-transação) e [Um erro da base chega ao utilizador como uma mensagem](../05-integracao-com-o-python.md#um-erro-da-base-chega-ao-utilizador-como-uma-mensagem).
 
-### Exercício 10: Uma equipa nova com o primeiro jogador
+### Exercício 11: Uma equipa nova com o primeiro jogador
 
 O `torneio_inscricao.py` inscreve uma equipa nova. Uma equipa só entra no torneio com o seu primeiro jogador: ficam as duas coisas, ou nenhuma. O programa pergunta o nome da equipa, o nome no jogo do jogador e o nome verdadeiro dele.
 
-Antes de mudar a base, o programa procura a equipa, e recusa-a se ela já existir. O nome no jogo não o procura: se já for de outro jogador, é a base que o recusa. Nos dois casos, nada muda na base:
+Antes de mudar a base, o programa procura a equipa, e recusa-a se ela já existir. O programa não procura o nome no jogo: se já for de outro jogador, é a base que o recusa. Nos dois casos, nada muda na base:
 
 | O utilizador escreve, por esta ordem | O programa mostra |
 | --- | --- |
@@ -171,7 +184,7 @@ Antes de mudar a base, o programa procura a equipa, e recusa-a se ela já existi
 
 No fim, o `torneio_resumo.py` mostra 5 equipas e 10 jogadores. Os Dragões d'Ouro estão na lista, e as Panteras não.
 
-Rever: [A base diz o número da linha acabada de criar](../05-integracao-com-o-python.md#a-base-diz-o-número-da-linha-acabada-de-criar) e [Uma operação com várias mudanças faz-se numa transação](../05-integracao-com-o-python.md#uma-operação-com-várias-mudanças-faz-se-numa-transação).
+Rever: [A base diz o número da linha acabada de criar](../05-integracao-com-o-python.md#a-base-diz-o-número-da-linha-acabada-de-criar), [Uma operação com várias mudanças faz-se numa transação](../05-integracao-com-o-python.md#uma-operação-com-várias-mudanças-faz-se-numa-transação) e [Um erro da base chega ao utilizador como uma mensagem](../05-integracao-com-o-python.md#um-erro-da-base-chega-ao-utilizador-como-uma-mensagem).
 
 <details>
 <summary>Pista</summary>
@@ -182,9 +195,27 @@ O jogador precisa do número da equipa nova. O nome das equipas é `UNIQUE`, com
 
 ## Só os privilégios de que os programas precisam
 
-### Exercício 11: Um utilizador só para o torneio
+### Exercício 12: Um utilizador que só lê
 
-Os programas do torneio entram na base como `postgres`. Cria o utilizador `torneio_app`, com uma palavra-passe nova, e escreve o `torneio-privilegios.sql`, que lhe dá só os privilégios que os teus programas usam. Passa o `torneio.env` para o `torneio_app`.
+Os programas do torneio entram na base como `postgres`. Cria o utilizador `torneio_app`, com uma palavra-passe nova, e escreve o `torneio-privilegios.sql`, que lhe dá só o que o `torneio_resumo.py` usa. Corre-o no `psql` e passa o `torneio.env` para o `torneio_app`:
+
+| Como `torneio_app` | Resultado esperado |
+| --- | --- |
+| `torneio_resumo.py` | A resposta que dava com o `postgres` |
+| `torneio_calendario.py` | No fim do traceback, `permission denied for table partidas` |
+
+Rever: [O utilizador da base só pode o que o programa precisa](../05-integracao-com-o-python.md#o-utilizador-da-base-só-pode-o-que-o-programa-precisa).
+
+<details>
+<summary>Pista</summary>
+
+O `GRANT` só acrescenta. Se deste um privilégio a mais, tirá-lo do ficheiro não chega: reconstrói a base e corre o ficheiro outra vez.
+
+</details>
+
+### Exercício 13: Um utilizador para todos os programas
+
+Completa o `torneio-privilegios.sql`, para o `torneio_app` poder correr todos os teus programas do torneio, e mais nada.
 
 Reconstrói a base, com o `\i torneio.sql`, o `\i torneio-dados.sql` e o `\i torneio-privilegios.sql`, e corre os programas por esta ordem:
 
@@ -196,6 +227,8 @@ Reconstrói a base, com o `\i torneio.sql`, o `\i torneio-dados.sql` e o `\i tor
 | `torneio_desistencia.py`, com `Corujas` | `A equipa Corujas saiu do torneio.` |
 | no `psql`, aberto com `-U torneio_app`, `DELETE FROM partidas WHERE id = 1;` | `ERROR:  permission denied for table partidas` |
 | no mesmo `psql`, `UPDATE equipas SET nome = 'Ursos' WHERE id = 1;` | `ERROR:  permission denied for table equipas` |
+| `UPDATE jogadores SET nome_verdadeiro = 'Rui' WHERE id = 1;` | `ERROR:  permission denied for table jogadores` |
+| `INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id) VALUES ('2026-12-20', 1, 2);` | `ERROR:  permission denied for table partidas` |
 
 Rever: [O utilizador da base só pode o que o programa precisa](../05-integracao-com-o-python.md#o-utilizador-da-base-só-pode-o-que-o-programa-precisa).
 
@@ -210,7 +243,7 @@ Faz primeiro a lista: que tabelas lê cada programa, em que tabelas acrescenta, 
 
 ### Desafio 1: A partida que não existe
 
-O `torneio_resultado.py` diz que guardou o resultado da partida 99, que não existe, e deixa mudar o resultado de uma partida que já se jogou. Faz o programa recusar as duas, com uma frase para cada uma, sem mudar nada na base. Rever: o [exemplo guiado](../05-integracao-com-o-python.md#as-funções-do-repositório).
+O `torneio_resultado.py` diz que guardou o resultado da partida 99, que não existe, e deixa mudar o resultado de uma partida que já se jogou. Faz o programa recusar as duas, com uma frase para cada uma, sem mudar nada na base. Experimenta com a 99 e com a 1. O `torneio_correcao.py` continua a funcionar. Rever: o [exemplo guiado](../05-integracao-com-o-python.md#as-funções-do-repositório).
 
 ### Desafio 2: A lista pela ordem que o utilizador escolhe
 
@@ -220,8 +253,8 @@ Muda o `torneio_equipa.py` para perguntar também a ordem da lista, pelo nome no
 
 - O `torneio_repositorio.py` tem todo o SQL, e os programas não têm nenhum.
 - Nenhum valor escrito pelo utilizador entra no texto de uma consulta.
-- As mudanças do exercício 9 estão juntas num `ligacao.transaction()`, e as do exercício 10 também.
-- Com o servidor parado, os programas dos exercícios 6, 7, 9 e 10 escrevem a frase do exercício 8, e não um traceback.
+- Em cada um dos exercícios 9, 10 e 11, as mudanças estão juntas num `ligacao.transaction()`.
+- Com o servidor parado, os programas dos exercícios 6, 7 e 9 a 11 escrevem a frase do exercício 8, e não um traceback.
 - O `torneio.env` está no `.gitignore`, e nenhuma palavra-passe está nos ficheiros `.py`.
 - Os programas dão as respostas das tabelas, e as três linhas do exercício 5 estão no fim do `torneio_equipa.py`.
 - O `torneio_app` tem só os privilégios que os programas usam.
