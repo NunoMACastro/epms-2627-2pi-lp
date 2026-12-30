@@ -104,7 +104,7 @@ A mensagem diz que a referência à coluna `id` é ambígua: há um `id` nos Pok
 
 ### Três tabelas numa consulta
 
-Cada Pokémon aponta para uma espécie e para um treinador. Para a lista com os dois nomes, junta-se uma terceira tabela, com outro `JOIN`. Cada `JOIN` tem o seu `ON`. Com o `p.id`, o `e.nome` e o `t.nome` no `SELECT`, a resposta tem duas colunas com o mesmo nome no cabeçalho. São estas as duas primeiras linhas:
+Cada Pokémon aponta para uma espécie e para um treinador. Para a lista com os dois nomes, junta-se uma terceira tabela, com outro `JOIN`. Cada `JOIN` tem o seu `ON`. Com o número do Pokémon, o nome da espécie e o nome do treinador no `SELECT`, a resposta tem duas colunas com o mesmo nome no cabeçalho. São estas as duas primeiras linhas:
 
 ```text
  id |    nome    | nome
@@ -137,7 +137,23 @@ ORDER BY p.id;
 (8 rows)
 ```
 
-No guia do tema 03, esta tabela estava escrita à mão. Agora é a base que a faz. O primeiro `JOIN` junta a cada Pokémon a sua espécie, e o segundo junta a esse par o treinador. As ligações seguem as setas do modelo: dos Pokémon para as espécies e dos Pokémon para os treinadores.
+No guia do tema 03, esta tabela estava escrita à mão. Agora é a base que a faz. As ligações seguem as setas do modelo, dos Pokémon para as espécies e dos Pokémon para os treinadores:
+
+```mermaid
+flowchart LR
+    pokemon["pokemons: id 4, especie_id 5, treinador_id 2"] -- "especie_id = id" --> especie["especies: id 5, nome Starmie"]
+    pokemon -- "treinador_id = id" --> treinador["treinadores: id 2, nome Misty"]
+```
+
+O diagrama mostra o Pokémon 4, que aponta para uma linha de cada tabela. A consulta lê-se de cima para baixo, e cada `JOIN` junta mais colunas à mesma linha:
+
+| Até aqui | A linha do Pokémon 4 |
+| --- | --- |
+| `FROM pokemons AS p` | o Pokémon 4, com a espécie 5 e o treinador 2 |
+| `JOIN especies AS e ON p.especie_id = e.id` | e a espécie 5, o Starmie |
+| `JOIN treinadores AS t ON p.treinador_id = t.id` | e o treinador 2, a Misty |
+
+Cada Pokémon tem uma só espécie e um só treinador. Por isso, a resposta continua com oito linhas, uma por Pokémon.
 
 ### O JOIN com o WHERE e o ORDER BY
 
@@ -185,7 +201,20 @@ ORDER BY c.id;
 (4 rows)
 ```
 
-O `d` é a tabela dos treinadores vista como desafiantes, e o `l` a mesma tabela vista como líderes. Cada `ON` usa uma coluna diferente dos combates. No combate 4, o `d` encontra a Misty, e o `l` encontra o Brock, na mesma tabela.
+O `d` é a tabela dos treinadores vista como desafiantes, e o `l` a mesma tabela vista como líderes. É como se houvesse duas cópias dela, e cada `ON` procura na sua:
+
+```mermaid
+flowchart LR
+    combate["combates: id 4, desafiante_id 2, lider_id 3"] -- "desafiante_id = d.id" --> d["treinadores AS d: id 2, nome Misty"]
+    combate -- "lider_id = l.id" --> l["treinadores AS l: id 3, nome Brock"]
+```
+
+O diagrama segue o combate 4. Em cada entrada da tabela, só uma linha faz par:
+
+| Entrada | Condição do `ON` | No combate 4 | A linha que faz par |
+| --- | --- | --- | --- |
+| `treinadores AS d` | `c.desafiante_id = d.id` | 2 = 2 | a Misty |
+| `treinadores AS l` | `c.lider_id = l.id` | 3 = 3 | o Brock |
 
 ## Parte 2: As linhas sem par
 
@@ -618,6 +647,10 @@ O `ON` liga as colunas erradas, como em `ON p.id = t.id`. A consulta corre e dá
 ### `invalid reference to FROM-clause entry for table "pokemons"`
 
 A tabela tem um nome curto, e a consulta usa o nome inteiro, como em `SELECT pokemons.vida FROM pokemons AS p;`. Depois do `AS`, o nome curto é o único nome da tabela nessa consulta. A dica, `HINT`, diz qual é: escreve `p.vida`.
+
+### `table name "t" specified more than once`
+
+A mesma tabela entra duas vezes na consulta com o mesmo nome curto, como em `JOIN treinadores AS t ON c.desafiante_id = t.id JOIN treinadores AS t ON c.lider_id = t.id`. O PostgreSQL não sabe de qual das duas é o `t.nome`. Dá um nome a cada entrada, pelo papel que tem: `d` para o desafiante e `l` para o líder.
 
 ### O `GROUP BY` dá uma linha por cada linha da junção
 

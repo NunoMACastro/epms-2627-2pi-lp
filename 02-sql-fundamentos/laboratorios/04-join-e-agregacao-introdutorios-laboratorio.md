@@ -544,7 +544,6 @@ O `relatorios.sql` tem os onze relatórios, cada um com o resultado esperado, co
 2. Estás na base certa? No `psql`, o início da linha tem de começar por `ginasio`. Se for `pokemon`, sai com o `\q` e entra com `-d ginasio`.
 3. O início da linha tem um `-`, como `ginasio-#`? A consulta ainda não acabou, e o `psql` espera pelo resto. Escreve `;` e carrega em Enter.
 4. Guardaste o ficheiro? O `\i` corre o ficheiro como está guardado no disco.
-5. Já não te lembras de como se abre a pasta e o terminal? Está em [Preparar o projeto](01-modelo-relacional-e-postgresql-laboratorio.md#preparar-o-projeto), no laboratório do tema 01.
 
 ### Os resultados não batem com os comentários
 
@@ -568,7 +567,7 @@ O `psql` não encontrou o ficheiro na pasta do projeto. Escreve `\! ls` no `psql
 
 ### O terminal mostra `(END)` ou `:` na última linha
 
-A resposta é maior do que o terminal, e o `psql` mostra-a por páginas. Lê-a, carrega na barra de espaço para veres o resto e, no fim, em `q`. Ao carregares em `q`, a resposta sai do ecrã. Com o `\i`, isto repete-se em cada resposta grande. Para o `psql` mostrar tudo de seguida, escreve outra vez o `\pset pager off` do passo 4 de [Preparar o projeto](#preparar-o-projeto): dura só até saíres.
+Saíste do `psql` desde a preparação, e ele voltou a mostrar as respostas por páginas. Carrega em `q` e escreve outra vez o `\pset pager off` do passo 4 de [Preparar o projeto](#preparar-o-projeto). As outras teclas estão no [laboratório do tema 01](01-modelo-relacional-e-postgresql-laboratorio.md#o-terminal-mostra-end-ou--na-última-linha).
 
 ## Desafios
 

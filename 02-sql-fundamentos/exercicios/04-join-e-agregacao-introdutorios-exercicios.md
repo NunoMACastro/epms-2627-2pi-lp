@@ -96,6 +96,7 @@ Se a pergunta 2 te dá `(0 rows)`, corre a junção sem o `WHERE` e procura a li
 | 1. Quantos jogadores há? | 9 |
 | 2. Quanto durou a partida mais curta, e quanto durou a mais longa? | 45 e 90 |
 | 3. Quantos minutos se jogaram ao todo? | 265 |
+| 4. Quanto durou, em média, uma partida das que já se jogaram? | 66.25, com vários zeros a seguir |
 
 Rever: [As funções de agregação resumem uma coluna](../04-join-e-agregacao-introdutorios.md#as-funções-de-agregação-resumem-uma-coluna).
 
