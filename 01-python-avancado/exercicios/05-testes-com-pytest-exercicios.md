@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Testes de comportamento com pytest
 
-Praticas os testes com o pytest: escolher os casos que apanham os erros, testar as recusas, usar uma fixture e testar um erro antes de o corrigir. Os exercícios 1 a 8 são obrigatórios e fazem-se pela ordem, porque o 5 e o 7 continuam os testes que escreves no 2, no 3 e no 4. Se ainda não fizeste a [ficha do cartão de transportes](05-testes-com-pytest-exercicios-cartao.md), começa por ela, que tem um programa mais pequeno. Os ficheiros ficam numa pasta nova, `treino-com-testes`, fora da pasta do repositório dos alunos. As respostas por palavras ficam num só ficheiro, o `respostas.md`. Se o computador não tiver o pytest, instala-o como no passo 4 de [Preparar o projeto](../laboratorios/05-testes-com-pytest-laboratorio.md#preparar-o-projeto). Para rever: o [guia do tema](../05-testes-com-pytest.md) e o [laboratório](../laboratorios/05-testes-com-pytest-laboratorio.md).
+Praticas os testes com o pytest: escolher os casos que apanham os erros, testar as recusas, usar uma fixture e testar um erro antes de o corrigir. Os exercícios 1 a 8 são obrigatórios e fazem-se pela ordem, porque o 5 e o 7 continuam os testes que escreves no 2, no 3 e no 4. Se ainda não fizeste a [ficha do cartão de transportes](05-testes-com-pytest-exercicios-cartao.md), começa por ela, que tem um programa mais pequeno. Trabalhas numa pasta nova, `treino-com-testes`, fora da pasta do repositório dos alunos, e as respostas por palavras ficam no `respostas.md`. Para rever: o [guia do tema](../05-testes-com-pytest.md) e o [laboratório](../laboratorios/05-testes-com-pytest-laboratorio.md).
 
 ## O cenário
 

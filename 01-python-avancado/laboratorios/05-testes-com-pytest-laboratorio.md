@@ -173,7 +173,7 @@ Pões dois testes a falhar de propósito, um de cada vez, e decides pelas regras
 
    Falhou o teste do colega. Na linha `E`, o 50 é o que o código deu, e o 25 é o que o teste esperava. A secção `Captured stdout call` mostra o "É super eficaz!" do `calcular_dano`: o pytest guarda o que os testes escrevem e só o mostra quando um falha. Se aparecer um `NameError`, vê [`name 'PokemonPlanta' is not defined`](#nameerror-name-pokemonplanta-is-not-defined).
 
-3. Decide quem está errado, o teste ou o código. Está errado o teste. A mensagem do pytest só diz que o teste e o código não concordam: quem decide são as regras do jogo. A planta tem vantagem contra a água, e a vantagem dobra o ataque de 25, por isso as regras pedem 50, o que o código deu. Corrige o teste: a última linha passa a `assert dano == 50`. Corre outra vez `python3 -m pytest`. O que deves ver:
+3. O erro está no teste, e não no código. A mensagem do pytest só diz que o teste e o código não concordam: quem decide são as regras do jogo. A planta tem vantagem contra a água, e a vantagem dobra o ataque de 25, por isso as regras pedem 50, o que o código deu. Corrige o teste: a última linha passa a `assert dano == 50`. Corre outra vez `python3 -m pytest`. O que deves ver:
 
    ```text
    collected 2 items
