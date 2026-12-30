@@ -33,11 +33,11 @@ pokemon-sql/
 
 ## Preparar o projeto
 
-1. Na pasta onde guardas os trabalhos da disciplina, cria uma pasta nova, `pokemon-sql`. Não a cries dentro da pasta do repositório dos alunos, se a tiveres no computador. Abre-a no VS Code, com a opção `Open Folder...` do menu File. Abre um terminal no menu Terminal, com a opção New Terminal, e escreve `pwd`. O que deves ver: o caminho da tua pasta, a acabar em `pokemon-sql`.
+1. Na pasta onde guardas os trabalhos da disciplina, cria uma pasta nova, `pokemon-sql`, fora da pasta do repositório dos alunos. Abre-a no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `pokemon-sql`.
 
 2. Copia para a tua pasta três ficheiros da [versão 01 dos exemplos](../../exemplos/sql-fundamentos/pokemon/01-modelo-relacional-e-postgresql/): o `compose.yaml`, o `pokemon.sql` e o `.gitignore`. Se tens o repositório dos alunos no computador, copia-os de lá. Se não, abre cada um no GitHub e descarrega-o, com o botão Download raw file. Confirma os três nomes no painel Explorer. O do `.gitignore` começa por um ponto: se faltar, muda o nome do ficheiro. No Finder do macOS, os ficheiros que começam por um ponto estão escondidos, e o Cmd+Shift+ponto mostra-os. O `compose.yaml` diz ao Docker que servidor arrancar, o `pokemon.sql` cria as tabelas e os dados da base, e o `.gitignore` diz ao Git que ficheiros deixar de fora.
 
-3. Cria o ficheiro `.env`, que guarda a palavra-passe do servidor. Cria-o no painel Explorer. O nome é só `.env`, com o ponto no início. Escolhe uma palavra-passe só com letras e números, que não uses noutro sítio. Um `$`, por exemplo, faz o Docker cortá-la. Escreve esta linha, com a tua no lugar de `escolheUmaPalavraPasse`:
+3. Cria o ficheiro `.env`, que guarda a palavra-passe do servidor. O nome é só `.env`, com o ponto no início. Escolhe uma palavra-passe só com letras e números, que não uses noutro sítio. Um `$`, por exemplo, faz o Docker cortá-la. Escreve esta linha, com a tua no lugar de `escolheUmaPalavraPasse`:
 
    ```text
    POSTGRES_PASSWORD=escolheUmaPalavraPasse
@@ -235,7 +235,7 @@ Vês o tipo de dados de cada coluna com o `\d`. Rever: [Cada coluna tem um tipo 
     cidade | character varying(30) |           | not null |
    ```
 
-   O `id` é um número inteiro, e o `nome` e a `cidade` são textos com 30 caracteres no máximo. O `not null`, nas três, quer dizer que nenhuma pode ficar sem valor. Por baixo, há mais linhas, com outras regras da tabela. Se o terminal mostrar `(END)` ou `:` na última linha, a resposta não coube toda: carrega em espaço para veres o resto, e depois em `q` para voltares ao `pokemon=#`.
+   O `id` é um número inteiro, e o `nome` e a `cidade` são textos com 30 caracteres no máximo. O `not null`, nas três, quer dizer que nenhuma pode ficar sem valor. Por baixo, há mais linhas, com outras regras da tabela. Se o terminal mostrar `(END)` ou `:` na última linha, a resposta não coube toda: vê [O terminal mostra (END)](#o-terminal-mostra-end-ou--na-última-linha).
 
 2. Vê as colunas da tabela `combates`, com `\d combates`. O que deves ver, no início:
 
@@ -481,7 +481,7 @@ Falta a plica que fecha um texto, e o `psql` acha que tudo o que escreves ainda 
 
 ### O terminal mostra `(END)` ou `:` na última linha
 
-A resposta não coube no terminal, e o `psql` mostra-a página a página. Carrega em espaço para veres o resto, ou em `q` para voltares ao `pokemon=#`.
+A resposta não coube no terminal, e o `psql` mostra-a página a página. Carrega em espaço para veres o resto, ou em `q` para voltares ao início da linha. Ao carregares em `q`, a resposta sai do ecrã. Para o `psql` mostrar tudo de seguida, escreve `\pset pager off`, que dura até saíres.
 
 ### No pgAdmin, `password authentication failed for user "postgres"`
 

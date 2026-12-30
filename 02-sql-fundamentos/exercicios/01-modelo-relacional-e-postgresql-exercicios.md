@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Modelo relacional e ambiente PostgreSQL
 
-Praticas a leitura das tabelas, a escolha das colunas, os tipos de dados, o NULL, as chaves e o desenho das tabelas de um problema. Os exercícios 1 a 11 são obrigatórios. Os exercícios 1 a 7 fazem-se na base `pokemon` do laboratório, com o servidor a correr. Guarda tudo no `perguntas-tema-01.sql`, na pasta do projeto: as consultas, com o número de cada exercício, e as respostas por palavras em comentários. Os modelos dos exercícios 10 e 11 podem ficar lá ou no papel. Para rever: o [guia do tema](../01-modelo-relacional-e-postgresql.md) e o [laboratório](../laboratorios/01-modelo-relacional-e-postgresql-laboratorio.md).
+Praticas a leitura das tabelas, a escolha das colunas, os tipos de dados, o NULL, as chaves e o desenho das tabelas de um problema. Os exercícios 1 a 11 são obrigatórios. Os exercícios 1 a 7 fazem-se na base `pokemon` do laboratório. Guardas as consultas, com o número de cada exercício, e as respostas por palavras, em comentários, no `perguntas-tema-01.sql`, na pasta do projeto. Para rever: o [guia do tema](../01-modelo-relacional-e-postgresql.md) e o [laboratório](../laboratorios/01-modelo-relacional-e-postgresql-laboratorio.md).
 
 ## Perguntar à base dos Pokémon
 
@@ -97,7 +97,7 @@ Se vires mais do que uma alcunha em branco, o `psql` não te está a mostrar o N
 
 ## Desenhar as tabelas de um problema
 
-A escola organiza um torneio de um jogo de equipas, e quer guardá-lo numa base de dados. Estes dados servem aos exercícios 8, 9 e 11 e aos desafios:
+A escola organiza um torneio de um jogo de equipas, e quer guardá-lo numa base de dados. Estes dados servem aos exercícios 8, 9 e 11 e ao desafio 2:
 
 - Cada equipa tem um nome.
 - Cada jogador tem o nome com que joga, que é único no torneio, e o nome verdadeiro, e joga numa só equipa. Pode mudar o nome com que joga.
@@ -118,7 +118,7 @@ Rever: [A chave primária identifica cada linha](../01-modelo-relacional-e-postg
 
 ### Exercício 9: De que lado fica a chave
 
-Para cada par, faz a pergunta nos dois sentidos, diz em que tabela fica a chave estrangeira e dá um nome à coluna. Escreve as três respostas em comentários, uma linha por par. O primeiro está feito:
+Para cada par, faz a pergunta nos dois sentidos, diz em que tabela fica a chave estrangeira e dá um nome à coluna. O primeiro está feito:
 
 | Par | A pergunta, nos dois sentidos | A chave estrangeira |
 | --- | --- | --- |

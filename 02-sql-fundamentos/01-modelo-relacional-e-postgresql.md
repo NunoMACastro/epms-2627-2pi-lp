@@ -396,7 +396,7 @@ Cada caixa é uma tabela, com uma coluna por linha, as marcas `PK` e `FK` e a no
 <details>
 <summary>Para ires mais longe: a relação de muitos para muitos</summary>
 
-Há ligações com muitos dos dois lados. Um Pokémon aprende muitos golpes, e o mesmo golpe, como o Choque do Trovão, é aprendido por muitos Pokémon. A chave estrangeira não cabe em nenhuma das duas tabelas, porque de cada lado seria preciso uma lista. A solução é uma terceira tabela, com uma linha por cada golpe aprendido e uma chave estrangeira para cada lado:
+Há ligações com muitos dos dois lados. Um Pokémon aprende muitos golpes, e o mesmo golpe, como a Investida, é aprendido por muitos Pokémon. A chave estrangeira não cabe em nenhuma das duas tabelas, porque de cada lado seria preciso uma lista. A solução é uma terceira tabela, com uma linha por cada golpe aprendido e uma chave estrangeira para cada lado:
 
 ```text
 pokemons (id PK, especie_id FK -> especies, treinador_id FK -> treinadores, alcunha NULL, vida, ataque)
@@ -404,15 +404,15 @@ golpes (id PK, nome)
 golpes_aprendidos (id PK, pokemon_id FK -> pokemons, golpe_id FK -> golpes, data)
 ```
 
-Três linhas da tabela do meio, em que o golpe 1 é o Choque do Trovão:
+Três linhas da tabela do meio, em que o golpe 1 é a Investida:
 
 | id | pokemon_id | golpe_id | data |
 | ---: | ---: | ---: | --- |
-| 1 | 3 | 1 | 2026-11-04 |
-| 2 | 3 | 2 | 2026-11-12 |
-| 3 | 4 | 1 | 2026-11-12 |
+| 1 | 2 | 1 | 2026-11-04 |
+| 2 | 2 | 5 | 2026-11-12 |
+| 3 | 6 | 1 | 2026-11-12 |
 
-O Pokémon 3 tem dois golpes, nas linhas 1 e 2. O golpe 1 é de dois Pokémon, nas linhas 1 e 3.
+O Pokémon 2, o Bulbasaur, tem dois golpes, nas linhas 1 e 2. O golpe 1 é de dois Pokémon, o Bulbasaur e o Onix, nas linhas 1 e 3.
 
 A relação de muitos para muitos passa a ser duas de um para muitos. A tabela do meio guarda também o que é só da ligação, como a data em que o Pokémon aprendeu o golpe.
 
