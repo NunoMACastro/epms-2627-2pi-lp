@@ -59,25 +59,28 @@ def CartoesAAcabar(Cartoes):
 
 Reescreve-a de forma idiomática, com os nomes e os espaços do PEP 8.
 
+**c)** Escreve a função `ha_cartao(numero, cartoes)`, que diz se algum dos cartões da lista tem esse número. Por baixo da docstring, uma só linha, com o operador `in`.
+
 Escreve os testes destes casos:
 
 - os números dos três cartões são `[1111, 2222, 3333]`;
 - com os três cartões, os que estão a acabar são `[1111, 3333]`;
 - um cartão com 3 viagens não está a acabar;
-- com a lista vazia, as duas funções dão `[]`.
+- com a lista vazia, as duas primeiras funções dão `[]`;
+- com os três cartões, `ha_cartao(2222, cartoes)` dá `True`, e `ha_cartao(4444, cartoes)` dá `False`.
 
-Rever: [Uma list comprehension constrói uma lista](02-python-idiomatico-e-contratos.md#uma-list-comprehension-constrói-uma-lista) e [O PEP 8, o estilo comum do Python](02-python-idiomatico-e-contratos.md#o-pep-8-o-estilo-comum-do-python).
+Rever: [Uma list comprehension constrói uma lista](02-python-idiomatico-e-contratos.md#uma-list-comprehension-constrói-uma-lista), [O PEP 8, o estilo comum do Python](02-python-idiomatico-e-contratos.md#o-pep-8-o-estilo-comum-do-python) e [O operador in procura numa coleção](02-python-idiomatico-e-contratos.md#o-operador-in-procura-numa-coleção).
 
 <details>
 <summary>Pista</summary>
 
-Na alínea b), a list comprehension filtra e transforma ao mesmo tempo. O que entra na lista nova: o cartão, ou o número dele?
+Na alínea b), a list comprehension filtra e transforma ao mesmo tempo. O que entra na lista nova: o cartão, ou o número dele? Na c), o `in` compara o número com cada elemento de uma lista. Que lista tens só com números?
 
 </details>
 
-### Exercício 3: Duas perguntas ao cartão
+### Exercício 3: Três perguntas ao cartão
 
-Os dois métodos ficam no `Cartao`, cada um com uma docstring e, por baixo dela, uma só linha.
+Os três métodos ficam no `Cartao`, cada um com uma docstring e, por baixo dela, uma só linha.
 
 **a)** O `pode_carregar(viagens)` devolve `True` se um carregamento dessas viagens seria aceite, e `False` se seria recusado, sem mudar o cartão. Usa uma comparação encadeada. Os casos, a testar no `test_cartao.py`:
 
@@ -92,7 +95,14 @@ Os dois métodos ficam no `Cartao`, cada um com uma docstring e, por baixo dela,
 - com 1 viagem, dá `"Cartão 1234, viagens: 1"`;
 - sem viagens, dá `"Cartão 1234, sem viagens"`.
 
-Rever: [Comparações encadeadas](02-python-idiomatico-e-contratos.md#comparações-encadeadas) e [O operador condicional escolhe um de dois valores](02-python-idiomatico-e-contratos.md#o-operador-condicional-escolhe-um-de-dois-valores).
+**c)** A bilheteira bloqueia os cartões perdidos, e guarda os números deles numa lista. O `pode_viajar(bloqueados)` recebe essa lista e devolve `True` se o cartão tem viagens e não está bloqueado. Os casos, com o cartão 1234:
+
+- com 5 viagens e a lista `[1111, 2222]`, dá `True`;
+- com 5 viagens e a lista `[1111, 1234]`, dá `False`;
+- com 5 viagens e a lista vazia, dá `True`;
+- sem viagens e com a lista `[1111, 2222]`, dá `False`.
+
+Rever: [Comparações encadeadas](02-python-idiomatico-e-contratos.md#comparações-encadeadas), [O operador condicional escolhe um de dois valores](02-python-idiomatico-e-contratos.md#o-operador-condicional-escolhe-um-de-dois-valores) e [O operador in procura numa coleção](02-python-idiomatico-e-contratos.md#o-operador-in-procura-numa-coleção).
 
 <details>
 <summary>Pista</summary>
@@ -105,7 +115,7 @@ Na alínea a), escreve primeiro o intervalo dos pedidos aceites, em palavras. Qu
 
 ### Exercício 4: O contrato do cartão
 
-**a)** No `cartao.py`, anota o tipo de cada parâmetro e do valor devolvido em todos os métodos do `Cartao`, incluindo o construtor e os dois do exercício 3. No `bilheteira.py`, anota as duas funções do exercício 2. Os teus testes continuam a passar.
+**a)** No `cartao.py`, anota o tipo de cada parâmetro e do valor devolvido em todos os métodos do `Cartao`, incluindo o construtor e os três do exercício 3. No `bilheteira.py`, anota as três funções do exercício 2. Os teus testes continuam a passar.
 
 **b)** A anotação do `carregar` diz que as viagens são um número inteiro. Acrescenta ao `test_cartao.py` um teste para este caso: num cartão com 4 viagens, `carregar("10")` dá erro, e o cartão continua com 4. O teste confirma o erro com o `pytest.raises` e com a classe de exceção que o Python lança de facto.
 
@@ -194,36 +204,32 @@ Na alínea a), é o mesmo problema da escolha do líder, no exemplo guiado do gu
 
 </details>
 
-### Exercício 8: As validações de cada cartão
+### Exercício 8: O cartão que tem menos
 
-Uma validação, aqui, é uma passagem no autocarro, a chamada ao `validar`. Um colega quis que cada cartão contasse as suas. No `cartao.py`, antes da classe `Cartao`, escreveu:
+A bilheteira quer saber que cartão tem menos viagens, para avisar o dono. Um colega escreveu esta função, para uma lista com um cartão ou mais:
 
 ```python
-validacoes = 0
-
-
-def contar_validacao():
-    """Conta mais uma validação."""
-    validacoes = validacoes + 1
+def aviso_do_mais_vazio(cartoes):
+    """Devolve um texto com o cartão que tem menos viagens."""
+    menos = cartoes[0]
+    for cartao in cartoes:
+        if cartao.viagens < menos.viagens:
+            menos = cartao
+    return f"O cartão {cartao.numero} é o que tem menos: {menos.viagens} viagens."
 ```
 
-E, no fim do `validar`, acrescentou a linha `contar_validacao()`.
+Com os três cartões, devolve `"O cartão 3333 é o que tem menos: 0 viagens."`, e está certo. Com os mesmos três pela ordem contrária, o 3333, o 2222 e o 1111, devia devolver o mesmo texto, e não devolve. Também não dá erro nenhum.
 
-Experimenta a mudança, com os teus testes, e lê a mensagem do erro. Depois, tira a versão do colega, e muda o cartão para cada um contar as suas validações num atributo, `validacoes`, sem variáveis globais. Os casos:
+Copia a função para o fim do teu `bilheteira.py`, escreve os testes das duas ordens e vê falhar o segundo. Só depois corrige a causa, e junta à função as anotações.
 
-- um cartão novo tem 0 validações;
-- um cartão com 3 viagens, validado duas vezes, tem 2 validações;
-- uma validação recusada, num cartão sem viagens, não conta;
-- validar o cartão 1111 não muda as validações do cartão 2222.
-
-No fim do `cartao.py`, escreve o relatório do erro em três linhas de comentário: `# Caso:`, com o que fizeste e a mensagem que apareceu, `# Causa:` e `# Mudei:`.
+No fim do `bilheteira.py`, escreve o relatório do erro em três linhas de comentário: `# Caso:`, com o que devia dar e o que deu, `# Causa:` e `# Mudei:`.
 
 Rever: [O âmbito: onde cada nome existe](02-python-idiomatico-e-contratos.md#o-âmbito-onde-cada-nome-existe).
 
 <details>
 <summary>Pista</summary>
 
-Na função do colega, a linha da soma atribui um valor a `validacoes`. O que é que isso faz ao nome `validacoes`, dentro dela?
+A última linha da função corre depois do ciclo. Que cartão está em cada um dos dois nomes que ela usa, nessa altura?
 
 </details>
 
@@ -266,7 +272,7 @@ Uma comprehension olha para um cartão de cada vez. Esta soma precisa de se lemb
 
 - Todos os métodos do `Cartao` e todas as funções do `bilheteira.py` têm docstring e anotações.
 - O `test_cartao.py` e o `test_bilheteira.py` têm os casos que cada exercício pede, e `python3 -m pytest` passa sem falhas.
-- O `cartao.py` acaba com o relatório do exercício 8, em três linhas.
+- O `bilheteira.py` tem o relatório do exercício 8, em três linhas.
 - O `respostas.md` tem as respostas dos exercícios 1 e 5.
 - O `python3 cartao.py` mostra as mesmas seis linhas de antes.
 

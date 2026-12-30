@@ -505,7 +505,7 @@ O `pokemons_com_vida` é usado pelos dois `escolher_pokemon`: o do `Treinador` f
 2. Guardaste o ficheiro antes de correres? O Python e o pytest leem os ficheiros como estão no disco.
 3. O `experiencias.py` está na mesma pasta que o `ginasio.py` e o `pokemon.py`?
 4. Uma mudança partiu os testes e não sabes porquê? Compara as linhas que mudaste com as do passo onde estás, uma a uma. Mudaste uma coisa de cada vez, por isso o erro está na última mudança.
-5. Faltaste a uma aula, ou queres recomeçar? Faz [Preparar o projeto](#preparar-o-projeto) e refaz as fases anteriores à tua: cada uma muda poucas linhas. Para conferir o resultado de uma fase, a [paragem 3](#paragem-3) mostra os dois métodos do `Treinador`, e a [pasta 02 dos exemplos](../../exemplos/python-avancado/pokemon/02-python-idiomatico-e-contratos/) tem os ficheiros do fim.
+5. Paraste a meio, ou queres recomeçar? Faz [Preparar o projeto](#preparar-o-projeto) e refaz as fases anteriores à tua: cada uma muda poucas linhas. Para conferir o resultado de uma fase, a [paragem 3](#paragem-3) mostra os dois métodos do `Treinador`, e a [pasta 02 dos exemplos](../../exemplos/python-avancado/pokemon/02-python-idiomatico-e-contratos/) tem os ficheiros do fim.
 
 ### `import file mismatch`
 
