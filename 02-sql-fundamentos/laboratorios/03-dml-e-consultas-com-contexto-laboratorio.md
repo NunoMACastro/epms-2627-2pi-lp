@@ -631,7 +631,6 @@ O Ash e o Gary têm as medalhas novas. Numa transação, ou ficam todas as mudan
 2. Estás na base certa? No `psql`, o início da linha tem de começar por `ginasio`. Se for `pokemon`, sai com o `\q` e entra com `-d ginasio`.
 3. O início da linha tem um `*` ou um `!`? Estás dentro de uma transação. Fecha-a com `ROLLBACK;` antes de continuares, a não ser que o passo te mande fazer o `COMMIT`. Se o início da linha tiver também um `-`, como `ginasio-*#`, escreve primeiro `;` e carrega em Enter.
 4. Guardaste o ficheiro? O `\i` corre o ficheiro como está guardado no disco.
-5. Já não te lembras de como se abre a pasta e o terminal? Está em [Preparar o projeto](01-modelo-relacional-e-postgresql-laboratorio.md#preparar-o-projeto), no laboratório do tema 01.
 
 ### `duplicate key value violates unique constraint` ao correr o `dados.sql`
 
@@ -651,7 +650,7 @@ A consulta não tem o ponto e vírgula no fim, e o `psql` está à espera do res
 
 ### O terminal mostra `(END)` ou `:` na última linha
 
-A resposta é maior do que o terminal, e o `psql` mostra-a por páginas. Lê-a, carrega na barra de espaço para veres o resto e, no fim, em `q`. Ao carregares em `q`, a resposta sai do ecrã. Com o `\i`, isto repete-se em cada resposta grande. Para o `psql` mostrar tudo de seguida, escreve `\pset pager off`, que dura até saíres.
+A resposta é maior do que o terminal, e com o `\i` isto repete-se em cada resposta grande. Como se avança e como se desliga está no [laboratório do tema 01](01-modelo-relacional-e-postgresql-laboratorio.md#o-terminal-mostra-end-ou--na-última-linha).
 
 ### `current transaction is aborted, commands ignored until end of transaction block`
 

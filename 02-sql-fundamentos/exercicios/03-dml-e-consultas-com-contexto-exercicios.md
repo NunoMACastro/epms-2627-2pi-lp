@@ -2,11 +2,11 @@
 
 # Ficha de exercícios: DML e consultas com contexto
 
-Praticas as consultas com o `WHERE`, o `ORDER BY` e o `LIMIT`, e as mudanças dos dados, com transações. Os exercícios 1 a 16 são obrigatórios. Trabalhas na base `torneio`, no servidor do laboratório, e guardas tudo no `torneio-perguntas.sql`, na pasta do projeto, cada consulta e cada comando com o seu número num comentário, como `-- 1.2`. Para rever: o [guia do tema](../03-dml-e-consultas-com-contexto.md) e o [laboratório](../laboratorios/03-dml-e-consultas-com-contexto-laboratorio.md).
+Praticas as consultas com o `WHERE`, o `ORDER BY` e o `LIMIT`, e as mudanças dos dados, com transações. Os exercícios 1 a 17 são obrigatórios. Trabalhas na base `torneio`, no servidor do laboratório, e guardas tudo no `torneio-perguntas.sql`, na pasta do projeto, cada consulta e cada comando com o seu número num comentário, como `-- 1.2`. Para rever: o [guia do tema](../03-dml-e-consultas-com-contexto.md) e o [laboratório](../laboratorios/03-dml-e-consultas-com-contexto-laboratorio.md).
 
 ## O cenário
 
-O torneio da ficha do tema 02 cresceu: agora tem quatro equipas, oito jogadores e sete partidas. As tabelas são as três do cenário da ficha do tema 02, neste `torneio.sql`. As mesas e os prémios não fazem falta aqui:
+O torneio da ficha do tema 02 cresceu: agora tem quatro equipas, oito jogadores e sete partidas. As tabelas são as três do cenário da ficha do tema 02, neste `torneio.sql`. As outras tabelas dessa ficha não fazem falta aqui:
 
 ```sql
 -- torneio.sql: as tabelas da base torneio, com as regras do torneio.
@@ -81,9 +81,9 @@ INSERT INTO partidas (data, equipa_casa_id, equipa_fora_id, pontos_casa, pontos_
     ('2026-12-13', 4, 2, NULL, NULL, NULL);   -- 7, Águias contra Tubarões, por jogar
 ```
 
-Troca o conteúdo do teu `torneio.sql` e do teu `torneio-dados.sql` pelos destes dois blocos. Se ainda não tens a base `torneio`, cria-a com `CREATE DATABASE torneio;`. Entra nela e corre os dois ficheiros, por esta ordem.
+Guarda uma cópia do teu `torneio.sql` e do teu `torneio-dados.sql` com outro nome, porque são o trabalho da ficha do tema 02. Depois, troca o conteúdo dos dois pelos destes blocos. Se ainda não tens a base `torneio`, cria-a com `CREATE DATABASE torneio;`. Entra nela e corre os dois ficheiros, por esta ordem.
 
-Nos exercícios 1 a 9, escreves uma consulta para cada pergunta, e os resultados esperados são os da base acabada de construir. Os exercícios 10 a 16 mudam a base e fazem-se por ordem: corre cada comando no `psql` e copia-o depois para o ficheiro. Antes de voltares a correr o ficheiro inteiro, reconstrói a base.
+Nos exercícios 1 a 9, escreves uma consulta para cada pergunta, e os resultados esperados são os da base acabada de construir. Os exercícios 10 a 17 mudam a base e fazem-se por ordem: corre cada comando no `psql` e copia-o depois para o ficheiro. Antes de voltares a correr o ficheiro inteiro, reconstrói a base.
 
 ## Escolher as linhas
 
@@ -250,26 +250,16 @@ A partida de 12 de dezembro, Tubarões contra Raposas, acabou 8 a 11, com a vit�
 
 Rever: [O UPDATE muda as linhas que o WHERE escolhe](../03-dml-e-consultas-com-contexto.md#o-update-muda-as-linhas-que-o-where-escolhe) e [Antes de mudar, o mesmo WHERE num SELECT](../03-dml-e-consultas-com-contexto.md#antes-de-mudar-o-mesmo-where-num-select).
 
-### Exercício 13: A equipa que desiste
+### Exercício 13: O jogador que desiste
 
-a) O segundo jogador que inscreveste no exercício 10 desistiu do torneio. Apaga-o.
-
-b) A seguir, desistiu a equipa inteira. Apaga-a da base, com o jogador que lhe resta.
+O segundo jogador que inscreveste no exercício 10 desistiu do torneio. Apaga-o.
 
 | Comando | Resultado esperado |
 | --- | --- |
-| O teu `DELETE` da alínea a) | `DELETE 1` |
-| `SELECT * FROM equipas;`, no fim da alínea b) | 4 linhas, sem a tua equipa |
-| `SELECT * FROM jogadores;`, no fim da alínea b) | 8 linhas, sem os teus jogadores |
+| O teu `DELETE` | `DELETE 1` |
+| `SELECT * FROM jogadores;` | 9 linhas, sem esse jogador |
 
 Rever: [O DELETE apaga linhas](../03-dml-e-consultas-com-contexto.md#o-delete-apaga-linhas).
-
-<details>
-<summary>Pista</summary>
-
-Se a base recusar, lê o `DETAIL`: ele diz que tabela ainda aponta para a tua equipa.
-
-</details>
 
 ## Experimentar sem estragar
 
@@ -279,9 +269,9 @@ Dentro de uma transação, apaga todos os jogadores, vê a tabela vazia e desfaz
 
 | Comando | Resultado esperado |
 | --- | --- |
-| O teu `DELETE` | `DELETE 8` |
+| O teu `DELETE` | `DELETE 9` |
 | `SELECT * FROM jogadores;`, antes de desfazeres | `(0 rows)` |
-| `SELECT * FROM jogadores;`, no fim | 8 linhas |
+| `SELECT * FROM jogadores;`, no fim | 9 linhas |
 
 Rever: [Uma transação deixa desfazer as mudanças](../03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças).
 
@@ -310,7 +300,7 @@ O `kiko` muda das Raposas para as Águias, e a `faisca`, Sara Melo, entra para o
 
 | Comando | Resultado esperado |
 | --- | --- |
-| `SELECT nome_no_jogo, equipa_id FROM jogadores WHERE nome_no_jogo IN ('kiko', 'faisca');`, depois de voltares a entrar | 2 linhas: o `kiko` na equipa 4 e a `faisca` na equipa 1 |
+| `SELECT nome_no_jogo, equipa_id FROM jogadores WHERE equipa_id IN (1, 4);`, depois de voltares a entrar | 5 linhas: o `raio` e a `faisca` na equipa 1, e o `kiko`, o `sombra` e a `nina` na equipa 4 |
 
 Rever: [Uma transação deixa desfazer as mudanças](../03-dml-e-consultas-com-contexto.md#uma-transação-deixa-desfazer-as-mudanças) e [Um erro a meio desfaz a transação inteira](../03-dml-e-consultas-com-contexto.md#um-erro-a-meio-desfaz-a-transação-inteira).
 
@@ -321,11 +311,29 @@ Se as mudanças desapareceram quando saíste, a transação ficou por fechar.
 
 </details>
 
+### Exercício 17: A equipa que desiste
+
+A equipa que inscreveste no exercício 10 desistiu. Apaga-a da base, com o jogador que lhe resta: ou saem os dois, ou não sai nenhum.
+
+| Comando | Resultado esperado |
+| --- | --- |
+| `SELECT * FROM equipas;`, no fim | 4 linhas, sem a tua equipa |
+| `SELECT * FROM jogadores;`, no fim | 9 linhas, sem os teus jogadores e com a `faisca` |
+
+Rever: [O DELETE apaga linhas](../03-dml-e-consultas-com-contexto.md#o-delete-apaga-linhas) e [Um erro a meio desfaz a transação inteira](../03-dml-e-consultas-com-contexto.md#um-erro-a-meio-desfaz-a-transação-inteira).
+
+<details>
+<summary>Pista</summary>
+
+Se a base recusar, lê o `DETAIL`: ele diz que tabela ainda aponta para a tua equipa.
+
+</details>
+
 ## Desafios
 
 ### Desafio 1: As partidas mais longas
 
-Na base como ficou no fim do exercício 16, quais são as duas partidas que duraram mais tempo? Escreve a consulta e confirma que a resposta não traz partidas por jogar. Explica num comentário o que acontece sem esse cuidado.
+Na base como ficou no fim do exercício 17, quais são as duas partidas que duraram mais tempo? Escreve a consulta e confirma que a resposta não traz partidas por jogar. Explica num comentário o que acontece sem esse cuidado.
 
 ### Desafio 2: Do SQL Server para o PostgreSQL
 
@@ -343,8 +351,8 @@ Que jogadores têm um nome no jogo com quatro caracteres, nem mais nem menos? A 
 
 ## Critérios de conclusão
 
-- O `torneio-perguntas.sql` tem as consultas dos exercícios 1 a 9 e os comandos dos exercícios 10 a 16, cada um com o seu número.
+- O `torneio-perguntas.sql` tem as consultas dos exercícios 1 a 9 e os comandos dos exercícios 10 a 17, cada um com o seu número. Nos exercícios 14 a 17, estão lá o `BEGIN` e o `COMMIT` ou o `ROLLBACK`.
 - As consultas dos exercícios 1 a 9 dão os resultados das tabelas, numa base acabada de construir pelo `torneio.sql` e pelo `torneio-dados.sql`.
-- No fim do exercício 16, a base tem as quatro equipas do cenário, nove jogadores e sete partidas, e a partida 2 tem o resultado do exercício 12.
+- No fim do exercício 17, a base tem as quatro equipas do cenário, nove jogadores e sete partidas, e a partida 2 tem o resultado do exercício 12.
 
 ![Rodapé](../../imagens/rodape.png)
