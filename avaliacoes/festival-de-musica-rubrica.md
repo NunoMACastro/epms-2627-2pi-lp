@@ -4,13 +4,44 @@
 
 ## Para que serve
 
-Esta é a grelha da avaliação prática de SQL, o festival de música, cujo enunciado recebes na primeira sessão da avaliação. Diz-te, antes da avaliação, o que vai ser observado no teu trabalho e o que distingue cada nível. Não diz qual é a consulta certa nem qual é o resultado, porque isso é o que tens de construir. Por isso não tem respostas, consultas nem resultados.
+Esta é a grelha da avaliação prática de SQL, o festival de música. Recebes o enunciado na primeira sessão. A grelha diz-te já o que o professor vai ver no teu trabalho e o que distingue cada nível. Não tem consultas nem resultados, porque isso é o que vais construir.
 
-A avaliação é a avaliação prática de duas UFCD ao mesmo tempo, e cada parte vale 40% da classificação da sua UFCD. A Parte A é descrita pelos sete critérios da UFCD 10788, Fundamentos da linguagem SQL. A Parte B é descrita pelos sete critérios da UFCD 0814, Programação em linguagem SQL avançada. Uma parte não conta para a outra. Um erro na Parte A não baixa a Parte B, e é por isso que todos começam a Parte B com o mesmo esquema base. A classificação de cada UFCD sai do conjunto dos níveis da sua parte, pelo juízo do professor, sem fórmula.
+A avaliação faz-se em três sessões. Na primeira, fazes a Parte A e começas a Parte B. Na segunda, acabas a Parte B. Na terceira, recebes o retorno. As perguntas sobre o teu trabalho fazem-se durante a avaliação e na última sessão.
+
+A mesma avaliação conta para duas UFCD:
+
+- a Parte A é a avaliação prática da UFCD 10788, Fundamentos da linguagem SQL;
+- a Parte B é a avaliação prática da UFCD 0814, Programação em linguagem SQL avançada.
+
+Cada parte vale 40% da classificação da sua UFCD, e uma não conta para a outra. Se errares na Parte A, a Parte B não desce. Por isso, todos começam a Parte B com as mesmas tabelas, as do esquema base. A nota de cada parte sai dos níveis dos sete critérios dela, todos juntos. É o professor que a decide, sem fórmula.
+
+## O que convém saber antes
+
+Para a Parte A, revê isto:
+
+| Convém saberes | Onde está |
+| --- | --- |
+| Passar uma regra escrita em português para uma restrição da tabela | [As regras que a base garante](../02-sql-fundamentos/02-ddl-e-integridade.md#parte-2-as-regras-que-a-base-garante) |
+| Criar as tabelas por uma ordem que funciona | [A ordem das tabelas segue as chaves estrangeiras](../02-sql-fundamentos/02-ddl-e-integridade.md#a-ordem-das-tabelas-segue-as-chaves-estrangeiras) |
+| Prever se a base aceita uma linha, e porquê | [Prever o que a base aceita](../02-sql-fundamentos/02-ddl-e-integridade.md#prever-o-que-a-base-aceita) |
+| Ver com um `SELECT` as linhas que vais mudar ou apagar, e usar uma transação | [Mudar e apagar dados](../02-sql-fundamentos/03-dml-e-consultas-com-contexto.md#parte-4-mudar-e-apagar-dados) e [Experimentar sem estragar](../02-sql-fundamentos/03-dml-e-consultas-com-contexto.md#parte-5-experimentar-sem-estragar) |
+| Encontrar os valores em falta | [O IS NULL encontra o que não tem valor](../02-sql-fundamentos/03-dml-e-consultas-com-contexto.md#o-is-null-encontra-o-que-não-tem-valor) |
+| Juntar tabelas, contar por grupo e prever quantas linhas saem | [As linhas sem par](../02-sql-fundamentos/04-join-e-agregacao-introdutorios.md#parte-2-as-linhas-sem-par) e [Contar e resumir](../02-sql-fundamentos/04-join-e-agregacao-introdutorios.md#parte-3-contar-e-resumir) |
+| Passar um valor à consulta como parâmetro, em Python | [Os valores entram como parâmetros](../02-sql-fundamentos/05-integracao-com-o-python.md#parte-2-os-valores-entram-como-parâmetros) |
+
+Para a Parte B, convém saberes:
+
+- escrever uma consulta por partes, com uma CTE ou uma subconsulta;
+- classificar linhas com uma função de janela, mesmo com empates;
+- fazer uma operação inteira numa transação, que acaba em `COMMIT` ou em `ROLLBACK`;
+- explicar o que duas sessões veem uma da outra, com os bloqueios e os níveis de isolamento;
+- medir uma consulta antes e depois de criares um índice, e ler o plano.
+
+Nas perguntas e nas pequenas alterações, podem aparecer também [o desenho de um modelo](../02-sql-fundamentos/01-modelo-relacional-e-postgresql.md#o-modelo-desenha-se-antes-das-tabelas), [o `HAVING`](../02-sql-fundamentos/04-join-e-agregacao-introdutorios.md#o-having-escolhe-os-grupos) e as vistas.
 
 ## Os níveis
 
-Cada critério tem quatro níveis, descritos por palavras. Os critérios não têm pesos entre si, e os níveis não se convertem automaticamente numa nota.
+Cada critério tem quatro níveis, descritos por palavras. Os critérios não têm pesos, e nenhum nível corresponde a uma nota certa.
 
 | Nível | Quer dizer |
 | --- | --- |
@@ -19,17 +50,26 @@ Cada critério tem quatro níveis, descritos por palavras. Os critérios não t�
 | Funcional | A competência aparece completa e sem ajuda, nos casos esperados e nos limites relevantes, e o trabalho mostra que verificaste o que fizeste |
 | Autónomo | Além de funcional, explicas as tuas escolhas e os limites da tua solução, e consegues adaptá-la a um requisito novo, sem sair da matéria dada |
 
-Os níveis descrevem o que se observou e não são notas. "Não demonstrado" quer dizer que desta vez não se viu, e não que não sejas capaz.
+"Não demonstrado" quer dizer que desta vez não o mostraste, e não que não sejas capaz.
 
-Um nível aplica-se assim.
+## Como se decide o nível
 
-- O nível de cada critério sai do conjunto das evidências, e não da média delas, nem da quantidade de texto, da apresentação ou da rapidez. Uma tarefa a meio é descrita pelo que mostra.
-- Funcional quer dizer sem ajuda. Uma ajuda do professor que vá além de esclarecer o enunciado, mesmo uma só pista, põe o critério, no máximo, em com apoio.
-- Um erro de sintaxe não esconde o raciocínio: uma explicação certa conta, mesmo que a consulta não tenha corrido. Mas uma consulta que não correu não pode ser descrita como verificada. Um resultado que não foi copiado do psql não conta como evidência de que a consulta funciona.
-- Um critério sem evidência nenhuma fica em não demonstrado, com a nota de que não houve evidência, e não como um erro.
-- Se não conseguires explicar nem alterar o código que entregaste, o professor marca uma nova verificação, individual, antes de usar essa evidência. Se a nova verificação também não mostrar que sabes explicar o teu código, o professor decide o nível desse critério com o que viu.
-- Quem precisou do esquema base durante a tarefa A1 fica, no critério Esquema e integridade, no máximo em com apoio. O esquema base é uma ajuda que vai além de esclarecer o enunciado. O nível sai do que tinha feito até aí. Os outros critérios da Parte A são descritos normalmente, porque o esquema base não resolve as outras tarefas. O esquema base que todos recebem no início da Parte B não muda a descrição da Parte A, que é avaliada tal como foi entregue.
-- Na Parte B, as medições e os planos são os do teu computador, e por isso não há números certos a acertar. O que se observa é se mediste da forma pedida e se a conclusão bate com o que mediste.
+Para decidir o nível de um critério, o professor olha para tudo o que fizeste, e não faz uma média. Não contam a quantidade de texto, a apresentação nem a rapidez.
+
+| Se isto acontecer | O que muda para ti |
+| --- | --- |
+| Pedes que te esclareçam o enunciado | Nada |
+| O professor dá-te uma ajuda maior do que essa, mesmo que seja só uma pista | O critério fica, no máximo, em "com apoio" |
+| Precisas do esquema base na A1, a tarefa das tabelas | O critério "Esquema e integridade" fica, no máximo, em "com apoio", e conta o que tinhas feito até aí. Os outros critérios da Parte A não mudam |
+| Uma consulta não corre, mas explicas bem o que ela devia fazer | A explicação conta. A consulta não conta como verificada |
+| Escreves um resultado que não copiaste do `psql` | Esse resultado não prova que a consulta funciona |
+| Deixas uma tarefa a meio | Conta o que lá está |
+| Não há nada no teu trabalho sobre um critério | Fica em "não demonstrado", com a nota de que não havia nada para ver. Não conta como um erro |
+| Não consegues explicar nem alterar o código que entregaste | O professor marca outra conversa, só contigo, antes de contar com esse código. Se também aí não o souberes explicar, decide o nível com o que viu |
+
+O esquema base que todos recebem no início da Parte B não mexe na tua Parte A, que conta tal como a entregaste.
+
+Na Parte B, os tempos e os planos são os do teu computador, e não há números certos. Conta se mediste como o enunciado pede e se a tua conclusão bate com o que mediste.
 
 ## Os critérios
 
@@ -85,35 +125,9 @@ Um nível aplica-se assim.
 
 Em ambas as partes, a ordem das previsões e dos resultados vê-se nos ficheiros de respostas. Cada previsão está escrita ao lado do que o psql respondeu, e as previsões que falharam ficam, com o que aconteceu.
 
-## Relação com o módulo
-
-Cada critério observa competências do módulo respetivo, tal como o referencial as descreve.
-
-### Parte A, UFCD 10788
-
-- Esquema e integridade observa a competência de criar tabelas com os tipos e as restrições adequados, e a de explicar a ordem de criação por causa das chaves estrangeiras. Observa também a competência de provocar violações das restrições e perceber que se aplicam a qualquer inserção. E observa a de relacionar tabela, linha, coluna, tipo, chaves e NULL com o domínio.
-- Inserir, alterar e apagar dados observa a competência de inserir dados que respeitam as restrições. Observa também a competência de antecipar as linhas que um `UPDATE` abrange e as que um `DELETE` abrange, com a transação que se desfaz.
-- Consultas, número de linhas e valores em falta observa a competência de formular consultas para perguntas concretas e conferir filtros e o número de linhas. Observa também a competência de construir condições com operadores e `IS NULL`, e a de ordenar resultados.
-- Consulta parametrizada em Python observa a competência de executar uma consulta parametrizada a partir de Python, e a de distinguir o comando, os parâmetros e os resultados.
-- Verificação observa a competência de prever e conferir o que um comando abrange antes de o executar, e a de conferir o número de linhas.
-- Organização e legibilidade observa a competência de ler e escrever SQL explícito.
-- Explicação individual confirma as competências dos outros critérios.
-
-### Parte B, UFCD 0814
-
-- Consultas compostas observa a competência de escrever SQL legível, conferindo o número de linhas e os resultados, com uma CTE ou uma subconsulta. A parte da consulta parametrizada não se observa nesta consulta.
-- Funções analíticas observa a competência de construir classificações conservando as linhas, com funções de janela, incluindo os empates e as partições. Observa também a competência de comparar o resultado com um agrupamento. As funções que comparam com a linha anterior ou seguinte não se observam.
-- Transação observa a competência de implementar uma operação de negócio atómica em SQL e a de demonstrar o `COMMIT`, a falha e o `ROLLBACK`.
-- Concorrência, isolamento e esperas entre sessões observa a competência de executar operações concorrentes em duas sessões, com uma sequência que se repete, e a de explicar a estratégia de consistência. Observa também a competência de comparar níveis de isolamento e a de identificar a operação que espera e porquê.
-- Índice, plano e medição observa a competência de medir uma consulta correta, formular uma hipótese de melhoria, comparar planos e tempos repetidos e justificar os custos. Observa também a competência de escolher um índice a partir da consulta e da proporção de linhas que ela procura. E observa a de ler os planos de execução e distinguir estimativas de tempos medidos.
-- Organização e legibilidade observa a competência de escrever SQL legível.
-- Explicação individual confirma as competências dos outros critérios.
-
-O desenho da base observa-se numa pergunta da conversa, e o agrupamento com condição (`HAVING`) e as vistas em pequenas alterações. O Transact-SQL e as consultas hierárquicas observam-se nas verificações formativas de cada tema, sem nota.
-
 ## Nova oportunidade
 
-Para cada critério, o professor regista a evidência observada, a ajuda dada, o nível e o passo seguinte. Esse registo fica no sistema da escola, e nunca no repositório. Na terceira aula, recebes o retorno de cada critério, com o nível e uma frase sobre o que falta mostrar.
+Na terceira sessão, o professor diz-te o nível de cada critério e, numa frase, o que ainda te falta mostrar. O que ele regista sobre o teu trabalho, com a ajuda que te deu, fica no sistema da escola, e nunca no repositório.
 
 Se não demonstrares um critério, o professor decide, caso a caso, como o podes recuperar, conforme a tua situação.
 
