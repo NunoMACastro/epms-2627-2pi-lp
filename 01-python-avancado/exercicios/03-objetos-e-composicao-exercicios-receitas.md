@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Objetos, composição e comportamento no livro de receitas
 
-Programas um livro de receitas e decides tu como escrever cada regra, como na [ficha dos karts](03-objetos-e-composicao-exercicios-karts.md). Tem um só exercício, obrigatório. É um trabalho individual, para fazeres em casa: escreves o programa num só ficheiro e entregas-o ao professor pelo meio que ele indicar. Conta como a ficha dos karts, para as atitudes e valores, a autonomia e o empenho. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
+Programas um livro de receitas e decides tu como escrever cada regra, como na [ficha dos karts](03-objetos-e-composicao-exercicios-karts.md). Tem um só exercício, obrigatório. É um trabalho individual, para fazeres em casa: escreves o programa num só ficheiro e entrega-lo ao professor pelo meio que ele indicar. Conta como a ficha dos karts, para as atitudes e valores, a autonomia e o empenho. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
 
 ## Exercício 1: O livro de receitas
 

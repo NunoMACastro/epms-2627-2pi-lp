@@ -2,7 +2,7 @@
 
 # Ficha de exercícios: Objetos, composição e comportamento no Grande Prémio de Karts
 
-Juntas num só programa, um jogo de corridas de karts, o que treinaste por partes na [ficha principal do tema](03-objetos-e-composicao-exercicios.md), e decides tu como escrever cada regra do jogo. Tem um só exercício, obrigatório. Escreves o programa num só ficheiro, por exemplo `karts.py`, e entregas-o ao professor. Conta para as atitudes e valores, a autonomia e o empenho, e não para a avaliação prática. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
+Juntas num só programa, um jogo de corridas de karts, o que treinaste por partes na [ficha principal do tema](03-objetos-e-composicao-exercicios.md), e decides tu como escrever cada regra do jogo. Tem um só exercício, obrigatório. Escreves o programa num só ficheiro, por exemplo `karts.py`, e entrega-lo ao professor. Conta para as atitudes e valores, a autonomia e o empenho, e não para a avaliação prática. Para rever: o [guia do tema](../03-objetos-e-composicao.md) e o [laboratório](../laboratorios/03-objetos-e-composicao-laboratorio.md).
 
 ## Exercício 1: Grande Prémio de Karts
 

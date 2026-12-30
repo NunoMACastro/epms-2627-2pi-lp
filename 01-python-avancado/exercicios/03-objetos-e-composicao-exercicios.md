@@ -448,9 +448,32 @@ Compara com a linha do `combater` que cria um `Combate`.
 
 </details>
 
-### Exercício 10: Tirar um Pokémon da equipa
+### Exercício 10: Pokémon que entram e saem
 
-Num ficheiro novo, com a importação `from pokemon import PokemonFogo, PokemonPlanta` no início, copia outra vez a classe `Treinador` da parte 4 do guia, sem a Pokédex do exercício 9. Acrescenta-lhe o método `libertar(pokemon)`. Se o Pokémon estiver na equipa, o método tira-o de lá e escreve "Ash liberta Charmander.", com o nome do treinador e o do Pokémon. Se não estiver, não tira nada e escreve "Charmander não está na equipa de Ash.". O que conta é o próprio Pokémon, e não o nome: outro Charmander não está na equipa.
+**a)** Nos jogos, podes deixar Pokémon numa creche, e eles continuam a ser teus. Num ficheiro novo, com a importação `from pokemon import PokemonFogo, PokemonPlanta` no início, escreve a classe `Creche`. Tem a lista `hospedes`, que começa vazia, o método `deixar(pokemon)`, que guarda nela o Pokémon que recebe, e o método `quantos()`, que devolve quantos lá estão.
+
+Linhas de teste, no fim do ficheiro:
+
+```python
+charmander = PokemonFogo("Charmander", 90, 40)
+creche = Creche()
+creche.deixar(charmander)
+creche.deixar(PokemonPlanta("Bulbasaur", 110, 25, 20))
+print(creche.quantos())
+charmander.vida = 60
+print(creche.hospedes[0].vida)
+print(Creche().quantos())
+```
+
+O teste deve mostrar:
+
+```text
+2
+60
+0
+```
+
+**b)** Noutro ficheiro, com a mesma importação, copia outra vez a classe `Treinador` da parte 4 do guia, sem a Pokédex do exercício 9. Acrescenta-lhe o método `libertar(pokemon)`. Se o Pokémon estiver na equipa, o método tira-o de lá e escreve "Ash liberta Charmander.", com o nome do treinador e o do Pokémon. Se não estiver, não tira nada e escreve "Charmander não está na equipa de Ash.". O que conta é o próprio Pokémon, e não o nome: outro Charmander não está na equipa.
 
 Linhas de teste, no fim do ficheiro:
 
@@ -482,7 +505,7 @@ Rever: [Agregação: o todo reúne partes que existem por si](../03-objetos-e-co
 <details>
 <summary>Pista</summary>
 
-O que faz o `remove` a um valor que não está na lista?
+Na alínea b), o que faz o `remove` a um valor que não está na lista?
 
 </details>
 
@@ -618,6 +641,20 @@ tratar(pikachu, [Pedra(), Baga("Baga Oran", 10)])
 Pikachu olha para a pedra.
 Pikachu come a Baga Oran.
 Pikachu tem 110/150 de vida.
+```
+
+**c)** Escreve uma classe nova, `Veneno`, que também se possa usar num Pokémon: tira-lhe 5 de vida. Com mais esta linha no fim do ficheiro:
+
+```python
+tratar(pikachu, [Veneno(), Pedra()])
+```
+
+aparece, por baixo do que já aparecia:
+
+```text
+Pikachu fica envenenado.
+Pikachu olha para a pedra.
+Pikachu tem 105/150 de vida.
 ```
 
 Rever: [Duck typing: o que conta é o comportamento](../03-objetos-e-composicao.md#duck-typing-o-que-conta-é-o-comportamento) e [Quando o objeto não tem o que é preciso](../03-objetos-e-composicao.md#quando-o-objeto-não-tem-o-que-é-preciso).
