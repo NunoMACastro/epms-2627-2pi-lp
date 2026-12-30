@@ -551,7 +551,7 @@ A base não é a que o `dados.sql` constrói: ficou com mudanças do tema 03, ou
 
 ### `missing FROM-clause entry for table "p"`
 
-A consulta usa um nome curto que não foi dado, como o `p.id` sem o `AS p` a seguir a `pokemons`, ou que só entra num `JOIN` mais abaixo. Confirma que cada nome curto do `SELECT`, do `ON` e do `WHERE` está dado no `FROM` ou num `JOIN` que vem antes dele.
+A consulta usa um nome curto que não foi dado, como o `p.id` sem o `AS p` a seguir a `pokemons`. Ou um `ON` usa um nome que só entra num `JOIN` mais abaixo. Confirma que cada nome curto está dado no `FROM` ou num `JOIN`. Os de um `ON` têm de estar dados no `FROM`, nesse `JOIN` ou num de cima.
 
 ### `syntax error at or near "SELECT"`
 

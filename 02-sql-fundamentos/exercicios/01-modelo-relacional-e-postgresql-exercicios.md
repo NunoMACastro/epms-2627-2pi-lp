@@ -148,7 +148,7 @@ Rever: [O modelo desenha-se antes das tabelas](../01-modelo-relacional-e-postgre
 
 ### Exercício 11: O modelo do torneio
 
-Desenha o modelo relacional do torneio, com as tabelas e as colunas de cada uma. Marca a chave primária e as chaves estrangeiras de cada tabela, e as colunas que podem ficar sem valor. O modelo tem de conseguir guardar o exemplo do enunciado e mais uma partida, que as mesmas equipas jogaram a 19 de dezembro e acabou 6 a 10. Os 13 a 9 da primeira não se perdem.
+Desenha o modelo relacional do torneio, com as tabelas e as colunas de cada uma. Marca a chave primária e as chaves estrangeiras de cada tabela, e as colunas que podem ficar sem valor. O modelo tem de conseguir guardar o exemplo do enunciado e mais uma partida, a de 19 de dezembro, Raposas contra Tubarões, que acabou 6 a 10. Os 13 a 9 da primeira não se perdem.
 
 Rever: [Exemplo guiado: o modelo do ginásio](../01-modelo-relacional-e-postgresql.md#exemplo-guiado-o-modelo-do-ginásio).
 

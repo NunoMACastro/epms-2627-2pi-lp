@@ -774,7 +774,7 @@ O servidor está parado, ou o Python não encontrou a porta no `.env`. Se a mens
 
 ### `password authentication failed for user`
 
-A palavra-passe do `PGPASSWORD` não é a do utilizador do `PGUSER`. Com o `postgres`, é a mesma do `POSTGRES_PASSWORD`; com o `ginasio_app`, é a do `\password` da fase 9. Se não te lembras dela, dá-lhe outra com o `\password ginasio_app`, como `postgres`.
+A palavra-passe do `PGPASSWORD` não é a do utilizador do `PGUSER`. Com o `postgres`, é a mesma do `POSTGRES_PASSWORD`; com o `ginasio_app`, é a do `\password` da fase 9. Se não te lembras dela, inventa outra: entra no `psql` com o utilizador `postgres` e escreve `\password ginasio_app`.
 
 ### `permission denied for table`
 
@@ -792,9 +792,9 @@ O Ash já tem um Pokémon com essa alcunha, de uma captura anterior. Escreve out
 
 Falta a vírgula num tuplo de um só valor, como em `(especie)`. Sem ela, os parênteses não fazem um tuplo, e o `execute` recebe só o valor. Escreve `(especie,)`, guarda e corre outra vez.
 
-### `syntax error at or near "python3"`
+### Escreves o `python3` e aparece `ginasio-#`
 
-Escreveste o comando do Python dentro do `psql`. Sai com `\q` e corre-o no terminal normal.
+Escreveste o comando do Python dentro do `psql`, que ficou à espera de um `;`. Sai com `\q` e corre o comando no terminal normal. Se chegaste a escrever o `;`, apareceu `syntax error at or near "python3"`: a causa é a mesma.
 
 ## Desafios
 
