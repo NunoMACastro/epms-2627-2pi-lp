@@ -124,7 +124,7 @@ Faz as perguntas pela ordem: o texto é JSON, é uma lista, e cada elemento dela
 
 ## Uma janela
 
-### Exercício 5: A janela que valida sozinha
+### Exercício 5: A janela que não muda
 
 Um colega escreveu a janela de um cartão com 3 viagens. Guarda-a no `cartoes/janela.py`:
 
@@ -142,17 +142,18 @@ class JanelaDoCartao:
     def __init__(self, raiz, cartao):
         """Cria os elementos na raiz e mostra as viagens do cartão."""
         self.cartao = cartao
+        self.texto = f"Viagens: {cartao.viagens}"
         raiz.title(f"Cartão {cartao.numero}")
         self.etiqueta = tk.Label(raiz, text="")
         self.etiqueta.pack(padx=60, pady=10)
         self.mensagem = tk.Label(raiz, text="", wraplength=380)
         self.mensagem.pack(pady=10)
-        tk.Button(raiz, text="Validar", command=self.validar()).pack(pady=10)
+        tk.Button(raiz, text="Validar", command=self.validar).pack(pady=10)
         self.mostrar()
 
     def mostrar(self):
         """Escreve as viagens que o cartão tem."""
-        self.etiqueta.config(text=f"Viagens: {self.cartao.viagens}")
+        self.etiqueta.config(text=self.texto)
 
     def validar(self):
         """Valida uma viagem e volta a mostrar o cartão."""
@@ -173,16 +174,16 @@ if __name__ == "__main__":
     main()
 ```
 
-Corre-a com `python -m cartoes.janela`. Não aparece nenhum erro no terminal, mas a janela não faz o que devia: abre com um número de viagens errado, e o botão não faz nada. Encontra a causa e corrige-a. No fim, a janela abre com `Viagens: 3`, e cada clique em "Validar" tira uma.
+Corre-a com `python -m cartoes.janela`. A janela abre com `Viagens: 3`, como devia, mas continua com 3 depois de um clique em "Validar", e de outro. Nos três primeiros cliques, não aparece nenhum erro no terminal. Encontra a causa e corrige-a. No fim, cada clique em "Validar" tira uma viagem ao número que a janela mostra.
 
 No fim do ficheiro, escreve o relatório do erro em três linhas de comentário: `# Caso:`, com o que devia aparecer e o que apareceu, `# Causa:` e `# Mudei:`.
 
-Rever: [Um botão recebe o método, sem parênteses](07-pacotes-e-serializacao.md#um-botão-recebe-o-método-sem-parênteses).
+Rever: [Um botão recebe o método, sem parênteses](07-pacotes-e-serializacao.md#um-botão-recebe-o-método-sem-parênteses) e [A janela só mostra o que o domínio decide](07-pacotes-e-serializacao.md#a-janela-só-mostra-o-que-o-domínio-decide).
 
 <details>
 <summary>Pista</summary>
 
-Escreve um `print` no início do método `validar`, e corre a janela sem carregares no botão. Quando é que o método corre?
+Escreve `print(self.cartao.viagens, self.texto)` no fim do método `validar`, e carrega no botão. Qual dos dois muda?
 
 </details>
 

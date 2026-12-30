@@ -91,7 +91,7 @@ Os exemplos desta parte e das seguintes são da pasta [07-pacotes-e-serializacao
 
 Até ao tema 06, o ginásio eram seis ficheiros soltos numa pasta: quatro de código e dois de testes. Um programa que quisesse usar o ginásio tinha de saber que ficheiros eram dele. E nomes como `erros.py` são tão gerais que outro projeto pode ter um ficheiro com o mesmo nome.
 
-Um **pacote** é uma pasta de módulos que se importa por um nome. Cada ficheiro `.py` lá dentro continua a ser um módulo, como no 10.º ano, com um nome composto. O `pokemon.py` da pasta `pokedex` é o módulo `pokedex.pokemon`.
+Um **pacote** é uma pasta de módulos que se importa por um nome. Cada ficheiro `.py` lá dentro continua a ser um módulo, como no 10.º ano, com um nome composto. O `pokemon.py` da pasta `pokedex` é o módulo `pokedex.pokemon`. O nome do pacote vem dos jogos, em que a Pokédex é o aparelho que guarda os dados dos Pokémon.
 
 A pasta do pacote tem um ficheiro com o nome `__init__.py`, com dois traços antes e dois depois. Pode ter só uma docstring: é a presença dele que diz ao Python, e a quem lê, que a pasta é um pacote. O projeto do tema 07 fica assim:
 

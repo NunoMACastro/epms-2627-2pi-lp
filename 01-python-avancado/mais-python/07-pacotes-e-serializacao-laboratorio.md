@@ -142,7 +142,7 @@ O terminal mostra `(.venv)` no início da linha, e `python -m pytest` diz `25 pa
 
 Crias a pasta do pacote e mudas para lá o primeiro módulo, o `pokemon.py`, que não importa nenhum outro ficheiro do ginásio. Rever: [Um pacote é uma pasta com um `__init__.py`](07-pacotes-e-serializacao.md#um-pacote-é-uma-pasta-com-um-__init__py).
 
-1. Cria a pasta do pacote. No painel Explorer, com o rato na zona da pasta do projeto, carrega no ícone de pasta nova (New Folder) e escreve `pokedex`. Dentro dela, cria o ficheiro `__init__.py`, com dois traços antes e dois depois, com esta primeira versão:
+1. Cria a pasta do pacote, `pokedex`, dentro da pasta do projeto. Dentro dela, cria o ficheiro `__init__.py`, com dois traços antes e dois depois, com esta primeira versão:
 
    ```python
    """O pacote pokedex: o ginásio Pokémon das aulas de Python avançado, num pacote.
@@ -351,7 +351,7 @@ A demonstração sai do `ginasio.py` para um ficheiro próprio, o `__main__.py`,
 
    A docstring escreve `python3`, que é o comando fora do ambiente: com o ambiente ativo, escreves `python`.
 
-3. No `pokedex/ginasio.py`, corta a demonstração do fim. Seleciona desde as duas linhas em branco antes do `if __name__ == "__main__":` até ao fim do ficheiro, e corta com Ctrl+X (Cmd+X no macOS). O ficheiro passa a acabar no método `anunciar_combates`. Cola no fim do `__main__.py`. Depois, no `__main__.py`, apaga as linhas em branco do início do que colaste e a linha do `if __name__ == "__main__":`. Seleciona as linhas que ficaram por baixo dela e tira-lhes os quatro espaços com Shift+Tab: no `__main__.py`, a demonstração corre sempre, e não precisa do `if`.
+3. No `pokedex/ginasio.py`, corta a demonstração do fim, desde as duas linhas em branco antes do `if __name__ == "__main__":` até ao fim do ficheiro. O ficheiro passa a acabar no método `anunciar_combates`. Cola-a no fim do `__main__.py`. Depois, no `__main__.py`, apaga as linhas em branco do início do que colaste e a linha do `if __name__ == "__main__":`. Seleciona o resto do que colaste e tira-lhe os quatro espaços com Shift+Tab: no `__main__.py`, a demonstração corre sempre, e não precisa do `if`.
 
 4. As classes `PokemonAgua`, `PokemonFogo` e `PokemonPlanta` só a demonstração as usava. No `pokedex/ginasio.py`, a linha do `.pokemon` fica só com a classe-mãe:
 
@@ -757,7 +757,7 @@ O `persistencia.py` ganha o caminho de volta. O Pokémon começa sem verificaç�
 
     A recusa chega antes de o Charmander ser criado, e a mensagem diz o que está mal no ficheiro.
 
-11. No `equipa.json`, troca o `"90"` por `true`, sem aspas, e guarda. Antes de correres, prevê: o `true` passa a verificação? Corre `python cliente.py`. O que deves ver: a mesma recusa. Em Python, o `True` também é um `int`, e o `isinstance(True, int)` dava `True`. O `type(valor) is int` compara a classe exata, e o `type(True)` é `bool`.
+11. No `equipa.json`, troca o `"90"` por `true`, sem aspas, e guarda. Corre `python cliente.py`. O que deves ver: a mesma recusa. Em Python, o `True` também é um `int`, e o `isinstance(True, int)` dava `True`. O `type(valor) is int` compara a classe exata, e o `type(True)` é `bool`.
 
 12. No `equipa.json`, põe outra vez `90` na vida do Charmander, e apaga a vírgula do fim da linha 5, a do `"nome": "Charmander"`. Guarda e corre `python cliente.py`. O que deves ver, no fim:
 
@@ -1176,7 +1176,7 @@ Começas a janela do treinador, com a lista da equipa e a etiqueta das mensagens
            """Cria os elementos da janela na raiz e mostra a equipa do treinador."""
            self.treinador = treinador
            self.ginasio = ginasio
-           raiz.title(f"Pokédex de {treinador.nome}")
+           raiz.title(f"Equipa de {treinador.nome}")
 
            self.lista = tk.Listbox(raiz, width=45, height=7)
            self.lista.pack(padx=10, pady=10)
@@ -1213,7 +1213,7 @@ Começas a janela do treinador, com a lista da equipa e a etiqueta das mensagens
    python -m pokedex.janela
    ```
 
-   O que deves ver: uma janela com o título "Pokédex de Ash" e uma lista com duas linhas, "Charmander (Fogo), vida 90" e "Bulbasaur (Planta), vida 110". A etiqueta das mensagens está por baixo, ainda vazia. O terminal fica parado enquanto a janela está aberta. Fecha a janela, e o terminal fica livre outra vez.
+   O que deves ver: uma janela com o título "Equipa de Ash" e uma lista com duas linhas, "Charmander (Fogo), vida 90" e "Bulbasaur (Planta), vida 110". A etiqueta das mensagens está por baixo, ainda vazia. O terminal fica parado enquanto a janela está aberta. Fecha a janela, e o terminal fica livre outra vez.
 
 3. Tira o `mainloop`, para veres para que serve. No `main`, põe um `#` no início da linha `raiz.mainloop()` e guarda. Corre outra vez a janela. O que deves ver: o programa acaba logo, e a janela não fica no ecrã. Sem o `mainloop`, nada fica à espera dos eventos, o programa chega ao fim, e a janela fecha com ele. Tira o `#` e guarda.
 
@@ -1481,7 +1481,7 @@ Com o ambiente ativo, o comando `pokedex-menu` abre o menu. Para conferires o te
 3. Guardaste o ficheiro antes de correres? O Python lê os ficheiros como estão no disco.
 4. Os nomes estão certos? O `__init__.py` e o `__main__.py` têm dois traços antes e dois depois do nome, e a pasta chama-se `pokedex`, sem acento nem maiúsculas.
 5. Um ficheiro ficou diferente do que devia, e não encontras porquê? A [pasta 07 dos exemplos](../../exemplos/python-avancado/pokemon/07-pacotes-e-serializacao/) tem o código de cada ficheiro como fica no fim do laboratório. Compara o teu com o de lá. Só o texto do início do `pokemon.py`, do `ginasio.py` e do `test_pokemon.py` é diferente.
-6. Faltaste a uma aula, ou queres recomeçar numa fase a meio? Faz [Preparar o projeto](#preparar-o-projeto) e a fase 1, e depois, conforme a fase em que continuas:
+6. Paraste a meio, ou queres recomeçar numa fase? Faz [Preparar o projeto](#preparar-o-projeto) e a fase 1, e depois, conforme a fase em que continuas:
    - fases 2 a 7: faz as fases desde a 2, que são curtas;
    - fases 8 a 16: apaga da pasta do projeto os seis ficheiros da preparação, e copia da pasta 07 dos exemplos os ficheiros da lista seguinte. Depois, faz a fase indicada, e continua a partir dela.
 
