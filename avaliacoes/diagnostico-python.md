@@ -83,14 +83,18 @@ def carregar(caminho):
         return []
 ```
 
-1. Explica porque é que `json.loads(ficheiro)` não é a chamada certa, e indica que função do módulo `json` lê diretamente um ficheiro aberto. Para veres o erro, tira o `try` e o `except`, corre `carregar` com um ficheiro válido e lê a última linha da mensagem.
+Para experimentares a função, cria três ficheiros na pasta do teu programa, e corre-o a partir dela:
+
+- `equipa.json`, um ficheiro válido, com `[{"id": 1, "estado": "apto"}]`;
+- `sem_lista.json`, com JSON válido que não é uma lista, `{}`;
+- `estragado.json`, com JSON mal formado, só com `[`.
+
+1. Explica porque é que `json.loads(ficheiro)` não é a chamada certa, e indica que função do módulo `json` lê diretamente um ficheiro aberto. Para veres o erro, tira o `try` e o `except`, corre `carregar` com o `equipa.json` e lê a última linha da mensagem.
 2. Explica porque é que devolver `[]` em qualquer falha esconde informação a quem chama a função.
-3. Corrige a função `carregar`, de forma que os erros cheguem a quem a chama. Deve devolver a lista lida do ficheiro e, se o valor guardado no JSON não for uma lista, deve lançar `ValueError`. Não precisas de verificar os campos de cada Pokémon.
-4. Escreve o código que chama `carregar` e trata três erros, com uma mensagem diferente para cada um. O primeiro é o `OSError`, quando o ficheiro não se consegue ler (o `FileNotFoundError` do 10.º é um deles). O segundo é o `json.JSONDecodeError`, quando o texto não é JSON válido, e o terceiro é o `ValueError`, quando o JSON é válido mas não é uma lista. Não apanhes todos os erros com `except Exception`.
+3. Corrige a função `carregar`, de forma que os erros cheguem a quem a chama. Deve devolver a lista lida do ficheiro e, se o valor guardado no JSON não for uma lista, deve lançar `ValueError`. Não precisas de verificar os campos de cada Pokémon. Lançar um erro é do tema 04 deste ano: [raise: uma recusa que não se pode ignorar](../01-python-avancado/04-excecoes-depuracao-e-logging.md#raise-uma-recusa-que-não-se-pode-ignorar).
+4. Escreve o código que chama `carregar` e trata três erros, com uma mensagem diferente para cada um. O primeiro é o `OSError`, quando o ficheiro não se consegue ler (o `FileNotFoundError` do 10.º é um deles). O segundo é o `json.JSONDecodeError`, quando o texto não é JSON válido, e o terceiro é o `ValueError`, quando o JSON é válido mas não é uma lista. Não apanhes todos os erros com `except Exception`. Experimenta-o com os três ficheiros e com o nome de um ficheiro que não existe.
 5. Diz por que ordem escreveste os `except`, sabendo que o `JSONDecodeError` é filho do `ValueError`. Esta ideia vem do tema 04 deste ano: [Os except pela ordem errada](../01-python-avancado/04-excecoes-depuracao-e-logging.md#os-except-pela-ordem-errada).
 6. Para que serve o `with`?
-
-Para confirmares o teu código, cria três ficheiros na pasta do teu programa e corre-o a partir dessa pasta. O primeiro é um ficheiro válido, com `[{"id": 1, "estado": "apto"}]`, e o segundo tem JSON válido que não é uma lista, `{}`. O terceiro tem JSON mal formado, só com `[`. O quarto caso é um caminho para um ficheiro que não existe.
 
 ## Parte E: decompor e organizar
 
