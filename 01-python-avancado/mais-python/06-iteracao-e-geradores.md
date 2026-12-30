@@ -386,7 +386,14 @@ print(sum(lista), sum(gerador))
 
 A lista ocupa mais de 8 milhões de bytes, porque guarda o milhão de valores. O gerador ocupa 208 bytes, um número que muda com a versão do Python, porque só guarda onde vai e como calcula o valor seguinte. As duas somas da terceira linha são iguais.
 
-A quarta linha mostra o erro mais comum com geradores: um gerador só se percorre uma vez. O primeiro `sum` pediu-lhe os valores todos, e ele acabou. O segundo `sum` não recebe nenhum valor e dá 0, sem erro nenhum. Quando precisas dos valores mais do que uma vez, usa uma lista, ou cria o gerador outra vez.
+A quarta linha mostra o erro mais comum com geradores: um gerador só se percorre uma vez.
+
+| Pedido | A lista | O gerador |
+| --- | --- | --- |
+| Primeiro `sum` | percorre o milhão de valores | entrega o milhão de valores, um a um, e acaba |
+| Segundo `sum` | percorre-os outra vez | já não tem nenhum para entregar, e a soma dá 0, sem erro nenhum |
+
+Quando precisas dos valores mais do que uma vez, usa uma lista, ou cria o gerador outra vez.
 
 ### O itertools: contar sem fim e cortar
 
@@ -415,9 +422,17 @@ islice
 [1, 2, 3, 4, 5]
 ```
 
-O `count` nunca acaba sozinho: quem para o primeiro ciclo é o `break`. O `islice` também é preguiçoso. Criá-lo não pede nada ao `count`, e só o `list` lhe pede os cinco valores, um a um. Se o iterável acabar antes, o `islice` entrega só os que houver, sem erro.
+O `count` nunca acaba sozinho: quem para o primeiro ciclo é o `break`. O `islice` também é preguiçoso, e os pedidos passam por ele:
 
-Por isso, nunca se escreve `list(itertools.count(1))`. A lista nunca fica completa, o programa não acaba e ocupa cada vez mais memória, até o parares com Ctrl+C.
+| Momento | O que faz o `islice` | O que faz o `count` |
+| --- | --- | --- |
+| É criado | nada | nada |
+| O `list` pede um valor, cinco vezes | pede um valor ao `count` e entrega-o | entrega 1, 2, 3, 4 e 5 |
+| O `list` pede o sexto | diz que acabou, sem pedir nada ao `count` | nada: fica pronto para o 6 |
+
+Se o iterável acabar antes, o `islice` entrega só os que houver, sem erro.
+
+Como o `count` nunca acaba, nunca se escreve `list(itertools.count(1))`. A lista nunca fica completa, o programa não acaba e ocupa cada vez mais memória, até o parares com Ctrl+C.
 
 <details>
 <summary>Para ires mais longe: o cycle e o accumulate</summary>

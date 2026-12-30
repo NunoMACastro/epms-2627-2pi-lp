@@ -69,11 +69,39 @@ Num teste, nunca peças o `list` de um gerador sem fim. Corta-o primeiro.
 
 </details>
 
+### Exercício 3: Os números que mudam
+
+Uma máquina de ensaio tem de imprimir sempre os mesmos cartões, a começar no 1000. Um colega acrescentou isto ao teu `numeros.py`:
+
+```python
+from itertools import islice
+
+numeros = numeros_de_cartao(1000)
+
+
+def primeiros_numeros(quantos):
+    """Devolve uma lista com os primeiros números, sempre a começar no 1000."""
+    return list(islice(numeros, quantos))
+```
+
+A primeira chamada, `primeiros_numeros(3)`, devolve `[1000, 1001, 1002]`. A segunda, igual, devolve outra lista, sem erro nenhum. Copia o código para o fim do `numeros.py` e escreve um teste com três chamadas seguidas. As duas primeiras, a `primeiros_numeros(3)`, dão a mesma lista. A última, a `primeiros_numeros(5)`, dá `[1000, 1001, 1002, 1003, 1004]`. Vê o teste falhar, e só depois corrige a causa.
+
+No fim do `numeros.py`, escreve o relatório do erro em três linhas de comentário: `# Caso:`, com o que devia dar e o que deu, `# Causa:` e `# Mudei:`.
+
+Rever: [Uma função com yield é um gerador](06-iteracao-e-geradores.md#uma-função-com-yield-é-um-gerador).
+
+<details>
+<summary>Pista</summary>
+
+Quantos geradores cria este programa, com três chamadas à função? E de que número parte a segunda?
+
+</details>
+
 ## O cartão com histórico
 
 Daqui em diante, o cartão guarda o histórico, como o extrato de um cartão. Cada carregamento aceite fica no histórico com as viagens carregadas, um número positivo, e cada validação aceite fica como -1. As recusas não entram. Um cartão novo em que se carregam 10 viagens, se valida duas vezes e se carregam mais 5 fica com o histórico `[10, -1, -1, 5]` e com 13 viagens. É o cartão dos casos de teste, a que se chama "o cartão do cenário".
 
-### Exercício 3: O cartão percorre-se com for
+### Exercício 4: O cartão percorre-se com for
 
 **a)** O cartão passa a ter o atributo `historico`, uma lista. Os casos:
 
@@ -95,7 +123,7 @@ Na alínea a), experimenta chamar o `validar` num cartão novo, dentro de um `tr
 
 </details>
 
-### Exercício 4: Somar sem construir listas
+### Exercício 5: Somar sem construir listas
 
 Escreve o método `total_carregado()`, que devolve quantas viagens foram carregadas ao todo. Soma só os movimentos positivos do histórico, sem construir lista nenhuma. Os casos:
 
@@ -108,30 +136,6 @@ Rever: [Uma expressão geradora](06-iteracao-e-geradores.md#uma-expressão-gerad
 <summary>Pista</summary>
 
 Experimenta, na consola, `sum(movimento for movimento in [10, -1, -1, 5])`. Dá 13: o que falta mudar para dar 15?
-
-</details>
-
-### Exercício 5: O resumo que perde a conta
-
-Um colega acrescentou ao `Cartao` este método, que tem um erro:
-
-```python
-    def resumo_dos_carregamentos(self):
-        """Devolve um texto com o total carregado e em quantos carregamentos."""
-        carregamentos = (movimento for movimento in self if movimento > 0)
-        return f"Carregadas {sum(carregamentos)} viagens em {len(list(carregamentos))} vezes."
-```
-
-No cartão do cenário, devia devolver `"Carregadas 15 viagens em 2 vezes."`. Copia-o para o teu `cartao.py`, escreve o teste desse caso e vê-o falhar. Só depois corrige a causa.
-
-No fim do `cartao.py`, escreve o relatório do erro em três linhas de comentário: `# Caso:`, com o que devia dar e o que deu, `# Causa:` e `# Mudei:`.
-
-Rever: [Uma expressão geradora](06-iteracao-e-geradores.md#uma-expressão-geradora).
-
-<details>
-<summary>Pista</summary>
-
-Troca, só para experimentares, a ordem das duas contas na f-string. Qual das duas sai agora errada?
 
 </details>
 
@@ -156,9 +160,31 @@ Segue de cabeça o histórico `[10, -1, -1, 5]` e diz o saldo depois de cada mov
 
 ### Exercício 7: Um decorador que regista as validações
 
-No `cartao.py`, antes da classe `Cartao`, cria o `logger` e escreve o decorador `registar_validacao`. Põe-no por cima do `validar`. Depois de cada validação aceite, o decorador escreve no registo, com `logger.info`, uma linha com o número do cartão e as viagens que ficam, como `Cartão 5678 validado. Viagens: 1.`. Uma validação recusada não escreve nada no registo, e a recusa continua a chegar a quem chamou o `validar`. O programa do fim do `cartao.py` não muda.
+**a)** Num ficheiro novo, o `avisos.py`, escreve o decorador `avisar`. Cada vez que alguém chama a função decorada, aparece primeiro `Atenção.`, e só depois ela corre. Experimenta-o com esta função, no mesmo ficheiro:
 
-Para confirmares, cria na pasta o `validacoes.py`, com este programa. Liga o registo, carrega 2 viagens num cartão e tenta validá-lo três vezes:
+```python
+@avisar
+def fechar_portas():
+    """Fecha as portas do autocarro."""
+    print("As portas fecham.")
+
+
+fechar_portas()
+fechar_portas()
+```
+
+O programa mostra:
+
+```text
+Atenção.
+As portas fecham.
+Atenção.
+As portas fecham.
+```
+
+**b)** No `cartao.py`, antes da classe `Cartao`, cria o `logger` e escreve o decorador `registar_validacao`. Põe-no por cima do `validar`. Depois de cada validação aceite, o decorador escreve no registo, com `logger.info`, uma linha com o número do cartão e as viagens que ficam, como `Cartão 5678 validado. Viagens: 1.`. Uma validação recusada não escreve nada no registo, e a recusa continua a chegar a quem chamou o `validar`. O programa do fim do `cartao.py` não muda.
+
+Para confirmares, cria na pasta o `validacoes.py`, com este programa, que liga o registo, carrega 2 viagens num cartão e tenta validá-lo três vezes:
 
 ```python
 """validacoes.py: um cartão com 2 viagens, validado três vezes, com o registo ligado."""
@@ -191,7 +217,7 @@ Rever: [Um decorador com uma função de dentro](06-iteracao-e-geradores.md#um-d
 <details>
 <summary>Pista</summary>
 
-Experimenta pôr a linha do registo antes da chamada ao método, como no ginásio, e corre o `validacoes.py`. Que números aparecem, e quantas linhas `[INFO]`?
+Na alínea b), experimenta pôr a linha do registo antes da chamada ao método, como no ginásio, e corre o `validacoes.py`. Que números aparecem, e quantas linhas `[INFO]`?
 
 </details>
 
@@ -327,8 +353,8 @@ A recusa é uma exceção que sai da chamada ao método original. Em que sítio 
 - Na pasta, `python3 -m pytest` passa sem falhas, com os testes antigos e os que cada exercício pede.
 - O `numeros_de_cartao`, o `numeros_livres` e o `saldos()` do exercício 6 são geradores, com `yield`.
 - O cartão percorre-se com `for`, e as recusas não entram no histórico.
-- O `cartao.py` acaba com o relatório do exercício 5, em três linhas.
-- `python3 validacoes.py` mostra as três linhas do exercício 7, e `python3 cartao.py` continua a mostrar as seis linhas de antes.
+- O `numeros.py` acaba com o relatório do exercício 3, em três linhas.
+- `python3 avisos.py` e `python3 validacoes.py` mostram as linhas do exercício 7, e `python3 cartao.py` continua a mostrar as seis linhas de antes.
 - O `respostas.md` tem as respostas dos exercícios 1 e 9.
 
 ![Rodapé](../../imagens/rodape.png)

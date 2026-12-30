@@ -563,7 +563,7 @@ O código dos teus seis ficheiros está igual ao da [pasta 06 dos exemplos](../.
 Primeiro, três verificações rápidas:
 
 1. Estás na pasta certa? O `pwd` tem de acabar em `ginasio-com-geradores`. Se não acabar, abre a pasta no VS Code e abre lá um terminal novo.
-2. Guardaste o ficheiro? No VS Code, um ficheiro por guardar tem um círculo no separador, em vez da cruz.
+2. Guardaste o ficheiro? O Python lê os ficheiros como estão no disco.
 3. A consola foi aberta depois da última mudança? A consola só lê os ficheiros no primeiro `import`. Depois de mudares um ficheiro, sai com `exit()` e abre-a outra vez.
 
 ### `No module named pytest`
@@ -624,7 +624,7 @@ Faz os desafios numa cópia da pasta, `ginasio-desafios`. Se a cópia trouxer um
 
 1. Quantos turnos dura um combate? Num programa novo, `quantos_turnos.py`, conta os turnos de um combate com o `sum` e uma expressão geradora, sem construir nenhuma lista. O Charmander tem 90 de vida e 40 de ataque, e o Starmie, 90 e 35. O programa escreve `O combate durou 4 turnos.` no fim dos ataques. Pista: cada turno conta como 1.
 2. O decorador diz como ficou o alvo. Depois de cada ataque, o registo ganha uma segunda linha de `DEBUG`, como `Starmie ficou com 50.`, a seguir às mensagens do ataque. Pista: o que vem depois da chamada ao método original corre depois do ataque.
-3. O `DEBUG` só num combate. Escreve um gestor de contexto, `registo_em_debug`, e usa-o na demonstração do `ginasio.py`, para o primeiro combate mostrar as linhas de `DEBUG` e o segundo não. Pista: um gerador com um só `yield`, o `@contextmanager` do `contextlib`, e um `finally` que repõe o nível.
+3. O `DEBUG` só num combate. Com o `registo_em_debug` do guia, em [Um gestor de contexto arruma no fim](06-iteracao-e-geradores.md#um-gestor-de-contexto-arruma-no-fim), faz o primeiro combate da demonstração do `ginasio.py` mostrar cinco linhas de `DEBUG`, e o segundo nenhuma. Copia a função para o `ginasio.py`. Pista: decide que linhas da demonstração ficam dentro do bloco do `with`, e onde tem de estar a função para elas a encontrarem.
 
 ## Antes de terminares
 
