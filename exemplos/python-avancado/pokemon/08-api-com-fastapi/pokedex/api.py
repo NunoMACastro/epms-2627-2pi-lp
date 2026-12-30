@@ -49,7 +49,7 @@ def criar_aplicacao() -> FastAPI:
     Cada chamada cria uma aplicação nova, com o seu próprio treinador: os
     testes usam-na para cada um começar do mesmo estado.
     """
-    app = FastAPI(title="Pokédex do ginásio de Cerulean")
+    app = FastAPI(title="Ginásio de Cerulean")
     treinador = criar_ash()
     ginasio = criar_ginasio()
 

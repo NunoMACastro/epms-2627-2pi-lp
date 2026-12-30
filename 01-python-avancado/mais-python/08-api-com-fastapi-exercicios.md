@@ -2,13 +2,13 @@
 
 # Ficha de exercícios: Web e API Python com FastAPI
 
-Praticas, no cartão de transportes, uma API pequena para a bilheteira, com testes que correm sem servidor. Os exercícios 1 a 8 são obrigatórios e fazem-se pela ordem. Guardas tudo numa pasta nova, `cartao-com-api`, fora da pasta do repositório dos alunos. As respostas por palavras vão para um só ficheiro, o `respostas.md`, com o número do exercício. Para rever: o [guia do tema](08-api-com-fastapi.md) e o [laboratório](08-api-com-fastapi-laboratorio.md).
+Praticas, no cartão de transportes, uma API pequena para a bilheteira, com testes que correm sem servidor. Os exercícios 1 a 8 são obrigatórios e fazem-se pela ordem. Trabalhas numa pasta nova, `cartao-com-api`, fora da pasta do repositório dos alunos, e as respostas por palavras ficam no `respostas.md`. Para rever: o [guia do tema](08-api-com-fastapi.md) e o [laboratório](08-api-com-fastapi-laboratorio.md).
 
 ## O cenário
 
 O cartão é o pacote `cartoes` da [ficha do tema 07](07-pacotes-e-serializacao-exercicios.md), com o código do cartão no `cartoes/cartao.py`. É o `Cartao(numero)`, com as viagens que ainda tem, o `carregar(viagens)` e o `validar()`, as recusas filhas da `ErroDoCartao` e o limite de 50 viagens. Copia a pasta `cartao-em-pacote` para uma pasta nova, `cartao-com-api`, sem a `.venv`. Se ainda não tens o pacote, faz primeiro o exercício 1 da ficha do tema 07, o cartão num pacote.
 
-Na pasta nova, cria e ativa um ambiente virtual e instala as bibliotecas da API, como nos passos 3 a 5 de [Preparar o projeto](08-api-com-fastapi-laboratorio.md#preparar-o-projeto), no laboratório. No fim do `pyproject.toml`, ou num ficheiro novo com esse nome, se ainda não o tens, acrescenta esta secção. Como no laboratório, esconde os avisos das bibliotecas, que não vêm do teu código:
+Na pasta nova, cria e ativa um ambiente virtual e instala as bibliotecas da API, como nos passos 3 e 4 de [Preparar o projeto](08-api-com-fastapi-laboratorio.md#preparar-o-projeto), no laboratório. No fim do `pyproject.toml`, ou num ficheiro novo com esse nome, se ainda não o tens, acrescenta esta secção. Como no laboratório, esconde os avisos das bibliotecas, que não vêm do teu código:
 
 ```toml
 [tool.pytest.ini_options]

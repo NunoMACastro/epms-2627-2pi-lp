@@ -45,7 +45,7 @@ def test_um_tipo_que_nao_existe_responde_422(cliente):
 
 def test_uma_vida_acima_do_maximo_responde_422(cliente):
     """A vida 151 passa o limite do campo, e o pedido é recusado com 422."""
-    resposta = cliente.post("/equipa", json={"nome": "Onix", "tipo": "Fogo", "vida": 151, "ataque": 30})
+    resposta = cliente.post("/equipa", json={"nome": "Growlithe", "tipo": "Fogo", "vida": 151, "ataque": 30})
 
     assert resposta.status_code == 422
 

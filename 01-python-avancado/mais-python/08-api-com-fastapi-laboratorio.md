@@ -58,23 +58,9 @@ POST  /combates       Desafiar
 
 2. Abre a pasta no VS Code e abre lá um terminal: o `pwd` mostra um caminho que acaba em `ginasio-com-api`.
 
-3. Cria o ambiente virtual do projeto, que guarda as bibliotecas da API só para ele, como no tema 07. Rever: [Um ambiente virtual isola as dependências](07-pacotes-e-serializacao.md#um-ambiente-virtual-isola-as-dependências).
+3. Cria o ambiente virtual do projeto, que guarda as bibliotecas da API só para ele, e ativa-o. Os comandos, para cada sistema, estão nos passos 1 e 2 da [fase 1 do laboratório do tema 07](07-pacotes-e-serializacao-laboratorio.md#fase-1-um-ambiente-virtual-isola-as-dependências). O que deves ver: o início da linha do terminal passa a ter `(.venv)`. A partir daqui, com o ambiente ativo, o comando é `python` em todos os sistemas, e é assim que o laboratório o escreve. Num terminal novo, o ambiente tem de ser ativado outra vez.
 
-   ```bash
-   python3 -m venv .venv
-   ```
-
-   No Windows, escreve `py -m venv .venv`.
-
-4. Ativa o ambiente. Em macOS e em Linux:
-
-   ```bash
-   source .venv/bin/activate
-   ```
-
-   No Windows, no PowerShell, o terminal que o VS Code abre, o comando é `.venv\Scripts\Activate.ps1`; na linha de comandos clássica, é `.venv\Scripts\activate.bat`. O que deves ver: o início da linha do terminal passa a ter `(.venv)`. A partir daqui, com o ambiente ativo, o comando é `python` em todos os sistemas, e é assim que o laboratório o escreve. Num terminal novo, o ambiente tem de ser ativado outra vez.
-
-5. Instala as bibliotecas da API no ambiente. A FastAPI faz a API e traz o Pydantic, o uvicorn é o servidor, o httpx é o que o cliente de testes usa, e o pytest corre os testes. O `"starlette<1"` escolhe a versão de uma biblioteca que a FastAPI usa por baixo: as mais recentes enchem os testes de avisos, que não vêm do teu código:
+4. Instala as bibliotecas da API no ambiente. A FastAPI faz a API e traz o Pydantic, o uvicorn é o servidor, o httpx é o que o cliente de testes usa, e o pytest corre os testes. O `"starlette<1"` escolhe a versão de uma biblioteca que a FastAPI usa por baixo: as mais recentes enchem os testes de avisos, que não vêm do teu código:
 
    ```bash
    python -m pip install fastapi uvicorn httpx pytest "starlette<1"
@@ -82,7 +68,7 @@ POST  /combates       Desafiar
 
    O que deves ver: o `pip` descarrega as bibliotecas, e a última linha começa por `Successfully installed`, com os nomes e as versões. Pode aparecer a seguir um aviso de que há um `pip` mais recente, que começa por `WARNING: You are using pip version` ou por `[notice]`. Não é um erro, e não precisas de fazer nada. Se aparecer outra coisa, vê [Se alguma coisa falhar](#se-alguma-coisa-falhar).
 
-6. Confirma o ponto de partida, com os testes do tema 07:
+5. Confirma o ponto de partida, com os testes do tema 07:
 
    ```bash
    python -m pytest
@@ -130,7 +116,7 @@ Crias o módulo da API, com uma só rota, e pões o servidor a correr. Cada rota
    from .persistencia import pokemon_para_dicionario
 
 
-   app = FastAPI(title="Pokédex do ginásio de Cerulean")
+   app = FastAPI(title="Ginásio de Cerulean")
    treinador = criar_ash()
 
 
@@ -169,7 +155,7 @@ Crias o módulo da API, com uma só rota, e pões o servidor a correr. Cada rota
 
 4. Antes de abrires `http://127.0.0.1:8000/`, sem caminho, prevê o que aparece. O que deves ver: `{"detail":"Not Found"}`, e no terminal um `404 Not Found`. A API não tem a rota `/`, e a FastAPI responde 404 a qualquer caminho que não conhece.
 
-5. Abre `http://127.0.0.1:8000/docs`. Rever: [A página /docs mostra o contrato](08-api-com-fastapi.md#a-página-docs-mostra-o-contrato). O que deves ver: o título `Pokédex do ginásio de Cerulean` e uma linha azul, com `GET`, `/equipa` e `Ver Equipa`. Clica na linha, que se abre e mostra a docstring da função. Clica em `Try it out` e depois em `Execute`. Por baixo, em `Server response`, aparecem o `Code`, 200, e o `Response body`, com a equipa. A página é um cliente, como o browser, e fez o mesmo pedido.
+5. Abre `http://127.0.0.1:8000/docs`. Rever: [A página /docs mostra o contrato](08-api-com-fastapi.md#a-página-docs-mostra-o-contrato). O que deves ver: o título `Ginásio de Cerulean` e uma linha azul, com `GET`, `/equipa` e `Ver Equipa`. Clica na linha, que se abre e mostra a docstring da função. Clica em `Try it out` e depois em `Execute`. Por baixo, em `Server response`, aparecem o `Code`, 200, e o `Response body`, com a equipa. A página é um cliente, como o browser, e fez o mesmo pedido.
 
 6. Deixa o servidor a correr. As fases 2 a 4 usam-no, e o `--reload` reinicia-o sozinho quando guardas o `api.py`.
 
@@ -391,7 +377,7 @@ Acrescentas as três rotas que faltam: curar, combater e o histórico. O combate
 
    Guarda, e recarrega a página `/docs`. O que deves ver: cinco linhas, com as três rotas novas.
 
-5. Abre o `POST /combates` e clica em `Try it out`. O Ash luta com o primeiro da equipa que tenha vida; a Misty, com o que tem mais vida. As duas equipas estão no `pokedex/menu.py`, no `criar_ash` e no `criar_ginasio`. Prevê quem vence cada um dos três primeiros combates. Depois, clica em `Execute` três vezes, a olhar para o terminal do servidor. O que deves ver: em cada combate, os ataques no terminal e um `Code` 201 na página. Os corpos são estes, pela ordem:
+5. Abre o `POST /combates` e clica em `Try it out`. O Ash luta com o primeiro da equipa que tenha vida; a Misty, com o que tem mais vida. As duas equipas estão no `pokedex/menu.py`, no `criar_ash` e no `criar_ginasio`. Clica em `Execute` três vezes, a olhar para o terminal do servidor. O que deves ver: em cada combate, os ataques no terminal e um `Code` 201 na página. Os corpos são estes, pela ordem:
 
    ```text
    {"desafiante":"Ash","pokemon_desafiante":"Charmander","vencedor":"Misty"}
@@ -407,7 +393,7 @@ Acrescentas as três rotas que faltam: curar, combater e o histórico. O combate
    | 2.º | Bulbasaur (110) | Staryu (80), agora o que tem mais vida | A planta tira o dobro à água: o Staryu fica KO, e o Bulbasaur com 85 |
    | 3.º | Bulbasaur (85) | Starmie (40) | Um só ataque, de 50, deixa o Starmie KO |
 
-6. Antes do quarto `Execute`, prevê o código. O que deves ver: o `Code` 409 e o corpo com `"detail": "Não há combate em Cerulean: um dos treinadores não tem Pokémon com vida."`. A Misty já não tem Pokémon com vida. No terminal aparece a linha `Combate recusado em Cerulean: Ash contra Misty, sem Pokémon com vida.`, que o ginásio escreve no registo com o `logger.warning`.
+6. Clica em `Execute` uma quarta vez. O que deves ver: o `Code` 409 e o corpo com `"detail": "Não há combate em Cerulean: um dos treinadores não tem Pokémon com vida."`. A Misty já não tem Pokémon com vida. No terminal aparece a linha `Combate recusado em Cerulean: Ash contra Misty, sem Pokémon com vida.`, que o ginásio escreve no registo com o `logger.warning`.
 
 7. No `GET /combates`, um `Execute` mostra a lista com os três registos dos combates que houve, pela ordem. No `POST /equipa/curar`, um `Execute` responde 200, com a equipa do Ash com 150 de vida em cada Pokémon. Um novo `POST /combates` continua a responder 409: a cura é a da equipa do Ash, e a Misty continua sem Pokémon com vida.
 
@@ -467,7 +453,7 @@ class PokemonNovo(BaseModel):
     regeneracao: int = Field(default=0, ge=0, le=50)
 
 
-app = FastAPI(title="Pokédex do ginásio de Cerulean")
+app = FastAPI(title="Ginásio de Cerulean")
 treinador = criar_ash()
 ginasio = criar_ginasio()
 
@@ -702,7 +688,7 @@ Acrescentas um teste que falha por causa do anterior, e resolves o problema com 
    ```python
    def test_uma_vida_acima_do_maximo_responde_422(cliente):
        """A vida 151 passa o limite do campo, e o pedido é recusado com 422."""
-       resposta = cliente.post("/equipa", json={"nome": "Onix", "tipo": "Fogo", "vida": 151, "ataque": 30})
+       resposta = cliente.post("/equipa", json={"nome": "Growlithe", "tipo": "Fogo", "vida": 151, "ataque": 30})
 
        assert resposta.status_code == 422
 
@@ -771,7 +757,7 @@ Acertas a ficha do pacote, com a versão nova e as dependências da API, e confi
 
    Escolhe a opção 1 e depois a 0. O que deves ver: a equipa do Ash, com o Charmander e o Bulbasaur, e `Até à próxima!`. O menu não mudou e não sabe que a API existe.
 
-3. Abre a janela do tema 07, com `python -m pokedex.janela`. O que deves ver: a janela `Pokédex de Ash`, com a lista da equipa e os botões. Fecha-a.
+3. Abre a janela do tema 07, com `python -m pokedex.janela`. O que deves ver: a janela `Equipa de Ash`, com a lista da equipa e os botões. Fecha-a.
 
 4. Corre todos os testes do projeto:
 
@@ -801,10 +787,10 @@ As três interfaces correm sobre as mesmas classes, e os 38 testes passam. Dos f
 ## Se alguma coisa falhar
 
 1. Estás na pasta certa? O `pwd` no terminal, ou o `cd` na linha de comandos clássica do Windows, tem de mostrar um caminho que acaba em `ginasio-com-api`. Se mostrar outro, abre um terminal na pasta do projeto.
-2. O ambiente está ativo? Procura o `(.venv)` no início da linha do terminal. Num terminal novo, ativa-o outra vez, com o comando do passo 4 de [Preparar o projeto](#preparar-o-projeto).
+2. O ambiente está ativo? Procura o `(.venv)` no início da linha do terminal. Num terminal novo, ativa-o outra vez, como no passo 3 de [Preparar o projeto](#preparar-o-projeto).
 3. O servidor está a correr, e só um? As fases 1 a 4 precisam dele, e as fases 5 e 6 não. O terminal do servidor fica ocupado e mostra as linhas `INFO`.
 4. Guardaste o ficheiro? O `--reload` e o pytest leem os ficheiros como estão no disco.
-5. Continuas noutra aula, sem o projeto, ou queres recomeçar numa fase? Faz [Preparar o projeto](#preparar-o-projeto), e depois o que a fase onde recomeças pede:
+5. Paraste a meio, sem o projeto contigo, ou queres recomeçar numa fase? Faz [Preparar o projeto](#preparar-o-projeto), e depois o que a fase onde recomeças pede:
    - fase 2: cria o `api.py` do passo 1 da fase 1;
    - fase 3: cria o `api.py` do passo 1 da fase 1, e faz os passos 1 a 3 da fase 2;
    - fase 4: faz o mesmo, e depois os passos 2 e 3 da fase 3;
@@ -816,11 +802,11 @@ As três interfaces correm sobre as mesmas classes, e os 38 testes passam. Dos f
 
 ### `No module named`, `externally-managed-environment` ou `requires the httpx package`
 
-As três mensagens têm a mesma causa: o ambiente não está ativo, ou as bibliotecas não foram instaladas nele. A primeira aparece com o nome do que falta, como `No module named uvicorn`. A segunda é a do `pip`, que recusa instalar no Python do computador. A terceira acaba num `RuntimeError` do `TestClient`, quando falta o httpx. Confirma o `(.venv)` no início da linha do terminal e, se faltar, ativa o ambiente, como no passo 4 de [Preparar o projeto](#preparar-o-projeto). Com o ambiente ativo, faz o passo 5.
+As três mensagens têm a mesma causa: o ambiente não está ativo, ou as bibliotecas não foram instaladas nele. A primeira aparece com o nome do que falta, como `No module named uvicorn`. A segunda é a do `pip`, que recusa instalar no Python do computador. A terceira acaba num `RuntimeError` do `TestClient`, quando falta o httpx. Confirma o `(.venv)` no início da linha do terminal e, se faltar, ativa o ambiente, como no passo 3 de [Preparar o projeto](#preparar-o-projeto). Com o ambiente ativo, faz o passo 4.
 
 ### O PowerShell recusa o `Activate.ps1`
 
-No Windows, o PowerShell pode recusar o comando de ativação com uma mensagem que diz que correr scripts está desativado neste sistema, `running scripts is disabled on this system`. Não mudes as definições do computador. Abre no VS Code um terminal da linha de comandos clássica, Command Prompt, na seta ao lado do `+` do painel do terminal, e ativa com `.venv\Scripts\activate.bat`.
+O Windows não deixa correr scripts do PowerShell, e o ambiente ativa-se noutro terminal. O que fazer está no [laboratório do tema 07](07-pacotes-e-serializacao-laboratorio.md#o-powershell-recusa-o-activateps1).
 
 ### `ModuleNotFoundError: No module named 'pokedex'`, ao arrancar o servidor
 
@@ -860,11 +846,11 @@ Um teste usa o `cliente` sem o ter como parâmetro, e o nome `cliente` é a pró
 
 ### Avisos no fim dos testes, depois do passo 3 da fase 5
 
-Vê o ficheiro por onde o aviso começa. Se é da `fastapi` ou da `starlette`, a secção do `pyproject.toml` não está como a do passo. Confirma que a guardaste e que o texto entre aspas está igual, letra a letra. Se o texto fala de `Using httpx with starlette.testclient`, o `pip` instalou outra versão da `starlette`: instala outra vez, com o comando do passo 5 de [Preparar o projeto](#preparar-o-projeto).
+Vê o ficheiro por onde o aviso começa. Se é da `fastapi` ou da `starlette`, a secção do `pyproject.toml` não está como a do passo. Confirma que a guardaste e que o texto entre aspas está igual, letra a letra. Se o texto fala de `Using httpx with starlette.testclient`, o `pip` instalou outra versão da `starlette`: instala outra vez, com o comando do passo 4 de [Preparar o projeto](#preparar-o-projeto).
 
 ## Desafios
 
-Copia as pastas `pokedex` e `testes` e o `pyproject.toml` para uma pasta nova, `ginasio-desafios`, ao lado da `ginasio-com-api`, sem a pasta `.venv`. Prepara lá o ambiente, com os passos 3 a 5 de [Preparar o projeto](#preparar-o-projeto). A `ginasio-com-api` fica como no fim da fase 7.
+Copia as pastas `pokedex` e `testes` e o `pyproject.toml` para uma pasta nova, `ginasio-desafios`, ao lado da `ginasio-com-api`, sem a pasta `.venv`. Prepara lá o ambiente, com os passos 3 e 4 de [Preparar o projeto](#preparar-o-projeto). A `ginasio-com-api` fica como no fim da fase 7.
 
 1. Libertar um Pokémon. Acrescenta a rota `DELETE /equipa/{posicao}`, que liberta o Pokémon dessa posição da equipa, a contar de 1, e responde 200 com a equipa que fica. Uma posição que não existe responde 404. Um treinador nunca fica sem Pokémon: libertar o último responde 409, com uma mensagem. Esta é uma regra do jogo, e por isso fica no domínio: num método `libertar` do `Treinador` e numa exceção nova do `erros.py`, a `UltimoPokemon`. O menu e a janela também a podiam usar. Escreve os testes da regra no `testes/test_ginasio.py` e os da rota no `testes/test_api.py`.
 

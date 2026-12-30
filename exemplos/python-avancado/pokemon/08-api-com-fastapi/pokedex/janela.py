@@ -26,7 +26,7 @@ class JanelaDoTreinador:
         """Cria os elementos da janela na raiz e mostra a equipa do treinador."""
         self.treinador = treinador
         self.ginasio = ginasio
-        raiz.title(f"Pokédex de {treinador.nome}")
+        raiz.title(f"Equipa de {treinador.nome}")
 
         self.lista = tk.Listbox(raiz, width=45, height=7)
         self.lista.pack(padx=10, pady=10)
